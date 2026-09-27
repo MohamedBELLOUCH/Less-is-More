@@ -1,0 +1,202 @@
+"""Common event loop for the retained RAPSOVA simulation strategies."""
+
+import copy
+import random
+from collections import defaultdict
+from numbers import Integral
+
+import numpy as np
+from tqdm.auto import tqdm
+
+from qdb import QDBMS
+from architectures import convert_subcontroller, class_architectures
+from threshold_sequences import ThresholdSchedule
+from utils import basic_association_decision
+from response_timing import RESPONSE_TIME_MODEL, is_grid_time
+
+
+def decision_times(scenario, horizon=-1):
+    """Select master event instants; -1 or None means the full scenario.
+
+    A nonnegative horizon limits the number of instants, not simulated seconds
+    or updates per controller. Physical events and class response instants share
+    this timeline; only controllers whose response is due interact at an event.
+    """
+    times = sorted(scenario["decision_times_dict"])
+    if horizon is None or horizon == -1:
+        return times
+    if not isinstance(horizon, Integral) or horizon < 0:
+        raise ValueError("horizon must be -1, None, or a nonnegative integer")
+    return times[:horizon]
+
+
+def reward_metrics(agents):
+    """Return the existing instability metric and reward diagnostics.
+
+    Instability is NaN if no agent completed an episode.
+    """
+    best, worst = {}, {}
+    for agent in agents.values():
+        rewards = agent.cumulative_rewards_history
+        if rewards:
+            pair = agent.MDP_class
+            best[pair] = max(best.get(pair, -np.inf), max(rewards))
+            worst[pair] = min(worst.get(pair, np.inf), min(rewards))
+    normalized = {}
+    for identifier, agent in agents.items():
+        if agent.cumulative_rewards_history:
+            rewards = np.asarray(agent.cumulative_rewards_history)
+            lo, hi = worst[agent.MDP_class], best[agent.MDP_class]
+            normalized[identifier] = (
+                (rewards - lo) / (hi - lo) if hi > lo else np.zeros(len(rewards))
+            )
+    instability = (
+        float(np.mean([np.mean(np.exp(-0.8 * r)) for r in normalized.values()]))
+        if normalized else float("nan")
+    )
+    return instability, normalized, best, worst
+
+
+def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horizon=-1,
+                           approximate=False, Xi=None, raw=False, max_thresholds=None,
+                           architecture=None, return_qdb=False):
+    """Run Strategy 2 or unconditional raw collaboration on a scenario copy.
+
+    Approximate mode simulates episode rewards, without training or executing
+    learned association policies. True mode trains the selected DQA, DQN, or AQL agent.
+    RAPSOVA selects DQN/DQA/AQL per class using m**n and the simulation parameters
+    zeta_small/zeta_high. architecture overrides simulation_params['architecture'];
+    concrete names force one architecture for comparison, while 'RAPSOVA' enables
+    the per-class rule. Missing settings use RAPSOVA with thresholds 32 and 243.
+    Each run gets a fresh database with a matching model for every class.
+    Overhead counts uploads, as in the existing simulators.
+    Strategy 2 consumes one threshold per class triggering instant, with all
+    simultaneous candidates in that class sharing the same threshold. Once the
+    sequence ends, use that class's separately specified maximum (default 20).
+    return_qdb appends the final database to the usual eight diagnostics. Only
+    scheduled, accepted uploads enter this database; truncation does not flush
+    unfinished local training into it. It records the processed step count/time.
+    """
+    if approximate and Xi is None:
+        raise ValueError("Xi is required for approximate reward simulations")
+    schedule = None if raw else ThresholdSchedule(scenario, threshold_sequences, max_thresholds)
+    params = scenario['simulation_params']
+    selected_architectures = class_architectures(params, architecture)
+    times = decision_times(scenario, horizon)
+    # Copy together so STA/AP references remain within the same object graph.
+    stas, aps, agents = copy.deepcopy((
+        scenario["STAs"], scenario["APs"], scenario["subcontrollers_agents"]
+    ))
+    agents = {key: convert_subcontroller(agent, selected_architectures[agent.MDP_class])
+              for key, agent in agents.items()}
+    sta_by_id = {sta.sta_id: sta for sta in stas}
+    ap_by_id = {ap.ap_id: ap for ap in aps}
+    capacity = scenario["simulation_params"]["controller_capacity"]
+    database = QDBMS(
+        *capacity, architecture=params.get('architecture', 'RAPSOVA') if architecture is None else architecture,
+        zeta_small=params.get('zeta_small', 2**5), zeta_high=params.get('zeta_high', 3**5),
+    )
+    transitions = {}
+    for h, clusters in scenario["Clusters"].items():
+        transitions[h] = {}
+        for i, intervals in clusters.items():
+            transitions[h][i] = {
+                "all_transitions": len(intervals),
+                "manageable_transitions": sum(
+                    2 <= len(sta_ids) <= capacity[0]
+                    and 2 <= len(ap_ids) <= capacity[1]
+                    for sta_ids, ap_ids in intervals.values()
+                ),
+                "tracked_manageable_transitions": 0,
+                "uploads": 0,
+            }
+
+    basic_association_decision(
+        [sta for sta in stas if sta.is_active(0)],
+        [ap for ap in aps if ap.is_active(0)], 0,
+    )
+    overhead = 0
+    for t in tqdm(times):
+        for sta in stas:
+            if sta.connected_ap is not None and (
+                not sta.is_active(t) or not sta.connected_ap.is_active(t)
+            ):
+                sta.assign_to_ap(None, t)
+        for sta_id, ap_id in scenario["Free_STAs"].get(t, []):
+            ap = None if ap_id is None else ap_by_id[ap_id]
+            sta_by_id[sta_id].assign_to_ap(ap, t)
+        controllers = list(dict.fromkeys(
+            c for c in scenario["decision_times_dict"][t] if len(c) == 3
+        ))
+        random.shuffle(controllers)
+        for c in controllers:
+            agent = agents[c]
+            if agent.first_decision_time == t:
+                update = database.request_model(agent.MDP_class)
+                if approximate:
+                    agent.initialize_approx(update, sta_by_id, ap_by_id, Xi)
+                else:
+                    agent.initialize(update, sta_by_id, ap_by_id)
+            if approximate:
+                agent.interact_approx(t)
+            else:
+                agent.interact(t)
+
+        uploading = defaultdict(list)
+        for c in controllers:
+            if agents[c].upload_instant == t:
+                uploading[agents[c].MDP_class].append(c)
+        for pair, candidates in uploading.items():
+            threshold = None if raw else schedule.next_threshold(pair)
+            # All candidates in a class compare to the same pre-commit value.
+            global_quality = database.request_value_strategy2(pair)
+            updates = []
+            for c in candidates:
+                agent = agents[c]
+                if not raw:
+                    agent.upload_threshold = threshold
+                    agent.upload_threshold_event = schedule.event_counts[pair]
+                counts = transitions[c[0]][c[1]]
+                counts["tracked_manageable_transitions"] += 1
+                if raw or agent.upload_condition_strategy_2(
+                    global_quality, threshold, omega=omega
+                ):
+                    updates.append(agent.get_local_update(omega=omega))
+                    overhead += 1
+                    counts["uploads"] += 1
+            for update in updates:
+                if raw:
+                    database.upload_selection_without_checking(pair, update)
+                else:
+                    database.upload_strategy_2(pair, update)
+
+    instability, _, best, worst = reward_metrics(agents)
+    database.training_steps = len(times)
+    database.training_end_time = float(times[-1]) if times else None
+    database.approximate_rewards = approximate
+    result = overhead, instability, transitions, stas, aps, agents, best, worst
+    return (*result, database) if return_qdb else result
+
+
+def simulate_max_RSSI_association(scenario, horizon=-1):
+    """Run max-RSSI on the base grid, with the same master-event cutoff.
+
+    Saved scenarios predating the response-time model keep their old schedule.
+    Departures and AP shutdowns still disconnect links at their physical times.
+    """
+    times = decision_times(scenario, horizon)
+    stas, aps = copy.deepcopy((scenario["STAs"], scenario["APs"]))
+    timed = scenario.get("response_time_model") == RESPONSE_TIME_MODEL
+    for t in dict.fromkeys([0, *times]):
+        for sta in stas:
+            if sta.connected_ap is not None and (
+                not sta.is_active(t) or not sta.connected_ap.is_active(t)
+            ):
+                sta.assign_to_ap(None, t)
+        if timed and not is_grid_time(t, scenario["simulation_params"]["time_step"]):
+            continue
+        basic_association_decision(
+            [sta for sta in stas if sta.is_active(t)],
+            [ap for ap in aps if ap.is_active(t)], t,
+        )
+    return stas, aps

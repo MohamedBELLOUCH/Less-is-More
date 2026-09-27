@@ -1,0 +1,33 @@
+# Python environments and caches
+.venv/
+venv/
+pytorch_env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Generated simulations, checkpoints, and temporary diagnostics
+results/
+scenarios/
+tmp/
+*.pkl
+*.pickle
+*.pt
+*.pth
+*.ckpt
+
+# Local credentials and machine configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.codex/
+.agents/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
