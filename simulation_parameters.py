@@ -49,6 +49,11 @@ def default_simulation_params():
         # activation/mobility events also occur between grid instants.
         # Learned response interval for class (n STAs, m APs): time_step + m**n/4000.
         "time_step": 0.01,
+        # Joint experiments opt in; existing RAPSOVA notebooks keep their clocks.
+        "sr_enabled": False,
+        "sr_time_step": 0.01,
+        "sr_mdp_horizons": {channel: 10000 for channel in channel_freqs},  # Aggregation rounds per channel.
+        "sr_upload_frequency": 1000,  # Physical SR slots, independently of AP count.
         # Radio channel parameters
         "ap_base_params": ap_base_params,
         "channel_freqs": channel_freqs,
@@ -64,3 +69,12 @@ def default_simulation_params():
         # "max_generation_steps": 100000,
         }
     return simulation_params
+
+
+def joint_simulation_params():
+    """Joint toy defaults; preserve existing standalone notebook horizons."""
+    params = default_simulation_params()
+    params['sr_enabled'] = True
+    params['mdp_horizons'] = {pair: 10000 for pair in params['mdp_horizons']}
+    params['sr_mdp_horizons'] = {channel: 10000 for channel in params['channel_freqs']}
+    return params

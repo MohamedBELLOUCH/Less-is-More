@@ -39,14 +39,15 @@ def validate_threshold_sequences(scenario, threshold_sequences):
         if any(isinstance(value, (bool, np.bool_)) or not isinstance(value, Real)
                or not np.isfinite(float(value)) for value in values):
             raise ValueError(f"Thresholds for {pair} must be finite real numbers")
-        if any(not 0 <= value <= 20 for value in values):
-            raise ValueError(f"Thresholds for {pair} must lie in [0, 20]")
         sequences[pair] = tuple(float(value) for value in values)
     return sequences
 
 
 class ThresholdSchedule:
-    """Consume one entry per class triggering instant, then use its maximum."""
+    """Consume one entry per class instant, then use its finite fallback value.
+
+    max_thresholds retains its legacy name; it no longer bounds sequence values.
+    """
 
     def __init__(self, scenario, threshold_sequences, max_thresholds=None):
         self.sequences = validate_threshold_sequences(scenario, threshold_sequences)
@@ -57,10 +58,8 @@ class ThresholdSchedule:
         self.maxima = {}
         for pair, value in max_thresholds.items():
             if (isinstance(value, (bool, np.bool_)) or not isinstance(value, Real)
-                    or not np.isfinite(float(value)) or not 0 <= value <= 20):
-                raise ValueError(f"Maximum threshold for {pair} must be a finite number in [0, 20]")
-            if any(threshold > value for threshold in self.sequences[pair]):
-                raise ValueError(f"Sequence for {pair} exceeds its specified maximum {value}")
+                    or not np.isfinite(float(value))):
+                raise ValueError(f"Fallback threshold for {pair} must be a finite real number")
             self.maxima[pair] = float(value)
         self.event_counts = dict.fromkeys(self.sequences, 0)
 

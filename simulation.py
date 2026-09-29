@@ -13,6 +13,7 @@ from architectures import convert_subcontroller, class_architectures
 from threshold_sequences import ThresholdSchedule
 from utils import basic_association_decision
 from response_timing import RESPONSE_TIME_MODEL, is_grid_time
+from cluster_environment import _validate_beta
 
 
 def decision_times(scenario, horizon=-1):
@@ -59,11 +60,14 @@ def reward_metrics(agents):
 
 def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horizon=-1,
                            approximate=False, Xi=None, raw=False, max_thresholds=None,
-                           architecture=None, return_qdb=False):
+                           architecture=None, return_qdb=False, event_callback=None,
+                           progress=True, before_event_callback=None, record_quality_history=False):
     """Run Strategy 2 or unconditional raw collaboration on a scenario copy.
 
     Approximate mode simulates episode rewards, without training or executing
     learned association policies. True mode trains the selected DQA, DQN, or AQL agent.
+    simulation_params['beta'] configures reward smoothing (default 0.1) in each
+    local environment before its first interaction; the reward formula is unchanged.
     RAPSOVA selects DQN/DQA/AQL per class using m**n and the simulation parameters
     zeta_small/zeta_high. architecture overrides simulation_params['architecture'];
     concrete names force one architecture for comparison, while 'RAPSOVA' enables
@@ -76,11 +80,18 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
     return_qdb appends the final database to the usual eight diagnostics. Only
     scheduled, accepted uploads enter this database; truncation does not flush
     unfinished local training into it. It records the processed step count/time.
+    event_callback(t, stas, aps) runs after association decisions/uploads at each
+    master instant, allowing an independent SR clock to share the same live nodes.
+    before_event_callback(t, stas, aps) optionally applies experiment-specific
+    associations after physical disconnections and before learned decisions.
+    record_quality_history records the QDB quality after each upload batch and
+    each candidate's local/pre-upload global qualities without changing the gate.
     """
     if approximate and Xi is None:
         raise ValueError("Xi is required for approximate reward simulations")
     schedule = None if raw else ThresholdSchedule(scenario, threshold_sequences, max_thresholds)
     params = scenario['simulation_params']
+    reward_beta = _validate_beta(params.get('beta', .1))
     selected_architectures = class_architectures(params, architecture)
     times = decision_times(scenario, horizon)
     # Copy together so STA/AP references remain within the same object graph.
@@ -96,6 +107,12 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
         *capacity, architecture=params.get('architecture', 'RAPSOVA') if architecture is None else architecture,
         zeta_small=params.get('zeta_small', 2**5), zeta_high=params.get('zeta_high', 3**5),
     )
+    if record_quality_history:
+        database.quality_history = {
+            pair: [{'time': float(times[0]) if times else 0.,
+                    'Q_QDB': float(database.request_value_strategy2(pair))}]
+            for pair in selected_architectures
+        }
     transitions = {}
     for h, clusters in scenario["Clusters"].items():
         transitions[h] = {}
@@ -116,12 +133,14 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
         [ap for ap in aps if ap.is_active(0)], 0,
     )
     overhead = 0
-    for t in tqdm(times):
+    for t in tqdm(times, desc='RAPSOVA training', disable=not progress):
         for sta in stas:
             if sta.connected_ap is not None and (
                 not sta.is_active(t) or not sta.connected_ap.is_active(t)
             ):
                 sta.assign_to_ap(None, t)
+        if before_event_callback is not None:
+            before_event_callback(t, stas, aps)
         for sta_id, ap_id in scenario["Free_STAs"].get(t, []):
             ap = None if ap_id is None else ap_by_id[ap_id]
             sta_by_id[sta_id].assign_to_ap(ap, t)
@@ -137,6 +156,8 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
                     agent.initialize_approx(update, sta_by_id, ap_by_id, Xi)
                 else:
                     agent.initialize(update, sta_by_id, ap_by_id)
+                # Configure the existing reward formula before the first action.
+                agent.local_environment.beta = reward_beta
             if approximate:
                 agent.interact_approx(t)
             else:
@@ -158,9 +179,15 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
                     agent.upload_threshold_event = schedule.event_counts[pair]
                 counts = transitions[c[0]][c[1]]
                 counts["tracked_manageable_transitions"] += 1
-                if raw or agent.upload_condition_strategy_2(
+                if record_quality_history:
+                    agent.upload_local_quality = float(agent.compute_associated_value_strategy_2(omega))
+                    agent.upload_qdb_quality_before = float(global_quality)
+                gate_passed = raw or agent.upload_condition_strategy_2(
                     global_quality, threshold, omega=omega
-                ):
+                )
+                if record_quality_history:
+                    agent.upload_gate_passed = bool(gate_passed)
+                if gate_passed:
                     updates.append(agent.get_local_update(omega=omega))
                     overhead += 1
                     counts["uploads"] += 1
@@ -169,6 +196,14 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
                     database.upload_selection_without_checking(pair, update)
                 else:
                     database.upload_strategy_2(pair, update)
+            if record_quality_history:
+                after_quality = float(database.request_value_strategy2(pair))
+                database.quality_history[pair].append({'time': float(t), 'Q_QDB': after_quality})
+                for c in candidates:
+                    agents[c].upload_qdb_quality_after = after_quality
+
+        if event_callback is not None:
+            event_callback(t, stas, aps)
 
     instability, _, best, worst = reward_metrics(agents)
     database.training_steps = len(times)

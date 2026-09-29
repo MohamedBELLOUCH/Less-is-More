@@ -365,7 +365,7 @@ All four `simulate_strategy_2` entry points accept `threshold_sequences`, a
 dictionary keyed by `(STA count, AP count)`, instead of a scalar threshold.
 Every class within `controller_capacity` must be present, with a one-dimensional
 sequence of exactly `simulation_params["mdp_horizons"][pair]` entries.
-Values must be finite numbers in **[0, 20]**. Lists, tuples, and one-dimensional
+Values must be **finite real numbers**, without lower or upper bounds. Lists, tuples, and one-dimensional
 NumPy arrays are supported. Invalid dictionaries fail before simulation begins.
 
 At the first triggering instant for a class, its agents use the first sequence
@@ -377,10 +377,11 @@ simulation run. This follows the paper's triggering-instant indexing; these
 counts are distinct from the cluster-entry counts used in scenario generation.
 
 After its sequence is exhausted, the class uses its separately specified
-`max_thresholds[pair]`. If this dictionary is omitted, every maximum defaults
-to 20. A supplied dictionary must cover all classes; each maximum must be in
-[0, 20] and at least as large as every entry in that class's sequence. A
-zero-horizon class has an empty sequence and uses its maximum immediately.
+`max_thresholds[pair]`. This legacy name now denotes a fallback, not a bound on
+the sequence. If omitted, each fallback defaults to 20. A supplied dictionary
+must cover all classes and contain finite real values, without a range or
+ordering restriction. A zero-horizon class uses its fallback immediately.
+The same finite-only rule applies to SR upload thresholds and their fallbacks.
 The existing `n * m` scaling in the Strategy 2 upload condition is retained.
 
 The true diagnostic simulator's returned agents expose `upload_threshold`
@@ -731,3 +732,77 @@ and local update counts. The cumulative-reward figure has one panel per AP and
 the three InstL configurations in each panel. The final throughput section follows
 all training and reports mean delivered UL+DL throughput per STA over the common
 window, along with aggregate throughput and gains in its table.
+
+## Joint RAPSOVA and federated spatial reuse
+
+`RAPSOVA_meets_SR.ipynb` combines RAPSOVA association decisions with the AP-local
+InstL CCA agents. `joint_simulation_params()` opts into the combined schedule;
+the existing notebooks remain opt-out. All RAPSOVA classes and the four channel
+classes (38, 46, 151, 159) have individual horizons of 10,000 in the joint defaults.
+The notebook defines zero upload-threshold sequences of exactly those lengths,
+and zero fallback thresholds. Physical CCA action values are a separate setting.
+
+With `sr_enabled=True`, `generate_and_save_scenario` retains RAPSOVA's
+`time_step + m**n / 4000` responses and adds independent 0.01-second SR boundaries.
+`sr_decision_times_dict` maps each complete slot's start to its active AP IDs;
+`sr_agents` maps persistent AP agent IDs to channel classes. Node activity,
+positions, and AP partitions are shared with RAPSOVA. Original AP partition
+indices are remapped when SR boundaries are inserted. Each SR channel contributes
+one observation per scheduled aggregation round, every Q completed SR slots.
+Empty or rejected rounds count; AP count and activity do not multiply this count.
+Generation stops only when all RAPSOVA and SR counts strictly exceed their horizons.
+`sr_aggregation_round_times` records the round boundaries. AP-slot counts remain
+separate diagnostics in `sr_ap_slot_observation_counts`. For a deliberately shorter
+toy trace, optional `generation_steps=N` saves a physical-event prefix and records
+`stopping_reason='generation_step_limit'`; it does not claim unmet horizons passed.
+The notebook leaves full horizon generation as the default and exposes this cap.
+
+`joint_simulation.simulate_rapsova_sr` executes real RAPSOVA learning and SR
+learning against the same live associations. SR makes one device decision per
+active AP per slot, rotating through the AP and its current STAs. Other CCAs
+persist. Activity and associations are sampled at slot starts and held within a
+slot. A streaming adapter reuses `SpatialReuseEnvironment`'s queue/contention/PHY
+kernel; different channels have zero mutual received power. STA queues and
+histories follow handovers, and unassociated active STAs retain arriving traffic.
+RAPSOVA keeps its existing load-balancing objective and state model; SR rewards
+are delivered device Mbps, with fixed PHY-rate normalization inside replay.
+
+The four SR global models are separate from the QDB. Every Q=1,000 absolute
+physical slots, APs with optimizer updates since their last download may upload
+to their channel. SR upload thresholds are consumed once per channel aggregation
+round, including empty or rejected rounds. All candidates on a channel share
+that round's threshold: zero accepts every eligible trained model; a positive threshold requires
+its mean raw device reward since download minus the previous channel score to
+strictly exceed that threshold. Accepted online models are averaged equally.
+The channel score becomes the participants' mean score, and every active AP on
+that channel downloads the global weights into its online and target networks.
+Reactivated APs download the latest channel weights. Optimizer state, replay,
+epsilon, and update counters remain local. All clients within a channel start
+from common weights. No communication delay or airtime is charged in this toy.
+
+`training_steps` caps master events and rounds the cutoff down to a complete SR
+boundary. No unfinished local controller or partial federation round is flushed.
+Results include the final QDB, four committed SR state dictionaries, AP reward
+histories, federation logs, and delivered-throughput traces. Progress is shown
+for generation, joint training, and evaluation.
+
+`evaluate_rapsova_sr` compares frozen QDB plus channel-global policies with
+max-RSSI plus fixed CCA over the next 10 seconds. Both arms begin with identical
+saved queues/histories and consume equal exogenous draws. It never trains or
+federates; frozen SR models come from committed globals, not local AP weights.
+The reported metrics now use **the same `evaluate_network_policies` implementation
+as `RAPSOVA_toy_experiments.ipynb`**: load-shared Shannon throughput per active STA
+and Jain's index of AP required-rate sums within each saved cluster, averaged
+across clusters and base-grid measurement instants. The evaluation window starts
+at the first unprocessed master event, with the same demand stream, inference
+schedule, and empty-network conventions. `network_evaluation.py` is restored
+exactly from commit `d8cc67a`; its original API has no SR callback. Frozen SR
+diagnostics replay its recorded associations on independent node copies after
+primary measurement, so they cannot change the metric computation. Joint training
+continues to interleave both learners on the same physical timeline.
+Delivered UL+DL throughput remains separately named diagnostic data in
+`sr_radio_history` and `mean_delivered_throughput_mbps`; it is not substituted
+for the reported Shannon metric. The latter has no direct CCA dependence.
+The notebook includes the two shared-metric bars and cumulative AP reward curves
+grouped by channel. Updating this evaluation needs only rerunning its final cell
+with the existing `training` result, not regenerating or retraining.

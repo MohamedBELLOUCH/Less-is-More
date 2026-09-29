@@ -16,6 +16,7 @@ from mobility import field_from_params, regions_from_params
 from architectures import architecture_classes, class_architectures
 from scenario_horizons import generate_class_limited_scenario
 from response_timing import apply_response_timing, regular_grid_times
+from spatial_reuse_dqn.scheduling import add_sr_schedule
 
 
 def scenario_initialization(simulation_params,
@@ -217,7 +218,7 @@ def decision_times(STAs, APs, simulation_params):
 
 
 def generate_and_save_scenario(simulation_params,
-                               AP_placement_function=None):
+                               AP_placement_function=None, *, generation_steps=None, save=True):
     """Generate and save one scenario shared by all strategy comparisons.
 
     With ``mdp_horizons={(n, m): H, ...}``, generate incrementally until each
@@ -229,16 +230,25 @@ def generate_and_save_scenario(simulation_params,
     every time_step + m**n/4000 seconds within each membership interval; max-RSSI
     fallback responds on the time_step grid. Regenerate old saved scenarios to
     adopt these clocks. Inserting response events does not change class horizons.
+    sr_enabled additionally saves per-AP SR assignments on sr_time_step slots.
+    SR horizons count scheduled aggregation rounds every sr_upload_frequency
+    completed SR slots, independently of AP activity or upload acceptance.
+    generation_steps optionally saves an explicit bounded physical-event prefix;
+    unmet horizons remain recorded as unmet, rather than claimed complete.
     Default placement is Neyman-Scott: N_APs is the expected count (zeta),
     alpha_1 controls clustering, and ap_placement_sigma is the offspring radius.
     An explicit AP_placement_function(count, window) overrides this placement.
+    save=False returns the generated scenario without writing a file, allowing
+    an experiment notebook to add metadata and save it in its own cache folder.
     """
     params = copy.deepcopy(simulation_params)
     if "mdp_horizons" in params:
         scenario = generate_class_limited_scenario(
-            params, AP_placement_function
+            params, AP_placement_function, generation_steps=generation_steps
         )
     else:
+        if generation_steps is not None:
+            raise ValueError('generation_steps requires mdp_horizons; use simulation_time_horizon otherwise')
         mobility_field = field_from_params(params)
         STAs, APs = scenario_initialization(
             params, AP_placement_function=AP_placement_function,
@@ -250,7 +260,13 @@ def generate_and_save_scenario(simulation_params,
             "Clusters": clusters, "subcontrollers_agents": agents,
             "Free_STAs": free_stas, "simulation_params": params,
             "mobility_field": mobility_field,
+            "stopping_time": params['simulation_time_horizon'],
         })
+
+    scenario = add_sr_schedule(scenario)
+
+    if not save:
+        return scenario
 
     scenarios_folder = Path.cwd() / "scenarios"
     scenarios_folder.mkdir(parents=True, exist_ok=True)

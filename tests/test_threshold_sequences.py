@@ -72,8 +72,7 @@ class ThresholdSequenceTests(unittest.TestCase):
         scenario = make_scenario()
         invalid = [
             10, {}, {(2, 2): [1]}, {(2, 2): [1, 2, 3]},
-            {(2, 2): [1, 2], (3, 2): [1]}, {(2, 2): [0, 21]},
-            {(2, 2): [-1, 0]}, {(2, 2): [np.nan, 1]},
+            {(2, 2): [1, 2], (3, 2): [1]}, {(2, 2): [np.nan, 1]},
             {(2, 2): [np.inf, 1]}, {(2, 2): [True, 1]},
             {(2, 2): "12"}, {(2, 2): [[1], [2]]},
             {(2, 2): np.array([[1, 2]])},
@@ -86,13 +85,22 @@ class ThresholdSequenceTests(unittest.TestCase):
 
     def test_maximum_validation_and_missing_horizons(self):
         scenario = make_scenario()
-        for maxima in [{}, {(2, 2): -1}, {(2, 2): 21}, {(2, 2): np.nan},
-                       {(2, 2): 2}, {(2, 2): True}]:
+        for maxima in [{}, {(2, 2): np.inf}, {(2, 2): -np.inf}, {(2, 2): np.nan},
+                       {(2, 2): '3'}, {(2, 2): True}]:
             with self.subTest(maxima=maxima), self.assertRaises(ValueError):
                 ThresholdSchedule(scenario, {(2, 2): [0, 3]}, maxima)
         del scenario["simulation_params"]["mdp_horizons"]
         with self.assertRaisesRegex(ValueError, "mdp_horizons"):
             ThresholdSchedule(scenario, {(2, 2): [0, 3]})
+
+    def test_any_finite_threshold_and_independent_fallback_are_allowed(self):
+        scenario = {'simulation_params': {'controller_capacity': (2, 2),
+                                         'mdp_horizons': {(2, 2): 2}}}
+        for fallback in (None, {(2, 2): -50.}, {(2, 2): 1e100}):
+            schedule = ThresholdSchedule(scenario, {(2, 2): [-100., 1e100]}, fallback)
+            expected = 20. if fallback is None else fallback[2, 2]
+            self.assertEqual([schedule.next_threshold((2, 2)) for _ in range(3)],
+                             [-100., 1e100, expected])
 
 
 if __name__ == "__main__":

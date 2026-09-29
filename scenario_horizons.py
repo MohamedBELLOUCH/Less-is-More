@@ -15,6 +15,7 @@ from sta_arrivals import STAArrivals, validate_sta_means
 from mobility import field_from_params, regions_from_params
 from utils import partitioning_APs, partitioning_stas, update_closest_APs
 from response_timing import apply_response_timing
+from spatial_reuse_dqn.scheduling import validate_sr_horizons, completed_sr_rounds
 
 
 def validate_mdp_horizons(params):
@@ -105,7 +106,7 @@ class NetworkTimeline:
         return list(self.active_stas.values())
 
 
-def generate_class_limited_scenario(params, placement=None):
+def generate_class_limited_scenario(params, placement=None, *, generation_steps=None):
     """Count cluster class entries and stop when every count exceeds its horizon.
 
     Repeated decision steps in an unchanged class are one observation. The same
@@ -113,6 +114,12 @@ def generate_class_limited_scenario(params, placement=None):
     new clusters. Process all clusters at a time instant before testing completion.
     """
     horizons = validate_mdp_horizons(params)
+    if generation_steps is not None and (
+            isinstance(generation_steps, bool) or not isinstance(generation_steps, Integral)
+            or generation_steps < 2):
+        raise ValueError('generation_steps must be an integer >= 2 or None')
+    sr_horizons = validate_sr_horizons(params) if params.get('sr_enabled', False) else {}
+    sr_counts = dict.fromkeys(sr_horizons, 0)
     selected_architectures = class_architectures(params)
     timeline = NetworkTimeline(params, placement)
     if len(timeline.aps) < params["controller_capacity"][1]:
@@ -126,7 +133,7 @@ def generate_class_limited_scenario(params, placement=None):
     clusters, records, free_stas, decision_times = {}, {}, {}, {}
     h, previous_aps = -1, None
     limit = params.get("max_generation_steps")
-    with tqdm(total=sum(v + 1 for v in horizons.values()),
+    with tqdm(total=sum(v + 1 for v in horizons.values()) + sum(v + 1 for v in sr_horizons.values()),
               desc="MDP class observations") as progress:
         for step, (t, active_stas, active_aps) in enumerate(timeline):
             ap_ids = tuple(ap.ap_id for ap in active_aps)
@@ -175,13 +182,26 @@ def generate_class_limited_scenario(params, placement=None):
             # With no active APs, explicitly disconnect all active STAs.
             if not active_aps:
                 free_stas[t] = [(sta.sta_id, None) for sta in active_stas]
-            if all(counts[pair] > horizon for pair, horizon in horizons.items()):
+            # One observation per scheduled channel round, not per active AP.
+            # Rounds occur after Q completed SR slots, even with no uploads.
+            if sr_horizons:
+                rounds = completed_sr_rounds(t, params)
+                for channel, horizon in sr_horizons.items():
+                    progress.update(min(rounds, horizon + 1) - min(sr_counts[channel], horizon + 1))
+                    sr_counts[channel] = rounds
+            if (all(counts[pair] > horizon for pair, horizon in horizons.items())
+                    and all(sr_counts[ch] > horizon for ch, horizon in sr_horizons.items())):
+                stopping_reason = 'all_mdp_horizons_exceeded'
+                break
+            if generation_steps is not None and step + 1 >= generation_steps:
+                stopping_reason = 'generation_step_limit'
                 break
             if limit is not None and step + 1 >= limit:
                 missing = {pair: {"observed": counts[pair], "horizon": horizon}
                            for pair, horizon in horizons.items() if counts[pair] <= horizon}
                 raise RuntimeError(
-                    f"MDP horizons not exceeded after {limit} steps; unmet classes: {missing}"
+                    f"MDP horizons not exceeded after {limit} steps; unmet classes: {missing}; "
+                    f"SR counts: {sr_counts}"
                 )
 
     agents = {}
@@ -201,7 +221,8 @@ def generate_class_limited_scenario(params, placement=None):
         "simulation_params": params,
         "mobility_field": getattr(timeline, 'mobility_field', None),
         "mdp_observation_counts": counts, "mdp_observations": observations,
+        "sr_mdp_observation_counts": sr_counts,
         "stopping_time": t,
         "generated_duration": getattr(timeline, "covered_until", (step + 1) * params["time_step"]),
-        "stopping_reason": "all_mdp_horizons_exceeded",
+        "stopping_reason": stopping_reason,
     })
