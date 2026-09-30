@@ -81,7 +81,7 @@ class JointSpatialReuseTests(unittest.TestCase):
         schedule = SRThresholdSchedule(params, sequences, {ch: 3. for ch in sequences})
         self.assertEqual([schedule.next_threshold(38) for _ in range(5)], [0., 1., 2., 3., 3.])
         self.assertEqual(schedule.event_counts[46], 0)
-        for bad in ([0.], [0., float('inf'), 0.], [0., float('-inf'), 0.], [0., float('nan'), 0.]):
+        for bad in ([[0.]], [0., float('inf'), 0.], [0., float('-inf'), 0.], [0., float('nan'), 0.]):
             with self.assertRaises(ValueError):
                 SRThresholdSchedule(params, {**sequences, 38: bad})
 

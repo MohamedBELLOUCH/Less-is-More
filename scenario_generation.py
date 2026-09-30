@@ -14,9 +14,9 @@ from sta_arrivals import STAArrivals, validate_sta_means
 from mobility import field_from_params, regions_from_params
 
 from architectures import architecture_classes, class_architectures
-from scenario_horizons import generate_class_limited_scenario
+from scenario_duration import duration_parameters
 from response_timing import apply_response_timing, regular_grid_times
-from spatial_reuse_dqn.scheduling import add_sr_schedule
+from spatial_reuse_dqn.scheduling import add_sr_schedule, validate_sr_parameters
 
 
 def scenario_initialization(simulation_params,
@@ -113,7 +113,7 @@ def scenario_generation(STAs, APs, simulation_params):
         t for sta in STAs if getattr(sta, '_mobility', None) is not None
         for t in sta.trajectory if 0 <= t < simulation_time_horizon
     }
-    timeline = sorted(grid | set(Y) | sta_events | mobility_events)
+    timeline = sorted(grid | set(Y) | sta_events | mobility_events | {float(simulation_time_horizon)})
     h = -1
     previous_aps = None
     for p in trange(len(timeline)):
@@ -219,49 +219,48 @@ def decision_times(STAs, APs, simulation_params):
 
 def generate_and_save_scenario(simulation_params,
                                AP_placement_function=None, *, generation_steps=None, save=True):
-    """Generate and save one scenario shared by all strategy comparisons.
+    """Generate a fixed-duration scenario; default duration is 100 seconds.
 
-    With ``mdp_horizons={(n, m): H, ...}``, generate incrementally until each
-    class has been observed strictly more than H times across all clusters.
-    There is no fixed simulated end time in that mode. An optional
-    ``max_generation_steps`` aborts with an error if some targets remain unmet.
-    Legacy parameters with only ``simulation_time_horizon`` still work.
-    Physical events retain their original resolution. Learned policies respond
-    every time_step + m**n/4000 seconds within each membership interval; max-RSSI
-    fallback responds on the time_step grid. Regenerate old saved scenarios to
-    adopt these clocks. Inserting response events does not change class horizons.
-    sr_enabled additionally saves per-AP SR assignments on sr_time_step slots.
-    SR horizons count scheduled aggregation rounds every sr_upload_frequency
-    completed SR slots, independently of AP activity or upload acceptance.
-    generation_steps optionally saves an explicit bounded physical-event prefix;
-    unmet horizons remain recorded as unmet, rather than claimed complete.
-    Default placement is Neyman-Scott: N_APs is the expected count (zeta),
-    alpha_1 controls clustering, and ap_placement_sigma is the offspring radius.
-    An explicit AP_placement_function(count, window) overrides this placement.
-    save=False returns the generated scenario without writing a file, allowing
-    an experiment notebook to add metadata and save it in its own cache folder.
+    simulation_time_horizon is elapsed physical time in seconds. Occurrence and
+    SR-round counts are diagnostics only and never extend the duration. Legacy
+    occurrence-horizon fields are discarded; they do not control stopping.
+    Physical events, class response times, and SR slots retain their clocks.
+    save=False lets an experiment add metadata and save in its own cache folder.
     """
-    params = copy.deepcopy(simulation_params)
-    if "mdp_horizons" in params:
-        scenario = generate_class_limited_scenario(
-            params, AP_placement_function, generation_steps=generation_steps
-        )
-    else:
-        if generation_steps is not None:
-            raise ValueError('generation_steps requires mdp_horizons; use simulation_time_horizon otherwise')
-        mobility_field = field_from_params(params)
-        STAs, APs = scenario_initialization(
-            params, AP_placement_function=AP_placement_function,
-            mobility_field=mobility_field,
-        )
-        times, clusters, agents, free_stas, params = decision_times(STAs, APs, params)
-        scenario = apply_response_timing({
-            "STAs": STAs, "APs": APs, "decision_times_dict": times,
-            "Clusters": clusters, "subcontrollers_agents": agents,
-            "Free_STAs": free_stas, "simulation_params": params,
-            "mobility_field": mobility_field,
-            "stopping_time": params['simulation_time_horizon'],
-        })
+    if generation_steps is not None:
+        raise ValueError('Set simulation_time_horizon in seconds instead of generation_steps')
+    params = duration_parameters(simulation_params)
+    class_architectures(params)
+    if params.get('sr_enabled', False):
+        validate_sr_parameters(params)
+    mobility_field = field_from_params(params)
+    STAs, APs = scenario_initialization(
+        params, AP_placement_function=AP_placement_function, mobility_field=mobility_field,
+    )
+    times, clusters, agents, free_stas, params = decision_times(STAs, APs, params)
+    # Count entries for display only, including transitions through unmanaged classes.
+    counts = dict.fromkeys(class_architectures(params), 0)
+    observations = []
+    for partition, groups in clusters.items():
+        for cluster, intervals in groups.items():
+            previous_pair = None
+            for interval, (sta_ids, ap_ids) in intervals.items():
+                pair = (len(sta_ids), len(ap_ids))
+                key = (partition, cluster, interval)
+                if pair != previous_pair and pair in counts and key in agents:
+                    counts[pair] += 1
+                    observations.append((agents[key].first_decision_time, (partition, cluster), pair))
+                previous_pair = pair
+    scenario = apply_response_timing({
+        "STAs": STAs, "APs": APs, "decision_times_dict": times,
+        "Clusters": clusters, "subcontrollers_agents": agents,
+        "Free_STAs": free_stas, "simulation_params": params,
+        "mobility_field": mobility_field, "mdp_observation_counts": counts,
+        "mdp_observations": sorted(observations),
+        "stopping_time": params['simulation_time_horizon'],
+        "generated_duration": params['simulation_time_horizon'],
+        "stopping_reason": 'duration_reached',
+    })
 
     scenario = add_sr_schedule(scenario)
 

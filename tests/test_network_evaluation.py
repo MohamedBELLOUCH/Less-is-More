@@ -15,6 +15,7 @@ from cluster_environment import Cluster_Environment
 from network_evaluation import (evaluate_network_policies, network_evaluation_window,
                                 _network_metrics, _cluster_fairness, _cluster_partitions)
 from qdb import QDBMS
+from architectures import class_architectures
 from rl_common import QLearningAgent
 from test_rapsova_architectures import mixed_scenario
 from test_simulations import make_scenario
@@ -40,7 +41,7 @@ class NetworkEvaluationTests(unittest.TestCase):
         params['network.4.bias'][3] = 10.  # QDB always selects action 3.
         original = copy.deepcopy(params)
         with patch('simulation.QDBMS', return_value=database), \
-             patch('simulation.tqdm', side_effect=lambda times: times):
+             patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
             result = simulate_strategy_2(scenario, {(2, 2): [0., 0.]}, horizon=52, return_qdb=True)
         self.assertEqual(len(result), 6)
         qdb = result[-1]
@@ -66,8 +67,8 @@ class NetworkEvaluationTests(unittest.TestCase):
 
     def test_mixed_qdb_models_are_frozen_and_metrics_share_global_network_inputs(self):
         scenario = mixed_scenario(interactions=70, episode_length=10)
-        horizons = scenario['simulation_params']['mdp_horizons']
-        with patch('simulation.tqdm', side_effect=lambda times: times):
+        horizons = dict.fromkeys(class_architectures(scenario['simulation_params']), 3)
+        with patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
             result = simulate_strategy_2(scenario, {p: [0.] * h for p, h in horizons.items()},
                                         horizon=71, max_thresholds=dict.fromkeys(horizons, 0.), return_qdb=True)
         qdb = result[-1]

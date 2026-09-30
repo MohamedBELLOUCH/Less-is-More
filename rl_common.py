@@ -378,23 +378,22 @@ class Subcontroller:
             self.current_episode_rewards = []
     
     def compute_associated_value_strategy_2(self, omega=0):
-        E_old = self.associated_values[0] // self.episode_length
-        R_old = self.associated_values[1]
+        """Mean cumulative reward of completed local episodes only.
+
+        ``omega`` is retained for compatibility with existing callers; it no
+        longer affects quality. Inherited quality and partial episodes are
+        excluded. A controller without completed episodes has quality zero.
+        """
         if not len(self.cumulative_rewards_history):
-            return 0
-        E_new = E_old + len(self.cumulative_rewards_history)
-        S = np.sum([(1-omega**(E_old + h))*self.cumulative_rewards_history[h] for h in range(len(self.cumulative_rewards_history))])
-        R_new = (1/E_new)*(E_old*R_old + S)
-        return R_new
+            return 0.0
+        return float(np.mean(self.cumulative_rewards_history))
     
     def upload_condition_strategy_2(self, associated_value, threshold, omega=0):
-        n = self.local_environment.num_stas
-        m = self.local_environment.num_aps
-        return self.compute_associated_value_strategy_2(omega) - associated_value > n*m*threshold
+        return self.compute_associated_value_strategy_2(omega) - associated_value > threshold
     
     def get_local_update(self, omega=0):
         model_parameters = copy.deepcopy(self.agent.get_parameters()), self.agent.epsilon
-        # Keep the training count: Strategy 2 needs it to weight inherited history.
+        # Retain cumulative training metadata independently of local quality.
         training_interactions = self.associated_values[0] + len(self.rewards_history)
         reward_quality = self.compute_associated_value_strategy_2(omega)
     

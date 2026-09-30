@@ -27,7 +27,7 @@ def _duration_seconds(value):
 
 
 def fixed_mobile_cluster(params, num_interactions, num_stas=3, num_aps=3, *, beta=.1,
-                         evaluation_duration=0.):
+                         evaluation_duration=0., scenario_duration=None):
     """Generate N training transitions and an optional inference period in seconds.
 
     The cluster keeps the same STAs and APs active throughout. As in the original
@@ -40,9 +40,14 @@ def fixed_mobile_cluster(params, num_interactions, num_stas=3, num_aps=3, *, bet
     With evaluation_duration > 0, append the common time_step measurement grid
     from T = times[N] through T + evaluation_duration, including the endpoint.
     Generate the full trajectory once so policy actions cannot affect mobility.
+    num_interactions=0 creates an evaluation-only network starting at time zero.
+    scenario_duration optionally sets the full physical coverage independently
+    of the training/evaluation clocks and must cover their complete interval.
     """
-    for name, value in [('num_interactions', num_interactions),
-                        ('num_stas', num_stas), ('num_aps', num_aps)]:
+    if (isinstance(num_interactions, bool) or not isinstance(num_interactions, Integral)
+            or num_interactions < 0):
+        raise ValueError('num_interactions must be a nonnegative integer')
+    for name, value in [('num_stas', num_stas), ('num_aps', num_aps)]:
         if isinstance(value, bool) or not isinstance(value, Integral) or value < 1:
             raise ValueError(f'{name} must be a positive integer')
     evaluation_duration = _duration_seconds(evaluation_duration)
@@ -55,6 +60,9 @@ def fixed_mobile_cluster(params, num_interactions, num_stas=3, num_aps=3, *, bet
     evaluation_end = training_end + evaluation_duration
     if not np.isfinite(evaluation_end) or (evaluation_duration > 0 and evaluation_end <= training_end):
         raise ValueError('evaluation_duration must produce a finite later endpoint')
+    physical_end = evaluation_end if scenario_duration is None else _duration_seconds(scenario_duration)
+    if physical_end < evaluation_end:
+        raise ValueError('scenario_duration must cover training plus the full evaluation window')
     if evaluation_duration:
         measurements = training_end + np.asarray(regular_grid_times(0., evaluation_duration, dt))
         times = np.r_[times, measurements[1:], evaluation_end]
@@ -75,14 +83,15 @@ def fixed_mobile_cluster(params, num_interactions, num_stas=3, num_aps=3, *, bet
     # Advance all STAs chronologically so extending the duration preserves the
     # sampled training trajectories and does not depend on policy frequencies.
     t = 0.
-    while t < evaluation_end:
-        t = min(min(sta.next_mobility_time for sta in stas), evaluation_end)
+    while t < physical_end:
+        t = min(min(sta.next_mobility_time for sta in stas), physical_end)
         for sta in stas:
             sta.ensure_position_at(t)
     # Generate once before learning: exploration/replay draws cannot alter motion.
     environment = Cluster_Environment(stas, aps, beta=beta)
     environment.time_step = float(dt)
     environment.response_time = response_time
+    environment.scenario_duration = physical_end
     return environment, times
 
 

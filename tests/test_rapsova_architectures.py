@@ -109,7 +109,7 @@ class RAPSOVAArchitectureTests(unittest.TestCase):
 
     def test_both_generators_select_per_class(self):
         params = default_simulation_params()
-        params['mdp_horizons'] = dict.fromkeys(params['mdp_horizons'], 0)
+        params['simulation_time_horizon'] = 1.0
         selected = class_architectures(params)
         stas, aps, sta_groups, ap_groups = [], [], [], []
         records, clusters = {0: {}}, {0: {}}
@@ -132,10 +132,10 @@ class RAPSOVAArchitectureTests(unittest.TestCase):
                 yield 0., stas, aps
         timeline = Timeline()
         timeline.stas, timeline.aps = stas, aps
-        with patch('scenario_horizons.NetworkTimeline', return_value=timeline), \
-             patch('scenario_horizons.update_closest_APs'), \
-             patch('scenario_horizons.partitioning_APs', return_value=ap_groups), \
-             patch('scenario_horizons.partitioning_stas', return_value=sta_groups):
+        with patch('scenario_generation.field_from_params', return_value=None), \
+             patch('scenario_generation.scenario_initialization', return_value=(stas, aps)), \
+             patch('scenario_generation.scenario_generation',
+                   return_value=(records, clusters, {0.: [], 1.: []}, [0.])):
             incremental = generate_class_limited_scenario(params)['subcontrollers_agents']
         for controllers in (legacy, incremental):
             self.assertEqual(len(controllers), 12)
@@ -149,7 +149,7 @@ class RAPSOVAArchitectureTests(unittest.TestCase):
             with self.subTest(raw=raw):
                 database = QDBMS(7, 3)
                 with patch('simulation.QDBMS', return_value=database), \
-                     patch('simulation.tqdm', side_effect=lambda times: times):
+                     patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
                     result = simulate_collaboration(
                         scenario, raw=raw,
                         threshold_sequences={pair: [0.] * 3 for pair in database.architectures},
@@ -175,12 +175,12 @@ class RAPSOVAArchitectureTests(unittest.TestCase):
         scenario = mixed_scenario(interactions=4, episode_length=2)
         for raw in (False, True):
             with patch('rl_common.Simulator1D') as simulator, \
-                 patch('simulation.tqdm', side_effect=lambda times: times):
+                 patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
                 simulator.return_value.sim_path.return_value = np.array([8., 10.])
                 result = simulate_collaboration(
                     scenario, raw=raw, approximate=True, Xi=XI,
-                    threshold_sequences={pair: [0.] * 3 for pair in scenario['simulation_params']['mdp_horizons']},
-                    max_thresholds=dict.fromkeys(scenario['simulation_params']['mdp_horizons'], 0.),
+                    threshold_sequences={pair: [0.] * 3 for pair in class_architectures(scenario['simulation_params'])},
+                    max_thresholds=dict.fromkeys(class_architectures(scenario['simulation_params']), 0.),
                 )
             for controller in result[5].values():
                 name = class_architectures(scenario['simulation_params'])[controller.MDP_class]

@@ -1,0 +1,7 @@
+numpy
+torch
+tqdm
+pandas
+matplotlib
+jupyterlab
+ipykernel

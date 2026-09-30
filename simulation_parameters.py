@@ -52,7 +52,6 @@ def default_simulation_params():
         # Joint experiments opt in; existing RAPSOVA notebooks keep their clocks.
         "sr_enabled": False,
         "sr_time_step": 0.01,
-        "sr_mdp_horizons": {channel: 10000 for channel in channel_freqs},  # Aggregation rounds per channel.
         "sr_upload_frequency": 1000,  # Physical SR slots, independently of AP count.
         # Radio channel parameters
         "ap_base_params": ap_base_params,
@@ -60,21 +59,14 @@ def default_simulation_params():
         "sta_base_params": sta_base_params,
         # controller capacity
         "controller_capacity": (7, 3),
-        # A separate occurrence horizon for every (STA count, AP count).
-        # Generation stops only when ALL observed counts are strictly greater.
-        "mdp_horizons": {
-            (n, m): 3 for n in range(2, 8) for m in range(2, 4)
-        },
-        # Optional abort guard; an unmet target raises instead of saving a scenario.
-        # "max_generation_steps": 100000,
+        # Physical scenario duration; observed class/round counts are diagnostics.
+        "simulation_time_horizon": 100.0,
         }
     return simulation_params
 
 
 def joint_simulation_params():
-    """Joint toy defaults; preserve existing standalone notebook horizons."""
+    """Joint toy defaults with a 100-second physical scenario."""
     params = default_simulation_params()
     params['sr_enabled'] = True
-    params['mdp_horizons'] = {pair: 10000 for pair in params['mdp_horizons']}
-    params['sr_mdp_horizons'] = {channel: 10000 for channel in params['channel_freqs']}
     return params

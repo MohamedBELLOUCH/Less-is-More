@@ -167,7 +167,8 @@ class ArchitectureTests(unittest.TestCase):
                 _, _, controllers, _, _ = decision_times(stas, aps, params)
                 self.assertTrue(controllers)
                 self.assertTrue(all(isinstance(c, controller_class) for c in controllers.values()))
-                with patch('scenario_horizons.NetworkTimeline', return_value=timeline):
+                with patch('scenario_generation.field_from_params', return_value=None), \
+                     patch('scenario_generation.scenario_initialization', return_value=(stas, aps)):
                     result = generate_class_limited_scenario(params)
                 self.assertTrue(all(isinstance(c, controller_class)
                                     for c in result['subcontrollers_agents'].values()))

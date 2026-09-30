@@ -16,6 +16,37 @@ import numpy as np
 
 from qdb import QDBMS
 from simulation import simulate_collaboration
+from DQA_architecture import DQA_Subcontroller
+from DQN_architecture import DQN_Subcontroller
+from AQL_architecture import AQL_Subcontroller
+
+
+class LocalQualityTests(unittest.TestCase):
+    def test_local_mean_drives_quality_gate_and_uploaded_score_for_all_architectures(self):
+        for controller_class in (DQA_Subcontroller, DQN_Subcontroller, AQL_Subcontroller):
+            with self.subTest(architecture=controller_class.__name__):
+                # Exercise production methods without creating or training networks.
+                controller = controller_class.__new__(controller_class)
+                controller.episode_length = 2
+                controller.local_environment = SimpleNamespace(num_stas=5, num_aps=3)
+                controller.agent = SimpleNamespace(get_parameters=lambda: {}, epsilon=0.)
+                controller.cumulative_rewards_history = [6., 18., -3.]
+                controller.current_episode_rewards = [1000.]
+                controller.rewards_history = [3., 3., 9., 9., -1., -2., 1000.]
+                for inherited in ([0, 0.], [100, 9999.]):
+                    controller.associated_values = inherited
+                    for omega in (0., .5, 1.):
+                        self.assertEqual(controller.compute_associated_value_strategy_2(omega), 7.)
+                        self.assertEqual(controller.get_local_update(omega)[2], 7.)
+                        self.assertFalse(controller.upload_condition_strategy_2(7., 0., omega))
+                        self.assertTrue(controller.upload_condition_strategy_2(6., 0., omega))
+                        self.assertFalse(controller.upload_condition_strategy_2(6., 1., omega))
+                        self.assertTrue(controller.upload_condition_strategy_2(6., .5, omega))
+                controller.cumulative_rewards_history = [6.]
+                controller.associated_values = [0, 0.]
+                self.assertEqual(controller.compute_associated_value_strategy_2(0.), 6.)
+                controller.cumulative_rewards_history = []
+                self.assertEqual(controller.compute_associated_value_strategy_2(), 0.)
 
 
 class DummyDatabase(QDBMS):
@@ -43,7 +74,7 @@ class DummyController:
         return self.quality
 
     def upload_condition_strategy_2(self, global_quality, threshold, omega):
-        return self.quality - global_quality > 4 * threshold
+        return self.quality - global_quality > threshold
 
     def get_local_update(self, omega):
         return [None, 100, self.quality, []]
@@ -100,29 +131,32 @@ class QualityRecordingTests(unittest.TestCase):
         notebook = json.loads(path.read_text(encoding='utf-8'))
         cell = next(c for c in notebook['cells'] if c.get('id') == 'exp1-reward-plots')
         tree = ast.parse(''.join(cell['source']))
-        definitions = ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef)], type_ignores=[])
+        definitions = ast.Module(body=[n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef))], type_ignores=[])
         scope = {'plt': plt, 'Line2D': Line2D}
         exec(compile(definitions, 'plot-cell', 'exec'), scope)
         result = {'threshold': 0., 'target_class': (5, 3), 'training_end_time': 5., 'history': [],
                   'qdb_quality_history': [{'time': 0., 'Q_QDB': 0.}, {'time': 3., 'Q_QDB': 8.}]}
-        for i, (start, quality) in enumerate(((1., 8.), (3., 12.))):
+        # First upload coincides with its own global update (old plot made it red).
+        # Last visit has high quality but no upload opportunity before truncation.
+        for i, (start, quality, uploaded) in enumerate(((2., 8., True), (3., 8., False),
+                                                      (4., 20., None))):
             result['history'].append({'visit': i + 1, 'identifier': (0, i, 0),
                                       'decision_times': [start, start + 1],
                                       'running_cumulative_rewards': [quality, quality * 2],
                                       'episode_end_times': [start, start + 1],
                                       'cumulative_rewards': [quality - 1, quality + 1],
-                                      'Q_local': quality})
+                                      'Q_local': quality, 'upload_gate_passed': uploaded})
         with patch.object(plt, 'show'):
-            fig, axes = scope['plot_subcontroller_rewards'](result, 'THRESHOLD_1')
+            fig, ax = scope['plot_subcontroller_rewards'](result, 'THRESHOLD_1')
         self.addCleanup(plt.close, fig)
         for i, row in enumerate(result['history']):
-            segment = axes[0].collections[i]
-            np.testing.assert_allclose(segment.get_segments()[0],
-                                       [[row['episode_end_times'][0], row['Q_local']],
-                                        [row['episode_end_times'][-1], row['Q_local']]])
-            np.testing.assert_allclose(segment.get_colors()[0], to_rgba(axes[0].lines[i].get_color()))
-            self.assertIsNotNone(segment.get_linestyles()[0][1])
-        global_curve = axes[0].lines[-1]
+            bar = ax.patches[i]
+            self.assertEqual(bar.get_x(), row['episode_end_times'][0])
+            self.assertEqual(bar.get_width(), row['episode_end_times'][-1] - row['episode_end_times'][0])
+            self.assertEqual(bar.get_height(), row['Q_local'])
+            expected_color = '#2E8B57' if row['upload_gate_passed'] else '#C0392B'
+            np.testing.assert_allclose(bar.get_facecolor(), to_rgba(expected_color, alpha=.5))
+        global_curve = ax.lines[-1]
         self.assertEqual(global_curve.get_color(), 'black')
         self.assertEqual(global_curve.get_linestyle(), '-')
         self.assertEqual(global_curve.get_drawstyle(), 'steps-post')

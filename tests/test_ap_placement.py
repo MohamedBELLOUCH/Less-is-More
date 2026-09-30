@@ -87,12 +87,14 @@ class APPlacementTests(unittest.TestCase):
             self.assertEqual([ap.ap_id for ap in generated], [0, 1, 2])
             np.testing.assert_array_equal([ap.position for ap in generated], points)
 
-    def test_impossible_class_draw_fails_without_resampling(self):
+    def test_missing_classes_do_not_extend_fixed_duration(self):
         params = parameters()
+        params['simulation_time_horizon'] = .01
         for count in (0, 1):
             with patch('ap_placement.neyman_scott_AP_placement', return_value=np.zeros((count, 2))) as sampler:
-                with self.assertRaisesRegex(ValueError, f'Sampled {count} APs'):
-                    generate_class_limited_scenario(params)
+                scenario = generate_class_limited_scenario(params)
+                self.assertEqual(scenario['stopping_time'], .01)
+                self.assertTrue(all(value == 0 for value in scenario['mdp_observation_counts'].values()))
                 sampler.assert_called_once()
 
     def test_empty_fixed_time_deployment_remains_valid(self):

@@ -13,7 +13,7 @@ __all__ = ["simulate_strategy_2", "simulate_raw_collaboration_scheme",
 
 
 def simulate_strategy_2(scenario, threshold_sequences, Xi, omega=0, horizon=-1, *, max_thresholds=None, architecture=None):
-    """Use one finite threshold sequence of class-horizon length per MDP class."""
+    """Use one independently sized finite threshold sequence per MDP class."""
     return simulate_collaboration(
         scenario, threshold_sequences=threshold_sequences, max_thresholds=max_thresholds, architecture=architecture, Xi=Xi, omega=omega,
         approximate=True, horizon=horizon

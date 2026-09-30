@@ -1,4 +1,4 @@
-"""Class horizons count cluster occurrences rather than decision instants."""
+"""Legacy parameter and physical-model checks; duration stopping is tested separately."""
 
 import copy
 import os
@@ -44,60 +44,10 @@ class ClassHorizonTests(unittest.TestCase):
                 for i in range(6)]
         return stas, aps
 
-    def collect(self, groups, params=None):
-        params = params or parameters()
-        stas, aps = self.fixture()
-        class Timeline:
-            def __iter__(self):
-                for t, indices in enumerate(groups):
-                    yield t, [stas[j] for g in indices for j in g], aps
-        timeline = Timeline()
-        timeline.stas, timeline.aps = stas, aps
-        with patch("scenario_horizons.NetworkTimeline", return_value=timeline), \
-             patch("scenario_horizons.partitioning_APs", return_value=[aps[:2], aps[2:]]), \
-             patch("scenario_horizons.partitioning_stas", side_effect=[
-                 [[stas[j] for j in group] for group in pair] for pair in groups
-             ]):
-            return generate_class_limited_scenario(params, uniform_AP_placement)
 
-    def test_distinct_horizons_strict_counts_and_simultaneous_clusters(self):
-        groups = [
-            [[0, 1], [3, 4]],  # (2,2) observed twice: equality is insufficient.
-            [[0, 1], [3, 4]],  # No new class observations.
-            [[0, 1, 2], [3, 4]],  # (3,2) once: equality is insufficient.
-            [[0, 1], [3, 4, 5]],  # Counts now 3 and 2: both exceeded.
-            [[0, 1], [3, 4, 5]],  # Must never be processed.
-        ]
-        result = self.collect(groups)
-        self.assertEqual(result["stopping_time"], 3)
-        self.assertEqual(result["generated_duration"], 4)
-        self.assertEqual(result["mdp_observation_counts"], {(2, 2): 3, (3, 2): 2})
-        self.assertEqual(len(result["mdp_observations"]), 5)
-        self.assertEqual(max(result["decision_times_dict"]), 3)
 
-    def test_member_replacement_without_size_change_does_not_count_again(self):
-        result = self.collect([
-            [[0, 1], [3, 4]], [[0, 2], [3, 4]],
-            [[0, 1, 2], [3, 4]], [[0, 1], [3, 4, 5]],
-        ])
-        self.assertEqual(result["mdp_observation_counts"][(2, 2)], 3)
-        self.assertEqual(result["subcontrollers_agents"][0, 0, 1].controlled_stas, [0, 2])
 
-    def test_unmet_horizons_abort_instead_of_returning_success(self):
-        params = parameters()
-        params["max_generation_steps"] = 2
-        with self.assertRaisesRegex(RuntimeError, "unmet classes"):
-            self.collect([[[0], [3]], [[0], [3]]], params)
 
-    def test_single_sta_fallback_is_not_an_mdp_observation(self):
-        params = parameters()
-        params["controller_capacity"] = (2, 2)
-        params["mdp_horizons"] = {(2, 2): 0}
-        result = self.collect([[[0], [3]], [[0, 1], [3]]], params)
-        self.assertEqual(result["stopping_time"], 1)
-        self.assertEqual(result["mdp_observation_counts"], {(2, 2): 1})
-        self.assertEqual(len(result["Free_STAs"][0]), 2)
-        self.assertEqual(result["decision_times_dict"][0], [])
 
     def test_validation_requires_an_explicit_horizon_for_each_class(self):
         params = parameters()
@@ -137,7 +87,7 @@ class ClassHorizonTests(unittest.TestCase):
         np.random.seed(5)
         params = parameters()
         params["controller_capacity"] = (2, 2)
-        params["mdp_horizons"] = {(2, 2): 1}
+        params["simulation_time_horizon"] = 2.0
         original = copy.deepcopy(params)
         previous = Path.cwd()
         with tempfile.TemporaryDirectory() as folder:
@@ -151,8 +101,8 @@ class ClassHorizonTests(unittest.TestCase):
             finally:
                 os.chdir(previous)
         self.assertEqual(params, original)
-        self.assertGreater(loaded["mdp_observation_counts"][2, 2], 1)
-        self.assertNotIn("simulation_time_horizon", loaded["simulation_params"])
+        self.assertEqual(loaded["stopping_time"], 2.0)
+        self.assertNotIn("mdp_horizons", loaded["simulation_params"])
         Xi = np.array([[0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [.2, 0, 3, 0]])
         for module, options in [(baselines, {}), (baselines_approx, {"Xi": Xi})]:
             module.simulate_strategy_2(

@@ -4,7 +4,7 @@ Use `getting_back.ipynb` to specify parameters, call
 `generate_and_save_scenario`, and compare the three supported strategies:
 
 - **Strategy 2:** upload when the history-based reward quality exceeds the
-  global quality by `n * m * threshold`; keep the highest-quality upload.
+  global quality by strictly more than `threshold`; keep the highest-quality upload.
 - **Raw collaboration:** upload every update and replace the global update
   unconditionally, in the existing shuffled controller order.
 - **Max-RSSI:** associate with the AP having the highest received RSSI, without learning.
@@ -12,7 +12,7 @@ Use `getting_back.ipynb` to specify parameters, call
 `getting_back.ipynb`, `RAPSOVA_toy_experiments.ipynb` and `Toy scenarios.ipynb` load a fresh dictionary from
 `simulation_parameters.default_simulation_params()`. Edit `simulation_parameters.py`
 to change defaults for both notebooks; notebook-local overrides affect only that
-experiment. Existing alpha values, radio settings, and class horizons are preserved.
+experiment. Shared defaults now specify a 100-second physical scenario. Alpha values and radio settings are unchanged.
 
 ## Learning architectures
 
@@ -104,7 +104,7 @@ controller with an immediate decision and a new response clock; this includes
 STA replacements that leave the class size unchanged. The old controller never
 acts at the successor's boundary. Associations persist between decisions, with
 inactive links disconnected at the actual departure/shutdown time. Class
-occurrence counts and their strict stopping condition remain unchanged.
+class counts remain diagnostics; generation stops at the configured physical duration.
 
 Controller interaction counts, episode counts and final upload times follow
 actual policy responses. Upload rules remain unchanged; short-lived controllers
@@ -128,11 +128,9 @@ the common grid, so slower policies do not change the sampling weights.
 `RAPSOVA_toy_experiments.ipynb` prepares a Strategy 2 run using the true simulator
 in `baselines.py`, with per-class RAPSOVA architecture selection. Its configuration
 table displays each class's action-space size and selected architecture. Shared defaults
-now allow 7 STAs and 3 APs per subcontroller, with occurrence horizon 3 for each
-of the 12 classes `(2..7, 2..3)`. Notebook-local class horizons are editable (the
-current experiment uses 2). Each class gets a zero threshold sequence matching
-its horizon, with zero fallback after exhaustion. Generation stops only after
-every class's occurrence count is strictly greater than its assigned horizon.
+now allow 7 STAs and 3 APs per subcontroller and generate 100-second scenarios.
+Class observations never extend generation; threshold sequences have independent lengths.
+Training defaults reserve the final 10 seconds for frozen-QDB evaluation.
 
 Run the notebook's configuration, scenario-generation and training cells in order.
 It reuses the shared physical models and true training loop, with notebook-aware
@@ -334,11 +332,12 @@ from baselines_approx import (
     simulate_max_RSSI_association,
 )
 
-# Each sequence must have exactly the horizon saved for that MDP class.
+# Sequence lengths are independent of physical scenario duration.
 # Constant sequences are useful for comparison; edit each sequence independently.
+from architectures import class_architectures
 threshold_sequences = {
-    pair: [5] * horizon
-    for pair, horizon in scenario["simulation_params"]["mdp_horizons"].items()
+    pair: [5]
+    for pair in class_architectures(scenario["simulation_params"])
 }
 max_thresholds = {pair: 20 for pair in threshold_sequences}
 strategy_2 = simulate_strategy_2(
@@ -364,7 +363,7 @@ agents and per-class best/worst rewards to that five-tuple;
 All four `simulate_strategy_2` entry points accept `threshold_sequences`, a
 dictionary keyed by `(STA count, AP count)`, instead of a scalar threshold.
 Every class within `controller_capacity` must be present, with a one-dimensional
-sequence of exactly `simulation_params["mdp_horizons"][pair]` entries.
+finite sequence of independently chosen length, including an empty sequence.
 Values must be **finite real numbers**, without lower or upper bounds. Lists, tuples, and one-dimensional
 NumPy arrays are supported. Invalid dictionaries fail before simulation begins.
 
@@ -380,15 +379,13 @@ After its sequence is exhausted, the class uses its separately specified
 `max_thresholds[pair]`. This legacy name now denotes a fallback, not a bound on
 the sequence. If omitted, each fallback defaults to 20. A supplied dictionary
 must cover all classes and contain finite real values, without a range or
-ordering restriction. A zero-horizon class uses its fallback immediately.
+ordering restriction. An empty sequence uses its fallback immediately.
 The same finite-only rule applies to SR upload thresholds and their fallbacks.
 The existing `n * m` scaling in the Strategy 2 upload condition is retained.
 
 The true diagnostic simulator's returned agents expose `upload_threshold`
 and `upload_threshold_event` (one-based) after their upload condition is checked.
-Raw collaboration and max-RSSI do not consume threshold sequences. For old
-scenarios without `mdp_horizons`, add explicit class horizons before running
-Strategy 2; their raw collaboration and max-RSSI simulations still work.
+Raw collaboration and max-RSSI do not consume threshold sequences. Occurrence horizons are not needed for Strategy 2 or the baselines.
 
 ## Scenario contents and current limits
 
@@ -524,52 +521,29 @@ is saved as `scenario["mobility_field"]` and shared by the STA mobility models,
 so all strategy runs replay the same generated movement and field. Old saved
 grid-indexed trajectories remain readable through `get_position`.
 
-Set an explicit horizon for **each** class in the simulation parameters:
+Set the physical scenario duration in seconds:
 
 ```python
-simulation_params["controller_capacity"] = (4, 3)
-simulation_params["mdp_horizons"] = {
-    (2, 2): 10,
-    (2, 3): 20,
-    (3, 2): 15,
-    (3, 3): 30,
-    (4, 2): 25,
-    (4, 3): 40,
-}
+simulation_params["simulation_time_horizon"] = 100.0
 scenario = generate_and_save_scenario(simulation_params)
 ```
 
-With `mdp_horizons`, the generator grows the network timeline incrementally;
-`simulation_time_horizon` is unnecessary (and ignored if also present).
-Generation stops at the first instant when **every class count is strictly
-greater than its own horizon**, after processing all clusters at that instant.
-A horizon of 10 thus requires at least 11 observations. Counts may overshoot:
-classes that exceed their horizons continue while waiting for other classes.
+Generation covers exactly this duration, including an endpoint event even when
+it lies between base-grid ticks. `mdp_horizons`, `sr_mdp_horizons`, and
+`max_generation_steps` are obsolete and ignored by configuration normalization.
+Old parameter sets without a duration default to 100 seconds. A non-None
+`generation_steps` is rejected: use elapsed duration instead.
 
-An observation is entry into a class within a cluster: persistence over many
-decision steps counts once, re-entry after a different class counts again, and
-two clusters with the same class count separately. Repartitioning after an AP
-activation change creates new clusters and new observations. Replacing STA
-identities without changing class size starts a fresh agent for the new members,
-but does not increase the class observation count. Single-STA clusters use
-max-RSSI and are excluded from the MDP horizons.
+`mdp_observation_counts` and `mdp_observations` still describe class entries;
+`sr_mdp_observation_counts` counts scheduled channel aggregation rounds. Neither
+count controls stopping. Some classes can remain unobserved. Saved scenarios use
+`stopping_reason='duration_reached'`, with `stopping_time` and `generated_duration`
+equal to the requested duration. Simulation `horizon` remains an optional cap on
+master events processed during training, independent of scenario coverage.
 
-The saved scenario includes `mdp_observation_counts`, `mdp_observations`
-(`time, cluster identifier, MDP class`), `stopping_time`, `generated_duration`,
-and `stopping_reason`. The final intervals end at the common stopping instant;
-they may have fewer than 100 interactions and hence no completed episode.
-All three strategies replay the same generated timeline. Their existing
-`horizon` argument is only an optional decision-instant limit for debugging;
-leave it at `-1` to replay the whole class-limited scenario.
-
-Every manageable `(n, m)` pair with `2 <= n <= N` and `2 <= m <= M` must have
-an explicit nonnegative integer horizon. Rare classes can require long runs.
-Optionally set `max_generation_steps` to abort generation if targets remain
-unmet; this raises an error listing the missing counts and does not save an
-incomplete scenario as a successful result. Fixed-time generation is retained
-for legacy parameter sets without `mdp_horizons`.
-The guard counts timeline events (grid ticks, AP transitions, STA arrivals/departures,
-and mobility jumps).
+The toy notebooks set 100 seconds and derive training budgets to leave their
+10-second frozen evaluation windows inside the physical trace. The SR toy also
+reserves its separate diagnostic probe. Metrics and class response times are unchanged.
 
 Scenarios store AP activation intervals, STA lifetimes and trajectories, possible
 required data rates, clusters, controller schedules, and free-STA assignments.
@@ -750,12 +724,9 @@ positions, and AP partitions are shared with RAPSOVA. Original AP partition
 indices are remapped when SR boundaries are inserted. Each SR channel contributes
 one observation per scheduled aggregation round, every Q completed SR slots.
 Empty or rejected rounds count; AP count and activity do not multiply this count.
-Generation stops only when all RAPSOVA and SR counts strictly exceed their horizons.
+Generation stops at `simulation_time_horizon` seconds; counts are diagnostics only.
 `sr_aggregation_round_times` records the round boundaries. AP-slot counts remain
-separate diagnostics in `sr_ap_slot_observation_counts`. For a deliberately shorter
-toy trace, optional `generation_steps=N` saves a physical-event prefix and records
-`stopping_reason='generation_step_limit'`; it does not claim unmet horizons passed.
-The notebook leaves full horizon generation as the default and exposes this cap.
+separate diagnostics in `sr_ap_slot_observation_counts`. Set a shorter physical duration for a shorter trace. The notebooks default to 100 seconds.
 
 `joint_simulation.simulate_rapsova_sr` executes real RAPSOVA learning and SR
 learning against the same live associations. SR makes one device decision per

@@ -64,7 +64,7 @@ class APActivationTests(unittest.TestCase):
     def test_fixed_time_generation_uses_alpha_means_and_transition_instants(self):
         params = parameters()
         params.update(simulation_time_horizon=2, N_APs=2)
-        params.pop('mdp_horizons')
+        params.pop('mdp_horizons', None)
         with patch('numpy.random.exponential', side_effect=lambda scale: .25):
             stas, aps = scenario_initialization(params)
         self.assertTrue(all(ap.is_active(0) for ap in aps))

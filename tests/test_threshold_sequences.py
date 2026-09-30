@@ -33,7 +33,7 @@ class ThresholdSequenceTests(unittest.TestCase):
         sequences = {(2, 2): values}
         original = copy.deepcopy(sequences)
         with patch("rl_common.Simulator1D") as simulator, \
-             patch("simulation.tqdm", side_effect=lambda times: times):
+             patch("simulation.tqdm", side_effect=lambda times, **kwargs: times):
             simulator.return_value.sim_path.return_value = np.array([8., 10., 12.])
             result = simulate_collaboration(
                 scenario, threshold_sequences=sequences, approximate=True,
@@ -71,7 +71,7 @@ class ThresholdSequenceTests(unittest.TestCase):
     def test_validation_rejects_bad_inputs_before_initializing_models(self):
         scenario = make_scenario()
         invalid = [
-            10, {}, {(2, 2): [1]}, {(2, 2): [1, 2, 3]},
+            10, {},
             {(2, 2): [1, 2], (3, 2): [1]}, {(2, 2): [np.nan, 1]},
             {(2, 2): [np.inf, 1]}, {(2, 2): [True, 1]},
             {(2, 2): "12"}, {(2, 2): [[1], [2]]},
@@ -90,8 +90,7 @@ class ThresholdSequenceTests(unittest.TestCase):
             with self.subTest(maxima=maxima), self.assertRaises(ValueError):
                 ThresholdSchedule(scenario, {(2, 2): [0, 3]}, maxima)
         del scenario["simulation_params"]["mdp_horizons"]
-        with self.assertRaisesRegex(ValueError, "mdp_horizons"):
-            ThresholdSchedule(scenario, {(2, 2): [0, 3]})
+        ThresholdSchedule(scenario, {(2, 2): [0, 3]})
 
     def test_any_finite_threshold_and_independent_fallback_are_allowed(self):
         scenario = {'simulation_params': {'controller_capacity': (2, 2),

@@ -32,32 +32,6 @@ class SRRoundHorizonTests(unittest.TestCase):
             self.assertEqual(completed_sr_rounds(t, params), {0.: 0, .099: 0, .1: 1,
                                                             .199: 1, .2: 2, .3: 3}[t])
 
-    def test_generator_waits_until_round_horizons_strictly_exceeded(self):
-        params = parameters()
-        aps = [SimpleNamespace(ap_id=i, cluster_membership_history={}) for i in range(2)]
-        stas = [SimpleNamespace(sta_id=i) for i in range(2)]
-
-        class Timeline:
-            def __iter__(self):
-                for t in (0., .1, .2, .3):
-                    yield t, stas, aps
-
-        timeline = Timeline()
-        timeline.stas, timeline.aps = stas, aps
-        with patch('scenario_horizons.NetworkTimeline', return_value=timeline), \
-                patch('scenario_horizons.partitioning_APs', return_value=[aps]), \
-                patch('scenario_horizons.partitioning_stas', return_value=[stas]), \
-                patch('scenario_horizons.update_closest_APs'), \
-                patch('scenario_horizons.architecture_classes',
-                      return_value=(None, None, lambda *a, **k: SimpleNamespace())), \
-                patch('scenario_horizons.apply_response_timing', side_effect=lambda scenario: scenario), \
-                patch('scenario_horizons.tqdm'):
-            result = generate_class_limited_scenario(params)
-        self.assertEqual(result['stopping_time'], .2)
-        self.assertEqual(result['sr_mdp_observation_counts'], {38: 2, 46: 2})
-        self.assertEqual(result['mdp_observation_counts'], {(2, 2): 1})
-        self.assertEqual(result['stopping_reason'], 'all_mdp_horizons_exceeded')
-
     def test_empty_round_consumes_one_threshold_per_channel(self):
         params = parameters()
         controller = object.__new__(ChannelSRController)

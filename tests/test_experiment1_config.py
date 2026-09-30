@@ -20,8 +20,9 @@ import torch
 
 from ap_activation import validate_ap_means
 from cluster_environment import _validate_beta
-from scenario_horizons import validate_mdp_horizons
-from spatial_reuse_dqn.scheduling import validate_sr_horizons
+from scenario_duration import duration_parameters, validate_scenario_duration
+from architectures import class_architectures
+from spatial_reuse_dqn.scheduling import validate_sr_parameters
 from spatial_reuse_dqn.scheduling import SR_SCHEDULE_VERSION
 from response_timing import RESPONSE_TIME_MODEL
 from sta_arrivals import validate_sta_means
@@ -64,7 +65,8 @@ class ExperimentConfigTests(unittest.TestCase):
         self.assertEqual(second['sta_base_params']['data_rates'], [10, 30, 50])
         self.assertEqual(seed, 123)
         self.assertEqual(target, (5, 3))
-        self.assertIn((5, 3), second['mdp_horizons'])
+        self.assertEqual(second['simulation_time_horizon'], self.config['simulation_time_horizon'])
+        self.assertNotIn('mdp_horizons', second)
         self.assertIsNot(first, second)
         self.config['beta'] = -1
         self.save()
@@ -78,10 +80,7 @@ class ExperimentConfigTests(unittest.TestCase):
 
         def fake_generate(params, *, save):
             self.assertFalse(save)
-            return {'simulation_params': copy.deepcopy(params),
-                    'stopping_reason': 'all_mdp_horizons_exceeded',
-                    'mdp_observation_counts': {k: h + 1 for k, h in params['mdp_horizons'].items()},
-                    'sr_mdp_observation_counts': {k: h + 1 for k, h in params['sr_mdp_horizons'].items()}}
+            return self.dummy_scenario(params, save=save)
 
         generator = Mock(side_effect=fake_generate)
         self.scope['generate_and_save_scenario'] = generator
@@ -89,6 +88,7 @@ class ExperimentConfigTests(unittest.TestCase):
         passed = generator.call_args.args[0]
         self.assertEqual(passed['alpha_4'], 47.0)
         self.assertEqual(passed['beta'], .07)
+        self.assertEqual(passed['simulation_time_horizon'], self.config['simulation_time_horizon'])
         self.assertEqual(self.scope['scenario']['experiment_seed'], 124)
         self.assertEqual(self.scope['SEED'], 124)
 
@@ -104,10 +104,10 @@ class ExperimentConfigTests(unittest.TestCase):
 
     @staticmethod
     def dummy_scenario(params, *, save):
-        return {'simulation_params': copy.deepcopy(params),
-                'stopping_reason': 'all_mdp_horizons_exceeded',
-                'mdp_observation_counts': {k: h + 1 for k, h in params['mdp_horizons'].items()},
-                'sr_mdp_observation_counts': {k: h + 1 for k, h in params['sr_mdp_horizons'].items()}}
+        return {'simulation_params': copy.deepcopy(params), 'stopping_reason': 'duration_reached',
+                'decision_times_dict': {0.: [], params['simulation_time_horizon']: []}, 'APs': [],
+                'stopping_time': params['simulation_time_horizon'],
+                'generated_duration': params['simulation_time_horizon']}
 
     def test_cache_reuses_latest_and_refreshes_training_settings(self):
         params, seed, target = self.scope['load_experiment_parameters']()
@@ -144,7 +144,7 @@ class ExperimentConfigTests(unittest.TestCase):
         self.assertNotEqual(new_path, first_path)
         self.assertTrue(first_path.exists())
         load(params, seed + 1, target, folder)
-        params['mdp_horizons'][target] += 1
+        params['simulation_time_horizon'] += 1
         load(params, seed + 1, target, folder)
         params['sta_base_params']['data_rates'] = [11, 31, 51]
         load(params, seed + 1, target, folder)
@@ -156,20 +156,12 @@ class ExperimentConfigTests(unittest.TestCase):
     def test_incomplete_scenario_is_not_saved(self):
         params, seed, target = self.scope['load_experiment_parameters']()
         candidate = self.dummy_scenario(params, save=False)
-        candidate['mdp_observation_counts'][target] = params['mdp_horizons'][target]
+        candidate['stopping_time'] = params['simulation_time_horizon'] - 1
         self.scope['generate_and_save_scenario'] = Mock(return_value=candidate)
         folder = Path(self.temp.name) / 'Scenario'
         with self.assertRaisesRegex(RuntimeError, 'not cached'):
             self.scope['load_or_generate_experiment_scenario'](params, seed, target, folder)
         self.assertEqual(list(folder.glob('*.pkl')), [])
-
-    def test_generator_save_false_skips_legacy_disk_save(self):
-        from scenario_generation import generate_and_save_scenario
-        with patch('scenario_generation.generate_class_limited_scenario', return_value={}), \
-                patch('scenario_generation.add_sr_schedule', side_effect=lambda scenario: scenario), \
-                patch('scenario_generation.Path.cwd') as cwd:
-            self.assertEqual(generate_and_save_scenario({'mdp_horizons': {}}, save=False), {})
-        cwd.assert_not_called()
 
     def test_notebook_threshold_requires_only_finite_real_values(self):
         self.define_functions('exp1-training-implementation')

@@ -24,14 +24,18 @@ def completed_sr_rounds(t, params):
     return int(np.floor((float(t) + 1e-12) / sr_aggregation_period(params)))
 
 
-def validate_sr_horizons(params):
-    horizons = params.get('sr_mdp_horizons')
-    if not isinstance(horizons, Mapping) or set(horizons) != set(params['channel_freqs']):
-        raise ValueError('sr_mdp_horizons must specify every configured channel')
-    if any(isinstance(v, bool) or not isinstance(v, Integral) or v < 0 for v in horizons.values()):
-        raise ValueError('SR horizons must be nonnegative integer aggregation-round counts')
+def validate_sr_parameters(params):
+    """Validate the SR clock; channels do not need occurrence horizons."""
+    channels = params.get('channel_freqs')
+    if not isinstance(channels, Mapping) or not channels:
+        raise ValueError('channel_freqs must specify the SR channel classes')
     sr_aggregation_period(params)
-    return dict(horizons)
+    return tuple(channels)
+
+
+def validate_sr_horizons(params):
+    """Compatibility validator: old horizons have no role in scenario generation."""
+    return dict.fromkeys(validate_sr_parameters(params), 0)
 
 
 def ap_channel(ap, params):
@@ -47,7 +51,7 @@ def add_sr_schedule(scenario):
     params = scenario['simulation_params']
     if not params.get('sr_enabled', False):
         return scenario
-    horizons = validate_sr_horizons(params)
+    channels = validate_sr_parameters(params)
     dt = float(params.get('sr_time_step', .01))
     original = scenario['decision_times_dict']
     events = sorted(original)
@@ -56,7 +60,7 @@ def add_sr_schedule(scenario):
              if t + dt <= end + 1e-12]
     metadata = {ap.ap_id: {'ap_id': ap.ap_id, 'mdp_class': ap_channel(ap, params)}
                 for ap in scenario['APs']}
-    assignments, ap_slot_counts = {}, dict.fromkeys(horizons, 0)
+    assignments, ap_slot_counts = {}, dict.fromkeys(channels, 0)
     for t in slots:
         active = tuple(ap.ap_id for ap in scenario['APs'] if ap.is_active(t))
         assignments[t] = active
@@ -65,7 +69,7 @@ def add_sr_schedule(scenario):
     period = sr_aggregation_period(params)
     round_times = [snap_to_event(k * period, events)
                    for k in range(1, completed_sr_rounds(end, params) + 1)]
-    counts = dict.fromkeys(horizons, len(round_times))
+    counts = dict.fromkeys(channels, len(round_times))
     boundaries = {snap_to_event((round(t / dt) + 1) * dt, events) for t in slots}
     merged = dict(sorted({**{t: [] for t in set(slots) | boundaries | set(round_times)}, **original}.items()))
     indices = {t: i for i, t in enumerate(merged)}
@@ -88,25 +92,25 @@ class SRThresholdSchedule:
     """
 
     def __init__(self, params, sequences, maxima=None):
-        horizons = validate_sr_horizons(params)
-        if not isinstance(sequences, Mapping) or set(sequences) != set(horizons):
+        channels = validate_sr_parameters(params)
+        if not isinstance(sequences, Mapping) or set(sequences) != set(channels):
             raise ValueError('SR threshold sequences must specify every channel')
-        maxima = {ch: 20. for ch in horizons} if maxima is None else maxima
-        if not isinstance(maxima, Mapping) or set(maxima) != set(horizons):
+        maxima = {ch: 20. for ch in channels} if maxima is None else maxima
+        if not isinstance(maxima, Mapping) or set(maxima) != set(channels):
             raise ValueError('SR maximum thresholds must specify every channel')
         self.sequences, self.maxima = {}, {}
-        for ch, horizon in horizons.items():
+        for ch in channels:
             values = np.asarray(sequences[ch])
             maximum = maxima[ch]
-            if (values.shape != (horizon,) or values.dtype.kind not in 'iuf'
+            if (values.ndim != 1 or values.dtype.kind not in 'iuf'
                     or not np.isfinite(values).all()):
-                raise ValueError(f'SR thresholds for {ch} must have length {horizon} and be finite real numbers')
+                raise ValueError(f'SR thresholds for {ch} must be a one-dimensional sequence of finite real numbers')
             if (isinstance(maximum, (bool, np.bool_)) or not isinstance(maximum, Real)
                     or not np.isfinite(maximum)):
                 raise ValueError(f'SR fallback threshold for {ch} must be a finite real number')
             self.sequences[ch] = tuple(float(v) for v in values)
             self.maxima[ch] = float(maximum)
-        self.event_counts = dict.fromkeys(horizons, 0)
+        self.event_counts = dict.fromkeys(channels, 0)
 
     def next_threshold(self, channel):
         index = self.event_counts[channel]
