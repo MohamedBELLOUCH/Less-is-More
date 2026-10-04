@@ -2,6 +2,7 @@ import numpy as np
 from numbers import Integral, Real
 
 from utils import matrix_representation
+from python_radio import matched_link_snrs_db
 
 
 def _validate_beta(beta):
@@ -82,10 +83,13 @@ class Cluster_Environment:
     def _get_link_sinrs_db(self, t):
         """Return the shared radio model's AP-by-STA ratios in dB.
 
-        This preserves the state model: no inter-AP interference or shadowing,
-        and the first AP's radio parameters are used for all links.
+        Configured APs use ns-3-matched propagation and receiver noise. Otherwise
+        preserve the legacy model and its first-AP radio parameters.
+        Both analytical modes omit inter-AP interference and shadowing.
         No demand sampling or association changes occur here.
         """
+        if getattr(self.aps[0], 'python_radio_config', None) is not None:
+            return matched_link_snrs_db(self.stas, self.aps, t)
         ap_pos = np.array([ap.position for ap in self.aps])  # (num_aps, 3)
         sta_pos = np.array([sta.get_position(t) for sta in self.stas])  # (num_stas, 3)
 
@@ -174,6 +178,12 @@ class Cluster_Environment:
         smooth_rates = data_rates
         if coeff != 0:
             smooth_rates = np.array([m+(x-m)*np.exp(-beta*coeff*np.abs(x-m)) for x in data_rates])
+        if getattr(self, 'reward_mode', 'legacy') == 'shannon_demand_load_v1':
+            # Explicit opt-in for Experiment 2's interference-aware Python radio.
+            capacities = self.get_theoretical_link_capacities(decision_time)
+            denominator = smooth_rates * np.log1p(c @ loads)
+            return float(np.divide(capacities, denominator, out=np.zeros_like(capacities),
+                                   where=denominator > 0).sum())
         r = 0
         for n in range(self.num_stas):
             for m in range(self.num_aps):

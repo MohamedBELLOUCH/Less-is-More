@@ -14,6 +14,7 @@ from architectures import architecture_classes, make_q_network, normalize_archit
 from cluster_environment import Cluster_Environment
 from mobility import field_from_params, regions_from_params
 from nodes import AP, STA
+from python_radio import configure_python_radio
 from rl_common import resolve_device
 from response_timing import class_response_time, regular_grid_times, snap_to_event
 from utils import uniform_AP_placement
@@ -74,6 +75,7 @@ def fixed_mobile_cluster(params, num_interactions, num_stas=3, num_aps=3, *, bet
     frequencies = list(params['channel_freqs'].values())
     aps = [AP(i, position, [[0., np.inf]], np.random.choice(frequencies),
               **params['ap_base_params']) for i, position in enumerate(positions)]
+    configure_python_radio(aps, params)
     for ap in aps:
         ap.cluster_membership_history[0] = 0
     stas = [STA(i, 0., np.inf, regions.sample(), params['sta_base_params']['data_rates'], dt,
@@ -89,6 +91,8 @@ def fixed_mobile_cluster(params, num_interactions, num_stas=3, num_aps=3, *, bet
             sta.ensure_position_at(t)
     # Generate once before learning: exploration/replay draws cannot alter motion.
     environment = Cluster_Environment(stas, aps, beta=beta)
+    if params.get('reward_mode') == 'shannon_demand_load_v1':
+        environment.reward_mode = params['reward_mode']
     environment.time_step = float(dt)
     environment.response_time = response_time
     environment.scenario_duration = physical_end

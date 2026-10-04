@@ -27,6 +27,7 @@ from spatial_reuse_dqn.scheduling import SR_SCHEDULE_VERSION
 from response_timing import RESPONSE_TIME_MODEL
 from sta_arrivals import validate_sta_means
 from simulation import simulate_collaboration
+from python_radio import radio_config_from_params
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -40,8 +41,12 @@ class ExperimentConfigTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.path = Path(self.temp.name) / 'simulation_parameters.json'
         self.config = json.loads((ROOT / 'Experiment 1/simulation_parameters.json').read_text())
+        # These existing cache/config tests exercise the retained Python path.
+        # Packet runtime validation has separate ns-3 contract tests.
+        self.config['radio_backend'] = 'python'
         self.save()
-        self.scope = dict(globals(), PARAMETERS_PATH=self.path, PROJECT_ROOT=Path(self.temp.name))
+        self.scope = dict(globals(), PARAMETERS_PATH=self.path, PROJECT_ROOT=Path(self.temp.name),
+                          TRAINING_BACKEND='python', EVALUATION_BACKEND='ns3')
         self.define_functions('experiment-1-parameters')
         self.define_functions('exp1-scenario-cache')
 
@@ -71,6 +76,26 @@ class ExperimentConfigTests(unittest.TestCase):
         self.config['beta'] = -1
         self.save()
         with self.assertRaises(ValueError):
+            self.scope['load_experiment_parameters']()
+
+    def test_training_choice_overrides_json_independently_of_evaluation(self):
+        self.config['radio_backend'] = 'ns3'
+        self.save()
+        saved = self.path.read_bytes()
+        with patch('ns3_backend.client.check_runtime') as runtime:
+            first, _, _ = self.scope['load_experiment_parameters']()
+            self.assertEqual(first['radio_backend'], 'python')
+            runtime.assert_not_called()
+            self.scope['EVALUATION_BACKEND'] = 'python'
+            second, _, _ = self.scope['load_experiment_parameters']()
+            self.assertEqual(first, second)
+            self.scope['TRAINING_BACKEND'] = 'ns3'
+            third, _, _ = self.scope['load_experiment_parameters']()
+            self.assertEqual(third['radio_backend'], 'ns3')
+            runtime.assert_called_once_with(third)
+        self.assertEqual(self.path.read_bytes(), saved)
+        self.scope['TRAINING_BACKEND'] = 'invalid'
+        with self.assertRaisesRegex(ValueError, 'TRAINING_BACKEND'):
             self.scope['load_experiment_parameters']()
 
     def test_generation_cell_refreshes_stale_memory_using_stub_generator(self):
@@ -120,10 +145,12 @@ class ExperimentConfigTests(unittest.TestCase):
         self.assertEqual(len(list(folder.glob('*.pkl'))), 1)
         original_bytes = path.read_bytes()
         params['beta'] += .125
+        params['python_radio_model'] = 'legacy'
         loaded, loaded_path = load(params, seed, target, folder)
         self.assertEqual(generate.call_count, 1)
         self.assertEqual(path, loaded_path)
         self.assertEqual(loaded['simulation_params']['beta'], params['beta'])
+        self.assertEqual(loaded['simulation_params']['python_radio_model'], 'legacy')
         self.assertEqual(path.read_bytes(), original_bytes)
         self.assertIsNot(first, loaded)
         self.assertEqual(list(folder.glob('*.tmp')), [])

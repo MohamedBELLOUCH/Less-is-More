@@ -1,6 +1,7 @@
 import numpy as np
 import random
 from mobility import GridMobility
+from python_radio import path_loss_db, noise_power_dbm
 
 
 class STA:
@@ -312,6 +313,9 @@ class AP:
         Returns:
             float: Path loss in dB.
         """
+        config = getattr(self, 'python_radio_config', None)
+        if config is not None:
+            return float(path_loss_db(distance, config))
         if distance <= 0:
             return 0.0
 
@@ -353,7 +357,9 @@ class AP:
             float: SNR in dB.
         """
         rssi = self.calculate_rssi(sta_position)
-        noise_power = self.psd_noise + 10 * np.log10(self.bandwidth * 1e6)  # Convert bandwidth to Hz
+        config = getattr(self, 'python_radio_config', None)
+        noise_power = (noise_power_dbm(self.bandwidth, config) if config is not None
+                       else self.psd_noise + 10 * np.log10(self.bandwidth * 1e6))
         snr = rssi - noise_power
         return snr
 

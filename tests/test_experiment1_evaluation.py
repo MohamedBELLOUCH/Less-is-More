@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import random
 from types import SimpleNamespace
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import Mock, patch
 
@@ -23,12 +24,51 @@ class ExperimentEvaluationTests(unittest.TestCase):
     def setUp(self):
         path = Path(__file__).resolve().parents[1] / 'Experiment 1/Experiment_1.ipynb'
         self.cells = {c['id']: ''.join(c['source']) for c in json.loads(path.read_text(encoding='utf-8'))['cells']}
-        self.scope = dict(copy=copy, np=np, random=random, torch=torch)
+        self.scope = dict(copy=copy, np=np, random=random, torch=torch, json=json)
         for name in ('exp1-scenario-cache', 'exp1-training-implementation',
                      'exp1-run-training', 'exp1-frozen-evaluation'):
             tree = ast.parse(self.cells[name])
             nodes = [n for n in tree.body if isinstance(n, (ast.FunctionDef, ast.Import, ast.ImportFrom))]
             exec(compile(ast.Module(body=nodes, type_ignores=[]), name, 'exec'), self.scope)
+
+    def test_evaluation_backend_is_independent_and_retains_training_provenance(self):
+        saved_params = {'radio_backend': 'python', 'beta': .07, 'alpha_6': .05,
+                        'ns3': {'command': [], 'mcs': 4}}
+        first = {'simulation_parameters': copy.deepcopy(saved_params)}
+        second = copy.deepcopy(first)
+        live_ns3 = {'command': ['new-worker'], 'mcs': 4}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / 'parameters.json'
+            path.write_text(json.dumps({'beta': .9, 'ns3': live_ns3}), encoding='utf-8')
+            self.scope['PARAMETERS_PATH'] = path
+            prepare = self.scope['make_evaluation_parameters']
+            packet = prepare(first, second, {}, 'ns3')
+            analytical = prepare(first, second, {}, 'python')
+        self.assertEqual(packet['radio_backend'], 'ns3')
+        self.assertEqual(packet['ns3'], live_ns3)
+        self.assertEqual(packet['beta'], .07)
+        self.assertEqual(packet['alpha_6'], .05)
+        self.assertEqual(analytical, saved_params)
+        self.assertEqual(first['simulation_parameters'], saved_params)
+        self.assertEqual(second['simulation_parameters'], saved_params)
+        second['simulation_parameters']['beta'] = .08
+        with self.assertRaisesRegex(ValueError, 'same simulation parameters'):
+            prepare(first, second, {}, 'python')
+        with self.assertRaisesRegex(ValueError, 'EVALUATION_BACKEND'):
+            prepare(first, first, {}, 'invalid')
+
+    def test_python_trained_result_dispatches_to_packet_evaluation(self):
+        params = {'radio_backend': 'ns3'}
+        environment = SimpleNamespace(num_stas=5, num_aps=3, experiment_params=params)
+        qdb = SimpleNamespace(approximate_rewards=False)
+        result = {'target_class': (5, 3), 'qdb': qdb,
+                  'simulation_parameters': {'radio_backend': 'python'}}
+        with patch('ns3_backend.experiment.evaluate_policy', return_value={'radio_backend': 'ns3'}) as evaluate:
+            measured = self.scope['evaluate_threshold_experiment'](result, environment, progress=False)
+        self.assertEqual(measured['radio_backend'], 'ns3')
+        evaluate.assert_called_once_with(environment, params, qdb=qdb, duration=10.,
+                                         seed=1042, progress=False, name='RAPSOVA')
+        self.assertEqual(result['simulation_parameters']['radio_backend'], 'python')
 
     def test_training_uses_full_scenario_without_evaluation_tail(self):
         params = {'simulation_time_horizon': 100., 'beta': .1}
@@ -107,7 +147,9 @@ class ExperimentEvaluationTests(unittest.TestCase):
         from toy_scenarios import fixed_mobile_cluster
         params = {'time_step': .01, 'area_sides': (50., 50.),
                   'channel_freqs': {38: 5.19}, 'ap_base_params': {}, 'alpha_6': .05,
-                  'sta_base_params': {'data_rates': [10, 30, 50]}}
+                  'sta_base_params': {'data_rates': [10, 30, 50]},
+                  'python_radio_model': 'ns3_matched',
+                  'ns3': {'reference_loss_db': 46.75, 'path_loss_exponent': 2., 'noise_figure_db': 7.}}
         stas = [SimpleNamespace(next_mobility_time=float('inf'), ensure_position_at=Mock())
                 for _ in range(5)]
         aps = [SimpleNamespace(cluster_membership_history={}) for _ in range(3)]
@@ -126,6 +168,8 @@ class ExperimentEvaluationTests(unittest.TestCase):
         self.assertEqual(len(times), 1001)
         self.assertAlmostEqual(env.response_time, .01 + 3**5 / 4000)
         self.assertEqual(env.scenario_duration, 10.)
+        for ap in aps:
+            self.assertEqual(ap.python_radio_config, params['ns3'])
         for sta in stas:
             sta.ensure_position_at.assert_called_once_with(10.)
 

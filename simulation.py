@@ -14,6 +14,7 @@ from threshold_sequences import ThresholdSchedule
 from utils import basic_association_decision
 from response_timing import RESPONSE_TIME_MODEL, is_grid_time
 from cluster_environment import _validate_beta
+from python_radio import configure_python_radio
 
 
 def decision_times(scenario, horizon=-1):
@@ -64,6 +65,9 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
                            progress=True, before_event_callback=None, record_quality_history=False):
     """Run Strategy 2 or unconditional raw collaboration on a scenario copy.
 
+    progress may be a bool or a callable wrapping the event times in an iterator
+    (for example a notebook's configuration-specific tqdm bar).
+
     Approximate mode simulates episode rewards, without training or executing
     learned association policies. True mode trains the selected DQA, DQN, or AQL agent.
     simulation_params['beta'] configures reward smoothing (default 0.1) in each
@@ -98,6 +102,7 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
     stas, aps, agents = copy.deepcopy((
         scenario["STAs"], scenario["APs"], scenario["subcontrollers_agents"]
     ))
+    configure_python_radio(aps, params)
     agents = {key: convert_subcontroller(agent, selected_architectures[agent.MDP_class])
               for key, agent in agents.items()}
     sta_by_id = {sta.sta_id: sta for sta in stas}
@@ -133,7 +138,10 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
         [ap for ap in aps if ap.is_active(0)], 0,
     )
     overhead = 0
-    for t in tqdm(times, desc='RAPSOVA training', disable=not progress):
+    # A notebook can supply its own labelled tqdm iterator for this configuration.
+    iterations = (progress(times) if callable(progress) else
+                  tqdm(times, desc='RAPSOVA training', disable=not progress))
+    for t in iterations:
         for sta in stas:
             if sta.connected_ap is not None and (
                 not sta.is_active(t) or not sta.connected_ap.is_active(t)
@@ -155,9 +163,12 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
                 if approximate:
                     agent.initialize_approx(update, sta_by_id, ap_by_id, Xi)
                 else:
-                    agent.initialize(update, sta_by_id, ap_by_id)
+                    agent.initialize(update, sta_by_id, ap_by_id,
+                                     device=params.get('training_device', 'cpu'))
                 # Configure the existing reward formula before the first action.
                 agent.local_environment.beta = reward_beta
+                if params.get('reward_mode') == 'shannon_demand_load_v1':
+                    agent.local_environment.reward_mode = params['reward_mode']
             if approximate:
                 agent.interact_approx(t)
             else:
@@ -221,6 +232,7 @@ def simulate_max_RSSI_association(scenario, horizon=-1):
     """
     times = decision_times(scenario, horizon)
     stas, aps = copy.deepcopy((scenario["STAs"], scenario["APs"]))
+    configure_python_radio(aps, scenario['simulation_params'])
     timed = scenario.get("response_time_model") == RESPONSE_TIME_MODEL
     for t in dict.fromkeys([0, *times]):
         for sta in stas:

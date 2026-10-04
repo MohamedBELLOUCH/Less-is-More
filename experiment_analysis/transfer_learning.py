@@ -178,6 +178,10 @@ def run_layout_transfer_experiment(params, target_class=(5, 3), *, episodes=10,
     Returns rewards, parameter snapshots, physical layouts and traces. Does not
     mutate params, touch training caches, or change the caller's RNG states.
     """
+    use_ns3 = params.get('radio_backend', 'python') == 'ns3'
+    if use_ns3:
+        from ns3_backend.client import check_runtime
+        check_runtime(params)  # Before generating either mobile layout.
     for name, value in [('episodes', episodes), ('steps_per_episode', steps_per_episode)]:
         if isinstance(value, bool) or not isinstance(value, Integral) or value < 1:
             raise ValueError(f'{name} must be a positive integer')
@@ -202,6 +206,11 @@ def run_layout_transfer_experiment(params, target_class=(5, 3), *, episodes=10,
                 params, steps, num_stas=pair[0], num_aps=pair[1], beta=params['beta'])
         rng = np.random.default_rng(layout_seed)
         demands = np.column_stack([rng.choice(sta.data_rates, len(times)) for sta in env.stas])
+        if use_ns3:
+            from ns3_backend.scenario import environment_scenario, demands_at
+            replay = environment_scenario(env, params, layout_seed)
+            env.ns3_demand_history = replay['ns3_demand_history']
+            demands = np.stack([demands_at(replay, [s.sta_id for s in env.stas], t) for t in times])
         return RecordedDemandCluster(env, times, demands), times
 
     layout_a, times_a = make_layout(seed)
@@ -218,6 +227,11 @@ def run_layout_transfer_experiment(params, target_class=(5, 3), *, episodes=10,
         if progress:
             print(label)
         with _seeded(train_seed):
+            if use_ns3:
+                from ns3_backend.environment import train_fixed_agent
+                return train_fixed_agent(agent_class, layout, params, parameters, epsilon,
+                                         episodes, steps_per_episode, times, seed=train_seed,
+                                         options=options, progress=progress)
             agent = agent_class(env=deepcopy(layout), initial_parameters=deepcopy(parameters),
                                 epsilon_start=epsilon, **options)
             loaded_parameters = deepcopy(agent.get_parameters())

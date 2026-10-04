@@ -3,6 +3,7 @@
 import numpy as np
 
 from .toy_environment import SRToyScenario, SpatialReuseEnvironment
+from python_radio import radio_config_from_params, path_loss_db, noise_power_dbm
 
 
 class NetworkSREnvironment:
@@ -50,6 +51,7 @@ class NetworkSREnvironment:
         device_rates = {('ap', ap.ap_id): 0. for ap in aps}
         device_rates.update({('sta', sta.sta_id): 0. for sta in stas})
         sta_rates = dict.fromkeys(demands, 0.)
+        link_interference = {}
         keys = [('ap', ap.ap_id) for ap in aps] + [('sta', sta.sta_id) for sta in linked]
         for key in device_rates:
             if key not in keys or not linked:
@@ -79,6 +81,14 @@ class NetworkSREnvironment:
             np.fill_diagonal(received, 0.)
             radio = self.params['ap_base_params']
             noise = 10. ** ((radio['psd_noise'] + 10. * np.log10(radio['bandwidth'] * 1e6)) / 10.)
+            # Explicitly opt in: the closed Experiment 1 and existing SR notebooks
+            # retain their original slotted kernel unless coupling is requested.
+            matched = radio_config_from_params(self.params) if self.params.get('coupled_radio') else None
+            if matched is not None:
+                received = 10. ** ((powers[:, None] - path_loss_db(distances, matched)) / 10.)
+                received[frequencies[:, None] != frequencies[None, :]] = 0.
+                np.fill_diagonal(received, 0.)
+                noise = float(10 ** (noise_power_dbm(radio['bandwidth'], matched) / 10))
             frame = SRToyScenario(
                 self.params, aps, linked, None, self.dt, radio['bandwidth'], noise,
                 received[None], owners[len(aps):][None],
@@ -91,6 +101,14 @@ class NetworkSREnvironment:
             env.histories = np.stack([self.observation(key) for key in keys])
             env.thresholds_dbm = np.array([thresholds.get(key, initial_cca_dbm) for key in keys])
             result = env.advance(1)
+            if self.params.get('coupled_radio'):
+                active = result['active_transmitters'][0]
+                for i, sta in enumerate(linked):
+                    receiver = len(aps) + i
+                    # Candidate association excludes transmitters in that candidate BSS.
+                    link_interference[sta.sta_id] = {
+                        ap.ap_id: float((received[:, receiver] * active * (owners != j)).sum())
+                        for j, ap in enumerate(aps)}
             for i, key in enumerate(keys):
                 self.histories[key] = env.histories[i].copy()
                 device_rates[key] = float(result['device_throughputs_mbps'][0, i])
@@ -98,6 +116,7 @@ class NetworkSREnvironment:
                 self.queues[sta.sta_id] = env.queued_bits[:, i].copy()
                 sta_rates[sta.sta_id] = float(result['sta_throughputs_mbps'][0, i])
         return {'time': float(t), 'device_rates_mbps': device_rates,
+                'link_interference_mw': link_interference,
                 'sta_rates_mbps': sta_rates, 'required_rates_mbps': demands,
                 'associations': {sta.sta_id: (sta.connected_ap.ap_id if sta.sta_id in linked_ids else None)
                                  for sta in stas},

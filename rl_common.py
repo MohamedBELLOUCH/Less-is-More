@@ -313,13 +313,13 @@ class Subcontroller:
         self.diffusion_parameters = None
         self.approximated_cumulative_rewards = None
 
-    def initialize(self, global_update, STAs_dict, APs_dict):
+    def initialize(self, global_update, STAs_dict, APs_dict, *, device='cpu'):
         model_parameters = global_update[0][0]
         epsilon_start = global_update[0][1]
         stats = global_update[3]
         self.local_environment = Cluster_Environment([STAs_dict[sta_id] for sta_id in self.controlled_stas], 
                                                      [APs_dict[ap_id] for ap_id in self.controlled_aps])
-        self.agent = self.agent_class(self.local_environment, model_parameters, epsilon_start)
+        self.agent = self.agent_class(self.local_environment, model_parameters, epsilon_start, device=device)
         self.associated_values = [global_update[1], global_update[2]]
 
     def initialize_approx(self, global_update, STAs_dict, APs_dict, Xi):
