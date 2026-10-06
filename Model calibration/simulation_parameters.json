@@ -2,12 +2,12 @@
   "architecture": "RAPSOVA",
   "zeta_small": 27,
   "zeta_high": 243,
-  "N_APs": 10,
+  "N_APs": 30,
   "alpha_1": 30.0,
   "ap_placement_sigma": 5.0,
   "alpha_2": 4000.0,
   "alpha_3": 4000.0,
-  "alpha_4": 10.0,
+  "alpha_4": 20.0,
   "alpha_5": 2000.0,
   "alpha_6": 0.05,
   "alpha_7": 10.0,
@@ -19,7 +19,9 @@
     50
   ],
   "time_step": 0.01,
-  "sr_enabled": false,
+  "sr_enabled": true,
+  "sr_time_step": 0.01,
+  "sr_upload_frequency": 10000,
   "ap_base_params": {
     "bandwidth": 40,
     "tx_power": 20,
@@ -40,13 +42,12 @@
     "max_tx_power": 20
   },
   "controller_capacity": [
-    8,
+    7,
     3
   ],
-  "seed": 42,
-  "beta": 1000,
+  "beta": 1000.0,
+  "simulation_time_horizon": 2000.0,
   "radio_backend": "python",
-  "training_device": "cpu",
   "ns3": {
     "version": "3.45",
     "standard": "802.11be",
@@ -74,7 +75,9 @@
     "timeout_s": 120
   },
   "python_radio_model": "ns3_matched",
-  "reward_mode": "shannon_demand_load_v1",
+  "seed": 42,
+  "training_device": "cpu",
+  "reward_mode": "legacy",
   "calibration": {
     "classes": [
       [
@@ -82,47 +85,15 @@
         3
       ]
     ],
-    "beta_1": 12,
-    "beta_2": 8,
+    "beta_1": 1,
+    "beta_2": 5,
     "beta_3": 20,
     "beta_4": 40,
     "episode_length": 100,
     "parameter_pairs": [
       [
-        5.0,
-        5.0
-      ],
-      [
-        5.0,
-        10.0
-      ],
-      [
-        5.0,
-        20.0
-      ],
-      [
-        15.0,
-        5.0
-      ],
-      [
-        15.0,
-        10.0
-      ],
-      [
-        15.0,
-        20.0
-      ],
-      [
-        30.0,
-        5.0
-      ],
-      [
         30.0,
         10.0
-      ],
-      [
-        30.0,
-        20.0
       ]
     ],
     "cpu_threads": 1,

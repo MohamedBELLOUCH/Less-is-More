@@ -1,0 +1,5 @@
+{
+  "calibration_result_directory": null,
+  "prediction_seed_offset": 10000,
+  "settings_source": "Experiment 1/Experiment_1.ipynb + Experiment 1/simulation_parameters.json"
+}

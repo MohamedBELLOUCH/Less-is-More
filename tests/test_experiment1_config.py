@@ -212,7 +212,7 @@ class ExperimentConfigTests(unittest.TestCase):
         observed = []
         agent = SimpleNamespace(MDP_class=(2, 2), first_decision_time=0., upload_instant=1.,
                                 cumulative_rewards_history=[], local_environment=None)
-        agent.initialize = lambda *args: setattr(agent, 'local_environment', SimpleNamespace(beta=.1))
+        agent.initialize = lambda *args, **kwargs: setattr(agent, 'local_environment', SimpleNamespace(beta=.1))
         agent.interact = lambda t: observed.append(agent.local_environment.beta)
         with patch('simulation.convert_subcontroller', return_value=agent), patch('simulation.QDBMS'):
             simulate_collaboration(scenario, raw=True, progress=False)

@@ -56,7 +56,11 @@ class ThresholdSequenceTests(unittest.TestCase):
         result = self.run_approximate([0], {(2, 2): 20})
         self.assertEqual(result[0], 2)
         self.assertEqual(result[5][0, 0, 1].upload_threshold, 20)
-        self.assertEqual(self.run_approximate([0], {(2, 2): 0})[0], 3)
+        zero_fallback = self.run_approximate([0], {(2, 2): 0})
+        self.assertEqual(zero_fallback[5][0, 0, 1].upload_threshold, 0)
+        # With mean local quality, this visit equals the existing QDB quality.
+        # The strict > gate rejects equality even when the fallback is zero.
+        self.assertEqual(zero_fallback[0], 2)
 
     def test_zero_horizon_uses_maximum_immediately(self):
         result = self.run_approximate([])

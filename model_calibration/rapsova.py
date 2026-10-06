@@ -52,7 +52,7 @@ def validate_parameters(params):
         raise ValueError('calibration.parameter_pairs must be a finite nonempty set of positive (alpha_1, alpha_7)')
     if len(np.unique(s, axis=0)) != len(s):
         raise ValueError('parameter_pairs is a set: remove duplicate pairs')
-    if np.linalg.matrix_rank(s) < 2:
+    if len(s) > 1 and np.linalg.matrix_rank(s) < 2:
         raise ValueError('parameter_pairs must vary alpha_1 and alpha_7 without a fixed ratio to identify Xi')
     mapping = class_architectures(params)
     classes = list(mapping) if c['classes'] == 'all' else c['classes']
@@ -136,7 +136,10 @@ def _make_branch(params, pair, p, architecture):
     rng = np.random.default_rng(_seed(params, pair, p, 0, 0))
     values = params['calibration']['parameter_pairs']
     alpha_1, alpha_7 = values[int(rng.integers(len(values)))]
-    geometry = generate_cluster_pairs(params, *pair, alpha_1, rng=rng)
+    try:
+        geometry = generate_cluster_pairs(params, *pair, alpha_1, rng=rng)
+    except ValueError as exc:
+        raise ValueError(f'RAPSOVA class {pair}, breadth run {p + 1}: {exc}') from exc
     width, height = params['area_sides']
     field = HoldingTimeField.sample((0, width, 0, height), alpha_7,
                                      params['mobility_field_points'], rng=rng)
@@ -264,7 +267,7 @@ def _calibrate_class(params, pair, directory, progress):
     metadata = {key: value for key, value in fitted.items() if not isinstance(value, np.ndarray)}
     metadata.update({'parameters': params, 'dependencies': dependencies,
                      'regression': 'Y = X @ Xi (no intercept)',
-                     'Sigma_estimator': 'residual.T @ residual / (N - 4)',
+                     'Sigma_estimator': 'residual.T @ residual / (N - rank(X))',
                      'prediction': '[zeta1,zeta2,zeta3] = exp((x @ Xi)[:3]); r1 = (x @ Xi)[3]'})
     (destination / 'metadata.json').write_text(json.dumps(metadata, indent=2, allow_nan=False), encoding='utf-8')
     return fitted

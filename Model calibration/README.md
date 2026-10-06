@@ -22,6 +22,8 @@ per-episode messages.
   in a continuing mobile environment, as in the existing training implementation.
 - `parameter_pairs` is S. One pair `(alpha_1, alpha_7)` is sampled uniformly per
   breadth run; it overrides the nominal top-level alpha values for that run.
+  RAPSOVA currently fixes S to `[[30.0, 10.0]]` to match Experiment 1, so every breadth run uses that
+  same pair while independently sampling deployments, mobility fields and weights.
 - `beta` remains the existing reward smoothing parameter. Reward, architecture
   routing, radio, mobility and demand parameters are read from this JSON.
 
@@ -34,9 +36,17 @@ constrained K-means implementation. All original APs, including leftovers,
 participate in the Voronoi tessellation.
 
 Each STA rectangle is accepted only if its entire area is covered by the union
-of its cluster's cells intersected with W. The project's normal-side sampler
-is reused without clipping lengths. Conditioning on containment changes the
-accepted side distribution. One sampled Gaussian holding-time field W is shared
+of its cluster's cells intersected with W. Adjacent Voronoi cells are united on
+a numerical precision grid (5e-11 m for a 50 m window), eliminating floating-point
+seams without filling physical holes or gaps. Rectangle proposals use the cluster
+bounding box and a placement-density rejection correction to preserve the shared
+normal-side model conditioned on containment. Sides are never clipped or resized;
+the mobility lattice must still contain an edge. Proposals are checked in batches.
+An exhausted attempt budget reports the breadth, cluster and dimensions; it is a
+geometry-sampling failure, not evidence that Xi cannot be fitted. Larger breadths
+test more independent layouts and can expose rare geometries missed by small runs.
+Conditioning on containment changes the accepted side distribution.
+One sampled Gaussian holding-time field W is shared
 across all visits in a breadth run. Each visit starts new always-active STAs in
 the saved regions. On/off parameters are retained for WLAN context but do not
 apply to these fixed-membership clusters. AP channels are sampled using the
@@ -61,17 +71,23 @@ Each visit first records its **incoming** history:
 X = [previous_max, previous_visit_mean, alpha_1, alpha_7]
 Y = [log(zeta_1), log(zeta_2), log(zeta_3), first_episode_reward]
 Y ~= X @ Xi                         # no intercept
-Sigma = residual.T @ residual / (number_of_rows - 4)
+Sigma = residual.T @ residual / (number_of_rows - rank(X))
 ```
 
 The OU model is `dR = zeta_1 * (zeta_2 - R) dt + zeta_3 dB` with dt=1 episode.
 PyMLE fits its exact transition density with positive lower bounds. Reward units
 are scaled during numerical fitting and converted back before recording Y;
 there is no additive shift. Inspect boundary fits and regression diagnostics.
-Constant rewards, failed optimizations and rank-deficient designs raise errors
-rather than silently removing observations. S must contain nonproportional alpha
-pairs to identify both alpha columns; random draws can still leave a small design
-rank deficient, in which case increase breadth or change the seed.
+For one fixed positive alpha pair, fit the three identifiable columns
+`[previous_max, previous_visit_mean, 1]`, then distribute the constant coefficient
+over the two alpha rows using the minimum-norm solution. Xi remains 4 by 4 and
+predictions still use `X @ Xi`, with no additional intercept. The effective rank
+is three; the separate alpha effects cannot be identified. Use this matrix only
+at the calibrated pair. With varying pairs, S must contain nonproportional pairs
+and the design must have rank four.
+Constant rewards, failed optimizations and any additional rank deficiency raise
+errors rather than silently removing observations. Increase breadth/depth or
+change the seed if the history columns do not provide independent observations.
 
 After recording a row, previous_max becomes the maximum of itself and the current
 episode rewards (starting at zero), and previous_visit_mean becomes their mean.
@@ -106,8 +122,9 @@ existing agent configuration. Defaults are 12 breadth runs, 8 rounds per run,
 Q=1000 slots and 100 slots per completed episode. Each AP therefore contributes
 10 **episode cumulative rewards** to each round's PyMLE fit, not 1000 slot
 rewards or a running cumulative prefix. Q must be a multiple of episode_length
-and contain at least four complete episodes. The dataset contains
-`beta_1 * beta_2 * M` rows per channel.
+and contain at least four complete episodes. There are
+`beta_1 * beta_2 * M` recorded AP-round series per channel; constant series
+are retained in the checkpoint but excluded from the OU regression dataset.
 
 Per breadth run, generate cluster/region pairs with n=N and m=M, sample one W,
 and choose one cluster uniformly. That cluster, the field, mobility clock,
@@ -132,9 +149,142 @@ dataset with breadth/round/AP indices, metadata and a resumable checkpoint.
 The checkpoint includes local agents (replay, optimizer, RNG and exploration),
 radio state, geometries, W, episode rewards, uploaded model copies and global
 averages. It is written before fitting each completed round. Constant-reward
-APs cannot identify a positive OU volatility: their data remain saved and a
-clear fit error is raised, without altering or skipping those observations.
+AP-rounds cannot identify positive OU parameters (an AP with no associated STAs
+can have all-zero rewards). Such series are marked in `ou_exclusions` in the
+checkpoint and `excluded_rows` in the final metadata, and omitted only from the
+Xi regression. Their raw rewards, training, uploads and contributions to x1/x2
+are unchanged. A later nonconstant round from the same AP is fitted normally.
+The fitted model describes the nonconstant series, not the idle zero-reward
+case. Notebook diagnostics display all exclusions; comparison plots keep all
+recorded rounds and identify excluded rounds in the comparison table. Other
+fit failures and insufficient identifiable regression data still raise errors,
+with completed training saved for resumption.
 
 The SR calibration implementation is in `model_calibration/sr.py`. It reuses
 the existing SR controller, radio kernel, federation, geometry and statistical
 fitting; the `SR_demo` folder is not involved.
+
+## RAPSOVA overhead / learning diagnostic
+
+`RAPSOVA_calibration_diagnostic.ipynb` inherits the saved settings from
+`Experiment 1/Experiment_1.ipynb` and `Experiment 1/simulation_parameters.json`.
+Save edits to those files before rerunning the diagnostic. There are no separate
+WLAN or training controls to drift from Experiment 1. The diagnostic JSON holds
+only the Xi result directory and prediction-seed offset.
+
+Current inherited settings include 30 APs, capacity (7, 3), alpha_1=30,
+alpha_7=10, alpha_4=20, duration 2000 s, seed 42, thresholds 0 and 1, fixed
+CCA -82 dBm and Python training. The Python training reward is `legacy`, as
+selected by the absence of a top-level reward_mode in Experiment 1's JSON;
+the ns3 subsection's Shannon mode does not override Python training.
+
+The diagnostic reuses the latest compatible scenario in `Experiment 1/Scenario`
+with Experiment 1's exact cache rule. Its real phase calls the implementation in
+`experiment_analysis/single_class.py`, extracted from Experiment 1's simulation
+cell with optional sequence support; definition-parity tests protect its
+unchanged constant-threshold path. This retains the
+fixed-CCA radio callback, response clock, episode lengths and max-RSSI fallback.
+The source Experiment 1 notebook and metric formulas have not been altered.
+
+The functions `run_real_training(...)` and `run_xi_prediction(...)` return
+`(overhead_bytes, learning_performance_sum_f)`. `return_details=True` returns
+histories, the QDB and paper metric events. Prediction uses its own Xi rewards,
+quality state and accepted-model ancestry; it does not read real-run rewards.
+Both use the existing `class_paper_metrics` implementation.
+
+RAPSOVA's calibration JSON is aligned to these WLAN/reward settings, retaining
+breadth 1 and depth 5 and exactly one alpha pair, (30, 10). Existing saved Xi
+matrices at (5, 5) with Shannon rewards remain intact. Rerun `RAPSOVA.ipynb` to
+produce a compatible Xi. Real diagnostic training can proceed without one;
+prediction reports incompatibilities instead of silently applying an old fit
+or changing the scenario parameters. The setup displays the selected Xi and
+any differences, and reloads saved calibration after a new fit completes.
+
+The notebook provides simple trange bars, comparison bars and RMSPE for each
+metric. Zero reference values are counted and excluded from percentage-error
+denominators; mean absolute error is also reported. All-zero references yield
+NaN RMSPE. Real training caches, QDB snapshots and diagnostic reports are under
+`Results/RAPSOVA_calibration_diagnostic/`. No generation or training runs on import.
+
+## Three-function diagnostic notebook
+
+`calibration_diagnostics.ipynb` provides a smaller, sequential interface in its
+**Functions** section:
+
+- `calibration(breadth, depth, MDP_class)` returns the 4-by-4 Xi matrix for one
+  class, using the existing resumable calibration procedure.
+- `F(scenario, MDP_class, sequence)` returns actual class uplink overhead in
+  bytes and learning performance (sum f), using Experiment 1's training loop.
+- `F_pred(scenario, MDP_class, Xi, sequence)` returns the same metrics from
+  autonomous OU rewards predicted by the explicitly supplied Xi.
+
+Each definition is immediately followed by an unexecuted example. Defaults are
+class (5, 3), breadth 1 and depth 5. The F example reuses Experiment 1's scenario
+cache and selects a prefix ending at the second class upload instant containing
+completed episodes. Prediction uses precisely the same prefix and sequence.
+Change `TEST_UPLOAD_EVENTS` to extend this example; the functions themselves
+process the entire scenario passed to them, without a hidden step limit.
+
+WLAN settings are read from Experiment 1's saved JSON. Calibration-specific
+defaults come from this folder's `simulation_parameters.json`; breadth, depth
+and class are overridden by the function arguments, and the single alpha pair
+comes from Experiment 1. The source files are not overwritten. Parameter
+snapshots and real training caches are in `Results/calibration_diagnostics/`;
+Xi and resumable calibration visits use the usual `Results/nN_mM/` folders.
+
+These functions use Python/CPU and simple trange bars. A sequence must contain
+one finite threshold per selected-class triggering instant (including triggers
+without completed episodes). Simultaneous uploads share one threshold; missing
+or extra entries raise before training. `class_upload_times` exposes the schedule.
+Both evaluations retain the strict upload gate and existing paper metric formulas.
+No SR learner is introduced and the `SR_demo` folder is not involved.
+
+The notebook's **Evaluations** section samples 10 scrambled Sobol threshold
+sequences in [0, 1], with one coordinate per class triggering instant. It uses
+the loaded `scenario` as `EVALUATION_SOURCE_SCENARIO`. Set `HORIZON` in the
+sampling cell (default 10). Training and prediction process the entire triggering
+instant numbered HORIZON + 1 and stop immediately afterward, with no later
+simulation steps or forced uploads of unfinished visits. Simultaneous uploads
+count as one trigger regardless of acceptance; visits without completed episodes
+also count. A horizon of 10 therefore samples 11 thresholds per sequence. An
+insufficient source scenario raises before training instead of silently ignoring
+the horizon. Changing HORIZON requires rerunning the sampling cell.
+
+The sample is a reproducible 10-point prefix
+of a 16-point Sobol draw; only the complete power-of-two draw has full balance.
+
+For every sequence, it collects both `F` and `F_pred` on the same scenario/class
+and displays actual and predicted overhead/performance pairs side by side.
+The final test cell computes RMSPE for each metric and a pooled RMSPE over both
+metrics, using real values as the reference. Zero reference values are excluded
+and their counts reported; all-zero references give NaN. This batch is left
+unexecuted, with the existing real-training cache. Each real evaluation opens its
+own `Sobol i/10 training` tqdm bar before cache lookup and setup. The total counts
+master simulation instants through the cutoff, and advances after each completes;
+these are simulation steps, not optimizer updates. Cached results are labeled
+`cached; no retraining`. Prediction adds no extra bar in the batch.
+
+Rerun setup and the F/F_pred definitions to refresh helpers in an existing kernel,
+then rerun the Sobol sampling and paired-evaluation cells. Existing Xi and scenario
+objects can remain in memory; calibration and generation need not be rerun.
+
+The third section, **Parameter investigations**, defines `Sobol_evaluations=10`,
+`depth_values=np.arange(5, 10)` and `breadth_values=np.arange(1, 15, 4)`.
+This gives 20 admissible depth/breadth combinations. For each one, it calls the
+existing `calibration` function and stores Xi in `Xi_by_depth_breadth[(depth, breadth)]`.
+It then predicts the same ten Sobol sequences with each matrix (200 predicted
+evaluations), reusing the existing real metric pairs without rerunning F.
+
+The scenario prefix, selected class, horizon, Sobol sequences and prediction seed
+are held fixed across the grid. Calibration retains its ordinary JSON defaults,
+single alpha pair and saved-result cache. The earlier Xi remains unchanged.
+Three annotated heatmaps show overhead, learning-performance and pooled RMSPE,
+with depth along rows and breadth along columns and a shared percentage scale.
+
+`investigation_results` includes the status/error for every grid point;
+`predictions_by_depth_breadth` stores predicted metric pairs and
+`rmspe_by_depth_breadth` includes zero-reference exclusions. Invalid parameter
+pairs, numerical calibration/prediction failures and undefined RMSPE appear as
+labeled grey cells, never as zero error. Real evaluations must be complete and
+match the selected Sobol design before this section can run. All new cells are
+left unexecuted, with simple progress bars for calibration and prediction.

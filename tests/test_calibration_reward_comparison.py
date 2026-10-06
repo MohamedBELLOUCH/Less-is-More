@@ -69,7 +69,7 @@ class CalibrationRewardComparisonTests(unittest.TestCase):
         fast = self.simulate(matrix(rate=1e6), [0, 0, 2, 5], 2, n_paths=1000, seed=3)
         self.assertTrue(np.isfinite(fast['paths']).all())
         self.assertAlmostEqual(fast['mean'][1], 100., delta=.001)
-        for episode_count, paths in [(0, 10), (2, 1), (True, 3)]:
+        for episode_count, paths in [(0, 10), (2, 0), (True, 3)]:
             with self.assertRaises(ValueError):
                 self.simulate(matrix(), [0, 0, 2, 5], episode_count, n_paths=paths)
         for bad_log in (800., -1000.):
@@ -94,7 +94,6 @@ class CalibrationRewardComparisonTests(unittest.TestCase):
                              CALIBRATION_DIR=Path(temp), display=lambda *args: None,
                              run_calibration=lambda *args, **kwargs: self.fail('Comparison must not train'))
             exec(self.cells['rapsova-comparison-controls'], namespace)
-            namespace['OU_PATHS'] = 100
             exec(self.cells['rapsova-comparison-load'], namespace)
             self.assertEqual(namespace['comparison_directory'], directory)
             exec(self.cells['rapsova-comparison-data'], namespace)
@@ -102,15 +101,23 @@ class CalibrationRewardComparisonTests(unittest.TestCase):
             for q, visit in enumerate(visits):
                 comparison = namespace['reward_comparisons'][0, q]
                 np.testing.assert_array_equal(comparison['observed'], visit['episode_rewards'])
-                self.assertEqual(comparison['paths'].shape, (100, len(visit['episode_rewards'])))
+                self.assertEqual(comparison['paths'].shape, (1, len(visit['episode_rewards'])))
                 self.assertEqual(comparison['mean'][0], 60.)  # Actual first reward is 90.
             with patch.object(plt, 'show'):
                 exec(self.cells['rapsova-comparison-plots'], namespace)
-            self.assertEqual(len(plt.get_fignums()), 2)
+            self.assertEqual(len(plt.get_fignums()), 1)
             overlay = plt.figure(plt.get_fignums()[0])
-            self.assertEqual(sum(ax.get_visible() for ax in overlay.axes), 3)
-            for ax in overlay.axes[:3]:
-                self.assertTrue(any(line.get_label() == 'Recorded training rewards' for line in ax.lines))
+            self.assertEqual(len(overlay.axes), 1)
+            actual, simulated = overlay.axes[0].lines
+            np.testing.assert_array_equal(actual.get_xdata(), np.arange(1, 14))
+            np.testing.assert_array_equal(actual.get_ydata(), np.concatenate([v['episode_rewards'] for v in visits]))
+            np.testing.assert_array_equal(simulated.get_ydata(), np.concatenate([
+                namespace['reward_comparisons'][0, q]['paths'][0] for q in range(3)]))
+            # Each visit includes its predicted starting reward exactly once.
+            np.testing.assert_array_equal(simulated.get_ydata()[[0, 4, 10]], [60., 60., 60.])
+            self.assertEqual(actual.get_label(), 'Recorded training trajectory')
+            self.assertEqual(simulated.get_label(), 'Xi-simulated trajectory')
+            self.assertEqual(overlay.axes[0].get_title(), 'RAPSOVA calibration: class (5, 3), breadth run 1')
             # Validate that a directory for a different class cannot be mixed in.
             namespace['COMPARISON_CLASS'] = (3, 3)
             namespace['COMPARISON_RESULT_DIR'] = directory

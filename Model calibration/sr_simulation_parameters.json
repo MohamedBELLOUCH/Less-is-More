@@ -76,45 +76,13 @@
   "python_radio_model": "ns3_matched",
   "reward_mode": "shannon_demand_load_v1",
   "calibration": {
-    "beta_1": 12,
-    "beta_2": 8,
+    "beta_1": 2,
+    "beta_2": 5,
     "episode_length": 100,
     "parameter_pairs": [
       [
         5.0,
         5.0
-      ],
-      [
-        5.0,
-        10.0
-      ],
-      [
-        5.0,
-        20.0
-      ],
-      [
-        15.0,
-        5.0
-      ],
-      [
-        15.0,
-        10.0
-      ],
-      [
-        15.0,
-        20.0
-      ],
-      [
-        30.0,
-        5.0
-      ],
-      [
-        30.0,
-        10.0
-      ],
-      [
-        30.0,
-        20.0
       ]
     ],
     "cpu_threads": 1,

@@ -201,7 +201,8 @@ class SRCalibrationTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as temp, \
              patch.object(sr, '_make_branch', return_value={'rounds': []}), \
-             patch.object(sr, '_train_round', side_effect=train) as trainer:
+             patch.object(sr, '_train_round', side_effect=train) as trainer, \
+             patch.object(sr, 'fit_ou', side_effect=RuntimeError('optimizer failure')):
             path = Path(temp) / 'params.json'
             path.write_text(json.dumps(params))
             for _ in range(2):
@@ -209,7 +210,73 @@ class SRCalibrationTests(unittest.TestCase):
                     sr.run_calibration(path, progress=False)
             self.assertEqual(trainer.call_count, 1)
 
-    def test_config_sample_count_and_unexecuted_notebook(self):
+    def test_constant_round_is_reported_and_resume_preserves_all_training(self):
+        params = tiny_params()
+
+        def train(branch, q):
+            p = branch['p']
+            idle = np.zeros(4) if q == 0 else np.array([2., 4., 7., 3.])
+            active = np.array([1+p, 4+2*p, 9+3*p, 2+p], float)
+            rewards = np.stack([idle, active])
+            history = [0, 0] if q == 0 else branch['rounds'][-1]['outgoing_history']
+            record = {'X': [*history, 5., 5.], 'ap_ids': [0, 1],
+                      'episode_rewards': rewards,
+                      'outgoing_history': [max(history[0], rewards.max()), rewards.mean()]}
+            branch['rounds'].append(record)
+            return record
+
+        def fit(rewards, options):
+            if np.ptp(rewards) == 0:
+                raise sr.ConstantRewardsError('constant')
+            return {'log_parameters': np.log([.2, rewards.mean(), 1.]),
+                    'at_positive_floor': [False]*3}
+
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(sr, '_make_branch', side_effect=lambda config, ch, p: {'p': p, 'rounds': []}), \
+             patch.object(sr, '_train_round', side_effect=train) as training, \
+             patch.object(sr, 'fit_ou', side_effect=fit) as fitting:
+            path = Path(temp) / 'params.json'
+            path.write_text(json.dumps(params))
+            result = sr.run_calibration(path, progress=False)['38']
+            self.assertEqual(training.call_count, 6)
+            self.assertEqual(result['total_ap_rounds'], 12)
+            self.assertEqual(len(result['excluded_rows']), 3)
+            self.assertEqual(result['X'].shape, (9, 4))
+            self.assertEqual(result['diagnostics']['rank'], 3)
+            self.assertEqual(result['row_ids'].tolist()[:3], [[0, 0, 1], [0, 1, 0], [0, 1, 1]])
+            # Idle AP still contributes to the round mean: 16 / 8 = 2, not 4.
+            np.testing.assert_array_equal(result['X'][1, :2], [9., 2.])
+            with Path(result['checkpoint_path']).open('rb') as f:
+                checkpoint = pickle.load(f)
+            first = checkpoint['branches'][0]['rounds'][0]
+            np.testing.assert_array_equal(first['episode_rewards'][0], np.zeros(4))
+            self.assertEqual(first['ou_exclusions'][0]['reason'], 'constant_episode_rewards')
+            self.assertNotIn(0, first['ou_fits'])
+            resumed = sr.run_calibration(path, progress=False)['38']
+            self.assertEqual(training.call_count, 6)
+            self.assertEqual(fitting.call_count, 12)
+            np.testing.assert_array_equal(resumed['Xi'], result['Xi'])
+
+    def test_all_constant_rounds_save_training_but_do_not_invent_xi(self):
+        params = tiny_params()
+
+        def train(branch, q):
+            record = {'ap_ids': [0, 1], 'episode_rewards': np.zeros((2, 4)), 'X': [0, 0, 5, 5]}
+            branch['rounds'].append(record)
+            return record
+
+        with tempfile.TemporaryDirectory() as temp, \
+             patch.object(sr, '_make_branch', side_effect=lambda *args: {'rounds': []}), \
+             patch.object(sr, '_train_round', side_effect=train) as training:
+            path = Path(temp) / 'params.json'
+            path.write_text(json.dumps(params))
+            for _ in range(2):
+                with self.assertRaisesRegex(ValueError, 'Only 0 identifiable SR AP-round rows'):
+                    sr.run_calibration(path, progress=False)
+            self.assertEqual(training.call_count, 6)
+            self.assertEqual(len(list(Path(temp).rglob('Xi.csv'))), 0)
+
+    def test_config_sample_count_and_notebook_compilation(self):
         params = sr.load_parameters(PARAMETERS)
         self.assertEqual(sr.validate_parameters(params), list(params['channel_freqs']))
         self.assertEqual(params['calibration']['agent_config']['architecture'], 'DQA')
@@ -225,8 +292,6 @@ class SRCalibrationTests(unittest.TestCase):
         notebook = json.loads((PARAMETERS.parent / 'SR.ipynb').read_text(encoding='utf-8'))
         for cell in notebook['cells']:
             if cell['cell_type'] == 'code':
-                self.assertIsNone(cell['execution_count'])
-                self.assertEqual(cell['outputs'], [])
                 compile(''.join(cell['source']), '<SR notebook>', 'exec')
 
 

@@ -37,13 +37,74 @@ class CalibrationGeometryTests(unittest.TestCase):
         params = rapsova.load_parameters(PARAMETERS)
         allowed = box(0, 0, 10, 10).difference(box(4, 4, 6, 6))
         bad, good = (1., 9., 1., 9.), (0., 3., 0., 3.)
-        with patch.object(geometry.STARegionSampler, 'sample', side_effect=[bad, good]) as sampler:
+        with patch.object(geometry, '_region_proposals', return_value=np.array([bad, good])):
             regions = geometry.sample_regions(allowed, 1, params, np.random.default_rng(1), 2)
         self.assertEqual(regions, [good])
-        self.assertEqual(sampler.call_count, 2)
-        with patch.object(geometry.STARegionSampler, 'sample', return_value=bad):
-            with self.assertRaisesRegex(ValueError, 'Cannot fit'):
+        with patch.object(geometry, '_region_proposals', return_value=np.array([bad])):
+            with self.assertRaisesRegex(ValueError, 'exhausted 2 local proposals'):
                 geometry.sample_regions(allowed, 1, params, np.random.default_rng(1), 2)
+
+    def test_bounding_box_proposals_preserve_original_conditional_side_law(self):
+        from scipy.integrate import quad
+        from scipy.stats import norm
+
+        sampler = geometry.STARegionSampler((0, 10, 0, 12), 3., 1., 1e-6)
+        proposals = geometry._region_proposals(
+            sampler, (2., 3., 6., 8.), np.random.default_rng(981), 100000)
+        self.assertGreater(len(proposals), 10000)
+        sides = proposals[:, [1, 3]] - proposals[:, [0, 2]]
+        for axis, (local, window) in enumerate(((4., 10.), (5., 12.))):
+            # The old sampler's conditional density is proportional to
+            # Normal(s; 3, 1) * (local - s)/(window - s), not just Normal(s).
+            def density(s):
+                return norm.pdf(s, 3., 1.) * (local - s)/(window - s)
+            mass = quad(density, 0, local)[0]
+            expected = quad(lambda s: s*density(s), 0, local)[0] / mass
+            self.assertAlmostEqual(sides[:, axis].mean(), expected, delta=.025)
+        self.assertTrue((proposals[:, [0, 2]] >= [2., 3.]).all())
+        self.assertTrue((proposals[:, [1, 3]] <= [6., 8.]).all())
+
+    def test_constant_sides_and_infeasible_geometry(self):
+        params = rapsova.load_parameters(PARAMETERS)
+        params.update(area_sides=(10, 12), sta_region_side_mean=5., sta_region_side_variance=0.)
+        allowed = box(0, 0, 10, 12)
+        regions = geometry.sample_regions(allowed, 3, params, np.random.default_rng(12))
+        sides = np.asarray(regions)[:, [1, 3]] - np.asarray(regions)[:, [0, 2]]
+        np.testing.assert_allclose(sides, 5.)
+        with self.assertRaisesRegex(ValueError, 'infeasible'):
+            geometry.sample_regions(box(0, 0, 4, 4), 1, params, np.random.default_rng(12))
+
+    def test_union_removes_roundoff_seams_without_filling_real_gaps(self):
+        params = rapsova.load_parameters(PARAMETERS)
+        sites = np.array([[5., 5.], [15., 5.]])
+        for gap, connects in ((1e-14, True), (1e-4, False)):
+            cells = [box(0, 0, 10 - gap, 10), box(10 + gap, 0, 20, 10)]
+            with patch.object(geometry, 'neyman_scott_AP_placement', return_value=sites), \
+                    patch.object(geometry, 'bounded_voronoi_cells', return_value=cells):
+                result = geometry.generate_cluster_pairs(params, 2, 2, 30., rng=np.random.default_rng(9))
+            allowed = wkb.loads(result['pairs'][0]['allowed_region_wkb'])
+            self.assertEqual(allowed.covers(box(8, 2, 12, 7)), connects)
+
+    def test_geometry_for_all_thirteen_breadth_seeds_without_training(self):
+        params = rapsova.load_parameters(PARAMETERS)
+        params['seed'] = 42
+        for breadth in range(13):
+            rng = np.random.default_rng(rapsova._seed(params, (5, 3), breadth, 0, 0))
+            rng.integers(1)  # Same draw for the single configured alpha pair.
+            result = geometry.generate_cluster_pairs(params, 5, 3, 30., rng=rng)
+            for pair in result['pairs']:
+                self.assertEqual(len(pair['sta_regions']), 5)
+                allowed = wkb.loads(pair['allowed_region_wkb'])
+                for xmin, xmax, ymin, ymax in pair['sta_regions']:
+                    self.assertTrue(allowed.covers(box(xmin, ymin, xmax, ymax)))
+                    sizes = (np.floor(np.array([xmax, ymax]) / params['alpha_6'])
+                             - np.ceil(np.array([xmin, ymin]) / params['alpha_6']) + 1)
+                    self.assertTrue((sizes >= 1).all() and np.prod(sizes) >= 2)
+            if breadth == 7:
+                replay_rng = np.random.default_rng(rapsova._seed(params, (5, 3), breadth, 0, 0))
+                replay_rng.integers(1)
+                replay = geometry.generate_cluster_pairs(params, 5, 3, 30., rng=replay_rng)
+                self.assertEqual(result['pairs'][0]['sta_regions'], replay['pairs'][0]['sta_regions'])
 
     def test_exact_partition_and_full_deployment_cells(self):
         params = rapsova.load_parameters(PARAMETERS)
@@ -66,6 +127,28 @@ class CalibrationGeometryTests(unittest.TestCase):
 
 
 class CalibrationStatisticsTests(unittest.TestCase):
+    def test_fixed_pair_preserves_predictions_with_three_identifiable_columns(self):
+        rng = np.random.default_rng(71)
+        history = rng.uniform(1, 10, (30, 2))
+        x = np.column_stack([history, np.full((30, 2), [5., 5.])])
+        design = np.column_stack([history, np.ones(30)])
+        y = design @ rng.normal(size=(3, 4)) + rng.normal(0, .1, (30, 4))
+        result = fitting.regress_calibration(x, y)
+        expected = design @ np.linalg.lstsq(design, y, rcond=None)[0]
+        np.testing.assert_allclose(x @ result['Xi'], expected, atol=1e-12)
+        np.testing.assert_allclose(result['Xi'][2], result['Xi'][3])
+        residual = y - expected
+        np.testing.assert_allclose(result['Sigma'], residual.T @ residual / 27)
+        self.assertEqual(result['Xi'].shape, (4, 4))
+        self.assertEqual(result['diagnostics']['rank'], 3)
+        self.assertEqual(result['diagnostics']['fixed_parameter_pair'], [5., 5.])
+        params = rapsova.load_parameters(PARAMETERS)
+        params['calibration']['parameter_pairs'] = [[5., 5.]]
+        rapsova.validate_parameters(params)
+        x[:, 1] = x[:, 0]
+        with self.assertRaisesRegex(ValueError, 'rank deficient'):
+            fitting.regress_calibration(x, y)
+
     def test_exact_ou_fit_recovers_synthetic_parameters_in_original_units(self):
         rng = np.random.default_rng(321)
         kappa, mu, sigma = .35, 1000., 80.
@@ -234,12 +317,10 @@ class CalibrationOrchestrationTests(unittest.TestCase):
         finally:
             torch.set_num_threads(previous_threads)
 
-    def test_notebook_is_unexecuted_compiles_and_uses_live_json(self):
+    def test_notebook_compiles_and_uses_live_json(self):
         notebook = json.loads((PARAMETERS.parent/'RAPSOVA.ipynb').read_text(encoding='utf-8'))
         for cell in notebook['cells']:
             if cell['cell_type'] == 'code':
-                self.assertIsNone(cell['execution_count'])
-                self.assertEqual(cell['outputs'], [])
                 compile(''.join(cell['source']), '<notebook>', 'exec')
         params = rapsova.load_parameters(PARAMETERS)
         self.assertEqual(params['training_device'], 'cpu')

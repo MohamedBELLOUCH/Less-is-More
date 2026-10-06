@@ -21,7 +21,7 @@ from spatial_reuse_dqn.federation import average_local_models, _broadcast
 from spatial_reuse_dqn.network_controller import ChannelSRController
 from spatial_reuse_dqn.scheduling import SR_SCHEDULE_VERSION
 from spatial_reuse_dqn.toy_experiment import _action_space
-from .fitting import fit_ou, regress_calibration
+from .fitting import ConstantRewardsError, fit_ou, regress_calibration
 from .geometry import generate_cluster_pairs
 from .rapsova import PROJECT_ROOT, _save_checkpoint, _signature, validate_parameters as validate_wlan
 
@@ -156,7 +156,10 @@ def _make_branch(params, channel, p):
     n, m = params['controller_capacity']
     rng = np.random.default_rng(_sr_seed(params, channel, p, 0))
     alpha_1, alpha_7 = c['parameter_pairs'][int(rng.integers(len(c['parameter_pairs'])))]
-    geometry = generate_cluster_pairs(params, n, m, alpha_1, rng=rng)
+    try:
+        geometry = generate_cluster_pairs(params, n, m, alpha_1, rng=rng)
+    except ValueError as exc:
+        raise ValueError(f'SR channel {channel}, breadth run {p + 1}: {exc}') from exc
     width, height = params['area_sides']
     field = HoldingTimeField.sample((0., width, 0., height), alpha_7,
                                      params['mobility_field_points'], rng=rng)
@@ -252,26 +255,48 @@ def _calibrate_channel(params, channel, directory, progress):
             _save_checkpoint(checkpoint_path, checkpoint)
         record = branch['rounds'][q]
         fits = record.setdefault('ou_fits', {})
+        exclusions = record.setdefault('ou_exclusions', {})
         for i, ap_id in enumerate(record['ap_ids']):
-            if ap_id not in fits:
+            if ap_id not in fits and ap_id not in exclusions:
                 try:
                     fits[ap_id] = fit_ou(record['episode_rewards'][i], c.get('ou'))
+                except ConstantRewardsError:
+                    # An idle AP can legitimately have zero throughput all round.
+                    # Keep its training, upload and raw rewards; there is no
+                    # identifiable positive log-OU target to regress for this row.
+                    rewards = np.asarray(record['episode_rewards'][i], float)
+                    exclusions[ap_id] = {
+                        'reason': 'constant_episode_rewards',
+                        'samples': len(rewards),
+                        'minimum_reward': float(rewards.min()),
+                        'maximum_reward': float(rewards.max()),
+                    }
                 except (ValueError, RuntimeError) as exc:
                     raise RuntimeError(f'SR OU fit failed: channel {channel}, breadth {p+1}, '
                                        f'round {q+1}, AP {ap_id}. Training is saved at {checkpoint_path}. '
                                        f'No sample was removed or perturbed. {exc}') from exc
                 _save_checkpoint(checkpoint_path, checkpoint)
     records = [r for b in checkpoint['branches'] for r in b['rounds']]
-    x, y, row_ids = [], [], []
+    x, y, row_ids, excluded_rows = [], [], [], []
     for p, b in enumerate(checkpoint['branches']):
         for q, r in enumerate(b['rounds']):
             for i, ap_id in enumerate(r['ap_ids']):
+                if ap_id in r.get('ou_exclusions', {}):
+                    excluded_rows.append({'breadth': p, 'round': q, 'ap_id': ap_id,
+                                          **r['ou_exclusions'][ap_id]})
+                    continue
                 x.append(r['X'])  # Same incoming history for all simultaneous APs.
                 y.append([*r['ou_fits'][ap_id]['log_parameters'], r['episode_rewards'][i, 0]])
                 row_ids.append([p, q, ap_id])
+    if len(x) <= 4:
+        raise ValueError(f'Only {len(x)} identifiable SR AP-round rows remain after excluding '
+                         f'{len(excluded_rows)} constant series. Need more than four usable rows '
+                         f'and an identifiable design to fit Xi. All training is saved at {checkpoint_path}.')
     fitted = regress_calibration(x, y)
     fitted.update({'schema': SCHEMA, 'signature': signature, 'channel': channel,
                    'architecture': c['agent_config']['architecture'], 'row_ids': np.asarray(row_ids, int),
+                   'excluded_rows': excluded_rows,
+                   'total_ap_rounds': len(row_ids) + len(excluded_rows),
                    'output_directory': str(destination), 'checkpoint_path': str(checkpoint_path),
                    'ou_boundary_fits': sum(any(f['at_positive_floor']) for r in records for f in r['ou_fits'].values())})
     for name in ('Xi', 'Sigma'):
@@ -281,8 +306,10 @@ def _calibrate_channel(params, channel, directory, progress):
                         **{key: fitted[key] for key in ('Xi', 'Sigma', 'X', 'Y', 'residuals', 'row_ids')})
     metadata = {key: value for key, value in fitted.items() if not isinstance(value, np.ndarray)}
     metadata.update({'parameters': params, 'dependencies': dependencies,
+                     'checkpoint_recovery': checkpoint.get('recovered_from'),
+                     'constant_reward_handling': 'Retain raw rewards, histories and FedAvg; exclude only nonidentifiable OU regression rows',
                      'regression': 'Y = X @ Xi (no intercept)',
-                     'Sigma_estimator': 'residual.T @ residual / (number_of_AP_rows - 4)',
+                     'Sigma_estimator': 'residual.T @ residual / (number_of_AP_rows - rank(X))',
                      'row_ids_columns': ['breadth', 'round', 'ap_id'],
                      'reward_samples': 'raw cumulative rewards per completed episode; no running prefix sum',
                      'dt_episodes': 1., 'samples_per_AP_round': c['Q'] // c['episode_length'],
