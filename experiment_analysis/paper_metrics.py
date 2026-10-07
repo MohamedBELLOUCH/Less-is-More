@@ -26,7 +26,7 @@ def model_payload_bytes(parameters):
     raise TypeError(f'Unsupported model payload value: {type(parameters).__name__}')
 
 
-def class_paper_metrics(result, target_class=None):
+def class_paper_metrics(result, target_class=None, *, event_times=None):
     """Compute event records and totals for exactly one class, without mutation.
 
     Group completed visits by their scheduled upload/trigger time, including
@@ -42,6 +42,8 @@ def class_paper_metrics(result, target_class=None):
     total_overhead_bytes sums Eq. 30 over *all* observed events. Eq. 35 instead
     pairs o_(p-1) with f_p, excluding the final event's upload cost; that distinct
     overhead is also returned as objective_overhead_bytes for reproducibility.
+    Optional event_times explicitly includes scheduled empty rounds. Empty
+    rounds contribute zero and reset the preceding-event lower reference.
     """
     pair = tuple(result['target_class'] if target_class is None else target_class)
     parameters = result['qdb'].QDB[pair][0][0]
@@ -49,6 +51,12 @@ def class_paper_metrics(result, target_class=None):
     quality_bytes = np.dtype(np.float64).itemsize
     update_bytes = model_bytes + quality_bytes
     groups = {}
+    if event_times is not None:
+        for time in event_times:
+            time = float(time)
+            if not np.isfinite(time) or time > result['training_end_time']:
+                raise ValueError('Scheduled event time must be finite and within the run')
+            groups.setdefault(time, [])
     skipped = 0
     for row in result['history']:
         if tuple(row['MDP_class']) != pair:

@@ -245,7 +245,7 @@ def build_trace(scenario, *, progress=True):
 
 
 def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
-                   progress=True, return_details=False):
+                   progress=True, return_details=False, threshold_callback=None, upload_callback=None):
     """Replay autonomous per-AP OU episodes and the existing SR upload semantics.
 
     Each local history follows its last downloaded global model, then its own
@@ -329,6 +329,11 @@ def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
                       and updates(cl) > cl['last_download_updates'] and cl['score_count'] > 0]
         scores = {j: clients[j]['score_sum'] / clients[j]['score_count'] for j in candidates}
         threshold = sequence[round_index]
+        if threshold_callback is not None:
+            threshold = float(threshold_callback(channel, (slot+1)*dt,
+                [np.asarray(c['round_rewards'], float) for c in clients], weights))
+            if not np.isfinite(threshold):
+                raise ValueError('The online threshold must be finite')
         before = global_score
         accepted = [j for j in candidates if threshold == 0. or scores[j] - before > threshold]
         for j, client in enumerate(clients):
@@ -350,6 +355,8 @@ def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
             candidates=tuple(ids[j] for j in candidates), accepted=tuple(ids[j] for j in accepted),
             local_scores={ids[j]: score for j, score in scores.items()},
             previous_global_score=before, global_score=global_score))
+        if upload_callback is not None:
+            upload_callback(channel, (slot+1)*dt, [j in accepted for j in range(len(clients))])
     result = _result(channel, weights, history, events, scenario['sr_diagnostic_end'], len(times), 'Xi SR')
     result['approximation'] = 'OU episode totals spread uniformly across active slots; empty-BSS slots zero'
     return result if return_details else result['metrics']

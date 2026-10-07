@@ -1,0 +1,154 @@
+{
+  "architecture": "RAPSOVA",
+  "zeta_small": 27,
+  "zeta_high": 243,
+  "N_APs": 10,
+  "alpha_1": 30.0,
+  "ap_placement_sigma": 5.0,
+  "alpha_2": 4000.0,
+  "alpha_3": 4000.0,
+  "alpha_4": 10.0,
+  "alpha_5": 2000.0,
+  "alpha_6": 0.05,
+  "alpha_7": 10.0,
+  "mobility_field_points": 25,
+  "sta_region_side_mean": 5.0,
+  "sta_region_side_variance": 1.0,
+  "area_sides": [
+    50,
+    50
+  ],
+  "time_step": 0.01,
+  "sr_enabled": true,
+  "sr_time_step": 0.01,
+  "sr_upload_frequency": 1000,
+  "ap_base_params": {
+    "bandwidth": 40,
+    "tx_power": 20,
+    "psd_noise": -174,
+    "shadowing_loss": 0,
+    "breakpoint_dist": 40
+  },
+  "channel_freqs": {
+    "38": 5.19,
+    "46": 5.23,
+    "151": 5.755,
+    "159": 5.795
+  },
+  "sta_base_params": {
+    "data_rates": [
+      10
+    ],
+    "max_tx_power": 20
+  },
+  "controller_capacity": [
+    8,
+    3
+  ],
+  "beta": 1000,
+  "simulation_time_horizon": 100.0,
+  "radio_backend": "python",
+  "training_device": "cpu",
+  "ns3": {
+    "version": "3.45",
+    "standard": "802.11be",
+    "cca_sensitivity_dbm": -82.0,
+    "cca_ed_dbm": -62.0,
+    "noise_figure_db": 7.0,
+    "packet_size_bytes": 1200,
+    "downlink_fraction": 0.5,
+    "path_loss_exponent": 2.0,
+    "reference_loss_db": 46.75,
+    "measurement_max_age_s": 0.1,
+    "mcs": 4,
+    "reward_mode": "shannon_demand_load_v1",
+    "timeout_s": 120
+  },
+  "python_radio_model": "ns3_matched",
+  "reward_mode": "shannon_demand_load_v1",
+  "coupled_radio": true,
+  "experiment": {
+    "training_scenario_seeds": [
+      42,
+      43,
+      44,
+      45,
+      46
+    ],
+    "evaluation_scenario_seeds": [
+      1042
+    ],
+    "evaluation_reward_seeds": [
+      2042,
+      2043
+    ],
+    "bandit_seed": 42,
+    "training_event_budget_per_class": 200,
+    "checkpoint_count": 10,
+    "cpu_threads": 1,
+    "bandit": {
+      "arms": [
+        0,
+        0.25,
+        0.5,
+        0.75,
+        1
+      ],
+      "directions": 3,
+      "ucb_exploration": 2.0,
+      "kg_initial_pulls": 2,
+      "kg_exploration": 1.0,
+      "threshold_scaling": {
+        "rapsova_per_sta_ap": 15.0,
+        "sr": 10.0
+      }
+    },
+    "sr_options": {
+      "cca_thresholds_dbm": [
+        -82.0,
+        -72.0,
+        -62.0,
+        -52.0,
+        -42.0
+      ],
+      "initial_cca_dbm": -82.0,
+      "history_length": 10,
+      "episode_length": 100,
+      "downlink_fraction": 0.5,
+      "device": "cpu",
+      "agent_config": {
+        "architecture": "DQA",
+        "hidden_sizes": [
+          20,
+          20
+        ],
+        "batch_size": 32,
+        "replay_capacity": 200,
+        "target_update_interval": 100,
+        "epsilon_decay": 0.004
+      }
+    },
+    "evaluation": {
+      "backend": "xi",
+      "n_sequences": 8,
+      "include_constant_sequences": true,
+      "sobol_seed": 2026,
+      "hypervolume_directions": 256,
+      "reference_padding": 0.05
+    },
+    "model_based": {
+      "algorithms": [
+        "MORBO",
+        "qNParEGO"
+      ],
+      "steps": 10,
+      "n_initial": 8,
+      "seed": 42,
+      "prediction_seed": 2042,
+      "fit_maxiter": 30,
+      "raw_samples": 64
+    },
+    "xi_registry": "../Experiment 5/calibration_results.json",
+    "training_backend": "xi"
+  }
+}

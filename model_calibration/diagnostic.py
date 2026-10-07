@@ -242,7 +242,7 @@ def run_real_training(scenario, calibration, threshold=0., *, seed=42,
 
 def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
                       max_steps=None, fixed_cca_dbm=-82., progress=True, return_details=False,
-                      threshold_sequence=None):
+                      threshold_sequence=None, threshold_callback=None, upload_callback=None):
     """Return (upload overhead in bytes, sum f) from autonomous Xi reward replay.
 
     At a model download, x1 is the maximum reward in that QDB model's ancestry,
@@ -253,6 +253,9 @@ def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
     Starts at a time precede all uploads at that same time, as in RAPSOVA.
     All simultaneous candidates compare with the same pre-batch Q_global;
     the highest accepted quality is committed by QDB, as in Strategy 2.
+    Optional callbacks select a threshold from completed local reward arrays
+    before the gate, then observe accepted flags after commitment. Without them,
+    the saved-sequence replay is unchanged.
     """
     _validate_run(scenario, calibration, threshold, fixed_cca_dbm, seed)
     if scenario['simulation_params'].get('radio_backend') == 'ns3':
@@ -303,6 +306,11 @@ def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
         candidates = finishes.get(t, [])
         before = quality
         current_threshold = thresholds_by_time[t] if candidates and threshold_sequence is not None else threshold
+        if candidates and threshold_callback is not None:
+            current_threshold = float(threshold_callback(target, t,
+                [rows[key]['cumulative_rewards'] for key in candidates], weights))
+            if not np.isfinite(current_threshold):
+                raise ValueError('The online threshold must be finite')
         for key in candidates:
             row = rows[key]
             row['scheduled_upload_reached'] = True
@@ -318,6 +326,8 @@ def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
             quality_history.append({'time': float(t), 'Q_QDB': quality})
             for key in candidates:
                 rows[key]['Q_QDB_after_upload'] = quality
+            if upload_callback is not None:
+                upload_callback(target, t, [rows[key]['upload_gate_passed'] for key in candidates])
     qdb.QDB[target][2] = quality
     result = {'target_class': target, 'threshold': float(threshold), 'seed': seed,
               'qdb': qdb, 'history': [rows[k] for k in ordered],
