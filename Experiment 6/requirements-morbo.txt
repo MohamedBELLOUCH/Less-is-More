@@ -1,0 +1,4 @@
+# Optional Experiment 6 optimizer dependencies; retain the existing PyTorch build.
+botorch==0.18.1
+gpytorch==1.15.2
+linear_operator==0.6.1

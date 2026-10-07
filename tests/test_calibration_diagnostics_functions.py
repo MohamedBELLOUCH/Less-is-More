@@ -182,7 +182,7 @@ class SequenceDiagnosticTests(unittest.TestCase):
 
 class NotebookFunctionsTests(unittest.TestCase):
     def setUp(self):
-        self.nb = json.loads((ROOT/'Model calibration/calibration_diagnostics.ipynb').read_text(encoding='utf-8'))
+        self.nb = json.loads((ROOT/'Experiment 5/calibration_diagnostics.ipynb').read_text(encoding='utf-8'))
         self.cells = {c['id']: ''.join(c['source']) for c in self.nb['cells']}
         self.scope = {}
         for name in ('setup', 'calibration-definition', 'real-definition', 'predicted-definition'):
@@ -191,11 +191,14 @@ class NotebookFunctionsTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.scope['RESULTS_DIR'] = Path(self.temp.name)/'Results'
 
-    def test_unexecuted_examples_follow_each_definition_and_all_cells_compile(self):
+    def test_examples_follow_each_definition_and_all_cells_compile(self):
         for i, c in enumerate(self.nb['cells']):
             if c['cell_type'] == 'code':
-                self.assertIsNone(c['execution_count'])
-                self.assertEqual(c['outputs'], [])
+                # The user saves real results in existing cells; preserve them.
+                # Only newly added heatmap sections must be left unexecuted.
+                if c['id'].startswith('heatmap-'):
+                    self.assertIsNone(c['execution_count'])
+                    self.assertEqual(c['outputs'], [])
                 compile(''.join(c['source']), c['id'], 'exec')
             if c['id'].endswith('-definition'):
                 self.assertEqual(self.nb['cells'][i+1]['id'], c['id'].replace('-definition', '-test'))
@@ -205,7 +208,7 @@ class NotebookFunctionsTests(unittest.TestCase):
 
     def test_calibration_overrides_only_requested_controls_and_uses_live_defaults(self):
         params, controls = self.scope['_experiment_settings']()
-        original = (ROOT/'Model calibration/simulation_parameters.json').read_bytes()
+        original = (ROOT/'Experiment 5/simulation_parameters.json').read_bytes()
         config = json.loads(original)
         path = Path(self.temp.name)/'parameters.json'
         path.write_text(json.dumps(config), encoding='utf-8')
@@ -230,7 +233,7 @@ class NotebookFunctionsTests(unittest.TestCase):
             path.write_text(json.dumps(config), encoding='utf-8')
             self.scope['calibration'](2,3,(3,3))
         self.assertEqual(seen[1]['calibration']['beta_3'], seen[0]['calibration']['beta_3']+1)
-        self.assertEqual((ROOT/'Model calibration/simulation_parameters.json').read_bytes(), original)
+        self.assertEqual((ROOT/'Experiment 5/simulation_parameters.json').read_bytes(), original)
 
     def test_functions_pass_the_actual_scenario_sequence_and_explicit_xi(self):
         calibration, scenario = fixture()

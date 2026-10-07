@@ -14,7 +14,7 @@ import torch
 from model_calibration import sr
 
 ROOT = Path(__file__).resolve().parents[1]
-PARAMETERS = ROOT / 'Model calibration/sr_simulation_parameters.json'
+PARAMETERS = ROOT / 'Experiment 5/sr_simulation_parameters.json'
 
 
 def tiny_params():

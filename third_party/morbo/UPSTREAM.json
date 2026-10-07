@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/facebookresearch/morbo",
+  "revision": "f0dbd6ac3b478abbf2cb6eeb1f534e9df59a9461",
+  "upstream_sha256": {
+    "LICENSE": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+    "morbo/__init__.py": "e08627e47e24f45c7751636d07f66901f22111edf83548fbd913470306c4a932",
+    "morbo/gen.py": "b82465071c629ae8fe96dc685b58f638f0ba5d2d560e93c263b1a0dad663d113",
+    "morbo/state.py": "afab2d0b1da4415eb0a7184e45fcb291cadcf82d38265ca59be93883717e1d14",
+    "morbo/trust_region.py": "c389c26ea35c5aafca09894209798c3ccd699b8f7797f939fcad7a2d4344745e",
+    "morbo/utils.py": "19034928057d9a5908fbbe505bb2f31dfe3f53951b357cc594c3ca835eab99ba"
+  }
+}

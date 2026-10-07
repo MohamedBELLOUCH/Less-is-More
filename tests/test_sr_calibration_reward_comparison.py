@@ -15,9 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class SRComparisonTests(unittest.TestCase):
     def test_saved_rounds_ap_selection_and_single_overlay(self):
-        notebook = json.loads((ROOT / "Model calibration/SR.ipynb").read_text(encoding="utf-8"))
+        notebook = json.loads((ROOT / "Experiment 5/SR.ipynb").read_text(encoding="utf-8"))
         cells = {c["id"]: "".join(c["source"]) for c in notebook["cells"] if c["cell_type"] == "code"}
-        rapsova = json.loads((ROOT / "Model calibration/RAPSOVA.ipynb").read_text(encoding="utf-8"))
+        rapsova = json.loads((ROOT / "Experiment 5/RAPSOVA.ipynb").read_text(encoding="utf-8"))
         helper = next("".join(c["source"]) for c in rapsova["cells"] if c.get("id") == "rapsova-comparison-simulation")
         self.assertEqual(cells["sr-comparison-simulation"], helper)
         rounds = [{"X": [0, 0, 5, 5], "ap_ids": [7, 9],
@@ -28,7 +28,7 @@ class SRComparisonTests(unittest.TestCase):
         xi = np.zeros((4, 4))
         xi[2] = np.r_[np.log([.4, 100., 2.]), 60.] / 5.
         with tempfile.TemporaryDirectory() as temp:
-            directory = Path(temp)/"Model calibration/Results/SR/channel_38/fixture"
+            directory = Path(temp)/"Experiment 5/Results/SR/channel_38/fixture"
             directory.mkdir(parents=True)
             np.savez(directory/"calibration.npz", Xi=xi,
                      X=[r["X"] for r in rounds for ap in r["ap_ids"]

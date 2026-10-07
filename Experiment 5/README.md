@@ -1,5 +1,60 @@
 # RAPSOVA calibration
 
+## Additional calibration-diagnostic heatmaps
+
+`calibration_diagnostics.ipynb` now includes independent sections for RAPSOVA
+classes `(3, 3)` (DQN) and `(8, 3)` (AQL), and SR channel 38. Run the setup and
+the three RAPSOVA function-definition cells before these sections; there is no
+need to rerun the original `(5, 3)` examples or erase their saved results.
+
+Each section uses 10 scrambled Sobol threshold sequences in `[0, 1]`, depths
+5–9, and breadths 1, 5, 9, 13. The real reference batch is trained once with a
+separate tqdm bar per sequence and exact training caches; each of the 20 Xi
+matrices then predicts that same batch. Three heatmaps report overhead,
+learning-performance and combined RMSPE using the existing zero-reference rule.
+Matrices, predicted pairs, error details and reference values are retained in
+`mdp_33_grid`, `mdp_83_grid`, and `sr38_grid`. A failed/undefined cell never
+masquerades as a zero error. All new notebook cells are initially unexecuted.
+
+After each completed sweep, its export cell saves the Xi with the **lowest
+combined RMSPE** in `Experiment 5/calibration_results.json`. This is a
+plain JSON dictionary: RAPSOVA keys are `"(5, 3)"`, `"(3, 3)"`, `"(8, 3)"`, etc.,
+and SR keys are channel numbers such as `"38"`. Each value is directly the
+numeric 4×4 matrix. Re-exporting a class replaces only its entry and preserves
+all others. Ties prefer fewer calibration visits, then smaller breadth/depth.
+Incomplete sweeps and failed/undefined scores cannot replace a saved result.
+Writes replace the file atomically; the detailed archives still retain all Xi
+matrices for every configuration. The registry starts empty until results are
+exported, and no matrices are invented or copied from a different class.
+
+The notebook's final **Export completed calibration results** cell can also
+save the best results already in the current kernel, including the original
+`(5, 3)` sweep, without rerunning calibration, generation or prediction.
+
+RAPSOVA inherits Experiment 1's saved settings. Only the `(8, 3)` section raises
+its own controller capacity to admit eight STAs; canonical JSON files are not
+changed. Every section has its own scenario cache. Horizon 10 ends immediately
+after the 11th triggering instant, independently of the upload decisions.
+
+SR uses a generated network with mobility and AP/STA on/off activity, restricted
+to channel 38, with max-RSSI everywhere. `sr_simulation_parameters.json` supplies
+the WLAN, agents, Q, episode length and exactly one fixed alpha pair, applied to
+both calibration and evaluation. The scenario covers at least `(H+1)*Q*dt`
+seconds, and training stops after round H+1, including empty/rejected rounds.
+Only SR learns. `calibration_SR`, `F_SR`, and `F_pred_SR` expose the three stages.
+
+SR prediction uses independent per-AP OU episode trajectories and the exogenous
+activity/max-RSSI trace. It never reads the real reference's rewards or accepted
+uploads. The existing upload score is **mean raw per-slot reward since download**,
+whereas Xi and paper learning performance use **cumulative episode rewards**.
+For partial-episode score windows the surrogate spreads a predicted episode total
+uniformly over its active slots. Empty-BSS slots contribute zero traffic. This
+within-episode approximation and calibration's always-active fixed populations
+can introduce prediction error on the generated dynamic network; the diagnostic
+measures that error without changing the real SR gate, FedAvg, or metric formulas.
+Replay keeps optimizer warm-up, rejected-round score windows, reactivation
+downloads, and local histories until another global model is downloaded.
+
 Open `RAPSOVA.ipynb` with the project's Python environment and edit
 `simulation_parameters.json`. Run the notebook cells to obtain **Xi** and
 **Sigma** for each selected class. Nothing runs on import.

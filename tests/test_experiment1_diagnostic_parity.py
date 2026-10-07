@@ -69,7 +69,7 @@ class Experiment1DiagnosticParityTests(unittest.TestCase):
 
     def test_calibration_setup_now_matches_effective_experiment1_reward_and_alphas(self):
         params, _ = load_experiment1_settings(ROOT)
-        cal = diagnostic.load_parameters(ROOT/'Model calibration/simulation_parameters.json')
+        cal = diagnostic.load_parameters(ROOT/'Experiment 5/simulation_parameters.json')
         self.assertEqual(diagnostic.calibration_differences(params, {'parameters':cal}), [])
         self.assertEqual(cal['calibration']['parameter_pairs'], [[params['alpha_1'],params['alpha_7']]])
         self.assertEqual(cal['reward_mode'], params.get('reward_mode','legacy'))
@@ -81,11 +81,11 @@ class Experiment1DiagnosticParityTests(unittest.TestCase):
         self.assertTrue({'alpha_1','alpha_7','reward_mode'}.issubset(fields))
 
     def test_diagnostic_has_no_independent_wlan_overrides(self):
-        options = json.loads((ROOT/'Model calibration/rapsova_diagnostic_parameters.json').read_text())
+        options = json.loads((ROOT/'Experiment 5/rapsova_diagnostic_parameters.json').read_text())
         self.assertNotIn('scenario_seed', options)
         self.assertNotIn('scenario_duration_seconds', options)
         self.assertNotIn('thresholds', options)
-        nb = json.loads((ROOT/'Model calibration/RAPSOVA_calibration_diagnostic.ipynb').read_text(encoding='utf-8'))
+        nb = json.loads((ROOT/'Experiment 5/RAPSOVA_calibration_diagnostic.ipynb').read_text(encoding='utf-8'))
         cells = {c['id']:''.join(c['source']) for c in nb['cells']}
         self.assertIn('load_experiment1_settings(PROJECT_ROOT)', cells['diagnostic-parameters'])
         self.assertIn('PROJECT_ROOT / "Experiment 1" / "Scenario"',cells['diagnostic-scenario'])

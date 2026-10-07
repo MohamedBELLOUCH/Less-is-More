@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 
 
-NOTEBOOK = Path(__file__).resolve().parents[1] / 'Model calibration/RAPSOVA.ipynb'
+NOTEBOOK = Path(__file__).resolve().parents[1] / 'Experiment 5/RAPSOVA.ipynb'
 
 
 def comparison_cells():

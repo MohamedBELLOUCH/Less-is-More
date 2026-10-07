@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def fixture():
-    params = d.load_parameters(ROOT / 'Model calibration/simulation_parameters.json')
+    params = d.load_parameters(ROOT / 'Experiment 5/simulation_parameters.json')
     params['calibration']['episode_length'] = 2
     xi = np.zeros((4, 4))
     xi[2] = np.r_[np.log([.4, 100., 2.]), 60.] / params["calibration"]["parameter_pairs"][0][0]
@@ -160,7 +160,7 @@ class RAPSOVADiagnosticTests(unittest.TestCase):
             np.testing.assert_array_equal(x['cumulative_rewards'],y['cumulative_rewards'])
 
     def test_notebook_compiles_and_prediction_does_not_read_real_results(self):
-        n = json.loads((ROOT/'Model calibration/RAPSOVA_calibration_diagnostic.ipynb').read_text(encoding='utf-8'))
+        n = json.loads((ROOT/'Experiment 5/RAPSOVA_calibration_diagnostic.ipynb').read_text(encoding='utf-8'))
         for c in n['cells']:
             if c['cell_type']=='code':
                 compile(''.join(c['source']), c['id'], 'exec')

@@ -20,7 +20,7 @@ from experiment_analysis.transfer_learning import _seeded
 from mobility import HoldingTimeField
 
 ROOT = Path(__file__).resolve().parents[1]
-PARAMETERS = ROOT / 'Model calibration/simulation_parameters.json'
+PARAMETERS = ROOT / 'Experiment 5/simulation_parameters.json'
 
 
 class CalibrationGeometryTests(unittest.TestCase):
