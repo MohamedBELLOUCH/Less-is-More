@@ -11,8 +11,8 @@ import torch
 
 from architectures import architecture_classes, make_q_network
 from rl_common import resolve_device
-from simulation_parameters import default_simulation_params
-from toy_scenarios import compare_architectures, fixed_mobile_cluster
+from wlan_parameters import default_simulation_params
+from fixed_cluster import compare_architectures, fixed_mobile_cluster
 
 
 class DeviceTests(unittest.TestCase):

@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "less-is-more-wlan"
+version = "0.1.0"
+description = "Reproducible RAPSOVA and spatial-reuse experiments"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy", "scipy", "joblib", "scikit-learn", "ortools", "matplotlib",
+  "pandas", "shapely", "tqdm", "torch", "pymle-diffusion",
+]
+
+[project.optional-dependencies]
+notebook = ["ipython", "ipykernel", "jupyterlab"]
+optimization = ["botorch==0.18.1", "gpytorch==1.15.2", "linear_operator==0.6.1"]
+test = ["pytest"]
+
+[tool.setuptools]
+py-modules = [
+  "AQL_architecture", "DQA_architecture", "DQN_architecture", "DQLMultiMDP",
+  "ap_activation", "ap_placement", "architectures", "cluster_environment",
+  "constrained_clustering", "experiment_cache", "fixed_cluster", "mobility",
+  "network_evaluation", "nodes", "project_paths", "python_radio", "qdb",
+  "response_timing", "rl_common", "scenario_duration", "scenario_generation",
+  "scenario_visualization", "simulation",
+  "sta_arrivals", "threshold_sequences", "utils",
+]
+packages = [
+  "experiment_pipeline",
+  "experiment_analysis", "model_calibration", "model_free", "spatial_reuse_dqn",
+  "ns3_backend", "third_party", "third_party.morbo", "third_party.cosmic_octopi_bandits",
+]
+
+[tool.setuptools.package-dir]
+"" = "src"
+ns3_backend = "ns3_backend"
+third_party = "third_party"
+
+[tool.setuptools.package-data]
+ns3_backend = ["cpp/*.cc", "*.ps1", "README.md"]
+"third_party.morbo" = ["LICENSE", "UPSTREAM.json", "README.md"]
+"third_party.cosmic_octopi_bandits" = ["LICENSE", "README.md"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", ".", "tests"]

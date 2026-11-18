@@ -91,22 +91,30 @@ def small_fixture():
 
 
 class MultiClassTests(unittest.TestCase):
-    def test_design_has_ten_unique_runs_and_four_correct_radars(self):
+    def test_design_has_five_unique_runs_and_four_correct_radars(self):
         params,_,controls=load_parameters(ROOT/'Experiment 3/simulation_parameters.json')
         configurations,radars=threshold_design(params,controls)
-        self.assertEqual(len(configurations),10);self.assertEqual(len(radars),4)
-        self.assertEqual([r['target'] for r in radars],[(3,3),(5,3),(8,3),38])
+        self.assertEqual(len(configurations),5)
+        self.assertEqual([r['target'] for r in radars],[(4,2),(5,3),(8,3),38])
+        baseline=configurations['config_01']
+        self.assertEqual(set(baseline['rapsova'].values()),{0.})
+        self.assertEqual(set(baseline['sr'].values()),{0.})
         for radar in radars:
-            self.assertEqual(len(radar['curves']),4)
-            for curve,(isolated,others) in zip(radar['curves'],[(0,0),(1,0),(0,1),(1,1)]):
-                config=configurations[curve['config']]
-                self.assertEqual(len(config['rapsova']),14);self.assertEqual(len(config['sr']),4)
-                for p,v in config['rapsova'].items():
-                    high=isolated if radar['framework']=='RAPSOVA' and radar['target']==p else others
-                    self.assertEqual(v,15*p[0]*p[1] if high else 0.)
-                for ch,v in config['sr'].items():
-                    high=isolated if radar['framework']=='SR' and radar['target']==ch else others
-                    self.assertEqual(v,10. if high else 0.)
+            self.assertEqual(len(radar['curves']),2)
+            self.assertEqual(radar['curves'][0]['config'],'config_01')
+            config=configurations[radar['curves'][1]['config']]
+            changed=[(framework,key,value) for framework,mapping in config.items()
+                     for key,value in mapping.items() if value != baseline[framework][key]]
+            target=radar['target']
+            expected=15*target[0]*target[1] if radar['framework']=='RAPSOVA' else 10.
+            self.assertEqual(changed,[(radar['framework'].lower(),target,expected)])
+            self.assertEqual(len(config['rapsova']),14)
+            self.assertEqual(len(config['sr']),4)
+        self.assertEqual(params['sr_ap_prop'],.5)
+        self.assertEqual(params['sr_upload_frequency'],10000)
+        self.assertEqual(params['zeta_small'],32)
+        self.assertEqual(params['beta'],10)
+        self.assertEqual(params['simulation_time_horizon'],2000.)
 
     def test_sr_channel_gates_and_paper_metrics_are_independent(self):
         params,scenario,sr,result=small_fixture()
@@ -214,22 +222,27 @@ class MultiClassTests(unittest.TestCase):
         self.assertEqual(result['total_overhead_bytes'],sum(m['total_overhead_bytes'] for m in components))
         self.assertAlmostEqual(result['learning_performance'],6.)
 
-    def test_notebook_compiles_and_four_radars_have_four_curves(self):
+    def test_notebook_compiles_and_four_radars_have_two_curves(self):
+        from test_multiclass_paper import figure_fixture
         nb=json.loads((ROOT/'Experiment 3/Experiment_3.ipynb').read_text(encoding='utf-8'))
         for cell in nb['cells']:
             if cell['cell_type']=='code':
                 compile(''.join(cell['source']),cell['id'],'exec')
-                self.assertEqual(cell['outputs'],[]);self.assertIsNone(cell['execution_count'])
-        params,_,controls=load_parameters(ROOT/'Experiment 3/simulation_parameters.json')
-        configs,radars=threshold_design(params,controls)
-        frame=pd.DataFrame([[i+1,10-i,20+i,.8,5+i] for i in range(10)],index=list(configs))
-        scope=dict(np=np,plt=plt,raw_metrics=frame,radar_design=radars,evaluation_params=params,
-                   class_architectures=class_architectures,normalize_radar_metrics=normalize_radar_metrics)
-        with patch.object(plt,'show'):
-            exec(''.join(next(c['source'] for c in nb['cells'] if c['id']=='exp3-radars')),scope)
+        scope={'PROJECT_ROOT':ROOT, **figure_fixture()}
+        with patch.object(plt,'show'), patch('matplotlib.figure.Figure.savefig') as save:
+            for i in range(1,5):
+                source=next(''.join(c['source']) for c in nb['cells'] if c['id']==f'exp3-figure-{i}-plot')
+                exec(compile(source,'radar','exec'),scope)
+                fig=scope['radar_figure']
+                self.addCleanup(plt.close,fig)
+                self.assertEqual(len(fig.axes[0].lines),2)
+                self.assertEqual(len(fig.legends[0].get_texts()),2)
+                self.assertEqual(sum('Overhead' in t.get_text() for t in fig.axes[0].texts),1)
+                self.assertEqual(len(scope['STYLE']['axis_labels']),5)
+                self.assertEqual(tuple(fig.get_size_inches()),(5.2,5.2))
+                self.assertEqual(save.call_args.kwargs['bbox_inches'],'tight')
+                self.assertEqual(save.call_args.kwargs['pad_inches'],0)
         self.assertEqual(len(scope['radar_figures']),4)
-        for fig in scope['radar_figures'].values():
-            self.assertEqual(len(fig.axes[0].lines),4);plt.close(fig)
 
 
 if __name__=='__main__': unittest.main()

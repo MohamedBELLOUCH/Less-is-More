@@ -1,0 +1,105 @@
+{
+  "diagnostic": {
+    "target_class": [
+      5,
+      3
+    ],
+    "scenario_duration_seconds": 2000.0,
+    "scenario_seed": 42,
+    "training_seeds": [
+      42
+    ],
+    "thresholds": [
+      0.0,
+      1.0
+    ],
+    "omega": 0.0,
+    "max_steps": null,
+    "fixed_cca_dbm": -82.0,
+    "training_backend": "python",
+    "calibration_result_directory": null,
+    "prediction_seed_offset": 10000
+  },
+  "simulation_parameters": {
+    "architecture": "RAPSOVA",
+    "zeta_small": 27,
+    "zeta_high": 243,
+    "N_APs": 30,
+    "alpha_1": 30.0,
+    "ap_placement_sigma": 5.0,
+    "alpha_2": 4000.0,
+    "alpha_3": 4000.0,
+    "alpha_4": 20.0,
+    "alpha_5": 2000.0,
+    "alpha_6": 0.05,
+    "alpha_7": 10.0,
+    "mobility_field_points": 25,
+    "sta_region_side_mean": 5.0,
+    "sta_region_side_variance": 1.0,
+    "area_sides": [
+      50,
+      50
+    ],
+    "time_step": 0.01,
+    "sr_enabled": true,
+    "sr_time_step": 0.01,
+    "sr_upload_frequency": 10000,
+    "ap_base_params": {
+      "bandwidth": 40,
+      "tx_power": 20,
+      "psd_noise": -174,
+      "shadowing_loss": 0,
+      "breakpoint_dist": 40
+    },
+    "channel_freqs": {
+      "38": 5.19,
+      "46": 5.23,
+      "151": 5.755,
+      "159": 5.795
+    },
+    "sta_base_params": {
+      "data_rates": [
+        10
+      ],
+      "max_tx_power": 20
+    },
+    "controller_capacity": [
+      7,
+      3
+    ],
+    "beta": 1000.0,
+    "simulation_time_horizon": 2000.0,
+    "radio_backend": "python",
+    "ns3": {
+      "version": "3.45",
+      "standard": "802.11be",
+      "command": [
+        "wsl.exe",
+        "--distribution",
+        "Ubuntu",
+        "--user",
+        "limns3",
+        "--",
+        "python3",
+        "/mnt/c/Users/Mohamed2/Documents/Less is More/Code/ns3_backend/launch.py",
+        "/home/limns3/ns-3.45"
+      ],
+      "cca_sensitivity_dbm": -82.0,
+      "cca_ed_dbm": -62.0,
+      "noise_figure_db": 7.0,
+      "packet_size_bytes": 1200,
+      "downlink_fraction": 0.5,
+      "path_loss_exponent": 2.0,
+      "reference_loss_db": 46.75,
+      "measurement_max_age_s": 0.1,
+      "mcs": 4,
+      "reward_mode": "shannon_demand_load_v1",
+      "timeout_s": 120
+    },
+    "python_radio_model": "ns3_matched"
+  },
+  "scenario_path": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 1\\Scenario\\2026-09-30_12-19-13_153944.pkl",
+  "calibration_directory": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\n5_m3\\4881173835b432f95b369710af63c8972416c1ad576c1b4164abfc863deb128e",
+  "Xi_sha256": "66376bb116fef5c9e6d8cd43a76e83e7d9d2072c72012b14fa148bff2f6d4837",
+  "second_metric": "sum f"
+}

@@ -80,7 +80,8 @@ class PythonRadioTests(unittest.TestCase):
             'Clusters':{0:{0:{0:([0,1],[0,1])}}}}
         controller = SimpleNamespace(MDP_class=(2,2), first_decision_time=0., upload_instant=1.,
             cumulative_rewards_history=[], local_environment=None)
-        def initialize(update, stas, aps):
+        def initialize(update, stas, aps, *, device):
+            self.assertEqual(device, 'cpu')
             self.assertEqual(aps[0].python_radio_config, PARAMS['ns3'])
             controller.local_environment = Cluster_Environment([], list(aps.values()))
         controller.initialize = initialize

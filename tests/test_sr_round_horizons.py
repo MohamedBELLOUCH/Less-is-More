@@ -4,7 +4,6 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
-from scenario_horizons import generate_class_limited_scenario
 from spatial_reuse_dqn.scheduling import (
     add_sr_schedule, validate_sr_horizons, completed_sr_rounds, SRThresholdSchedule,
 )

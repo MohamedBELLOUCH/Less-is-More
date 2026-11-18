@@ -10,28 +10,16 @@ from unittest.mock import Mock
 import numpy as np
 
 from cluster_environment import Cluster_Environment
-from simulation_parameters import default_simulation_params
-from toy_scenarios import fixed_mobile_cluster
+from wlan_parameters import default_simulation_params
+from fixed_cluster import fixed_mobile_cluster
 from utils import matrix_representation
 
 
+from reference_metrics import evaluate_mean_throughput
+
+
 class RealCodeMetricTests(unittest.TestCase):
-    @classmethod
-    def setUpClass(cls):
-        notebook = json.loads((Path(__file__).resolve().parents[1] / 'Real_code.ipynb').read_text(encoding='utf-8'))
-        source = next(''.join(cell['source']) for cell in notebook['cells']
-                      if 'def evaluate_mean_throughput(' in ''.join(cell['source']))
-        # Keep the archived notebook untouched. Extract only its metric function,
-        # and correct its one indexing line as explicitly requested by the user.
-        old = '.reshape(num_stas, num_aps)'
-        if source.count(old) != 1:
-            raise AssertionError('Reference evaluator changed; review its SINR extraction')
-        source = source.replace(old, '.reshape(num_aps, num_stas).T')
-        function = next(node for node in ast.parse(source).body
-                        if isinstance(node, ast.FunctionDef) and node.name == 'evaluate_mean_throughput')
-        namespace = {'np': np}
-        exec(compile(ast.Module(body=[function], type_ignores=[]), 'Real_code.ipynb:metric', 'exec'), namespace)
-        cls.reference = staticmethod(namespace['evaluate_mean_throughput'])
+    reference = staticmethod(evaluate_mean_throughput)
 
     def test_matches_corrected_notebook_for_all_associations_with_unequal_dimensions(self):
         for n, m in [(2, 3), (3, 2), (3, 3), (5, 3)]:

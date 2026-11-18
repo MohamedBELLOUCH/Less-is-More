@@ -8,14 +8,10 @@ from unittest.mock import patch
 import numpy as np
 import torch
 
-import baselines
-import baselines_approx
-import selection_strategies
-import selection_strategies_approx
 from DQA_architecture import DQA_Subcontroller
 from nodes import AP, STA
 from qdb import QDBMS
-from simulation import simulate_collaboration
+from simulation import simulate_collaboration, simulate_max_RSSI_association
 
 
 XI = np.array([[0, 0, 0, 0], [0, 1, 0, 0],
@@ -55,7 +51,7 @@ class SimulationTests(unittest.TestCase):
         random.seed(123)
         np.random.seed(123)
         torch.manual_seed(123)
-        self.progress = patch("simulation.tqdm", side_effect=lambda times: times)
+        self.progress = patch("simulation.tqdm", side_effect=lambda times, **kwargs: times)
         self.progress.start()
         self.addCleanup(self.progress.stop)
 
@@ -82,21 +78,21 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(result[2][0][0]["uploads"], 2)
         self.assertEqual(result[2][0][1]["uploads"], 1)
         self.assertEqual(result[2][0][0]["tracked_manageable_transitions"], 2)
-        # Preserve the existing Strategy 2 weighting, including its first weight.
+        # Interaction metadata is cumulative; quality uses only local episodes.
         self.assertEqual(database.QDB[2, 2][1], 8)
-        self.assertAlmostEqual(database.QDB[2, 2][2], 1350)
+        self.assertAlmostEqual(database.QDB[2, 2][2], np.mean([2000., 2400.]))
         self.assertTrue(np.isfinite(result[1]))
 
-    def test_omega_applies_to_committed_quality(self):
+    def test_legacy_omega_does_not_change_local_mean_quality(self):
         _, database = self.approximate_run(omega=.5)
-        self.assertAlmostEqual(database.QDB[2, 2][2], 1025)
+        self.assertAlmostEqual(database.QDB[2, 2][2], np.mean([2000., 2400.]))
 
     def test_threshold_rejects_and_raw_uploads_every_update(self):
         scenario = make_scenario()
         with patch("rl_common.Simulator1D") as simulator:
             simulator.return_value.sim_path.return_value = np.array([8., 10., 12.])
-            selective = baselines_approx.simulate_strategy_2(scenario, {(2, 2): [20, 20]}, XI)
-        raw = baselines_approx.simulate_raw_collaboration_scheme(scenario, XI)
+            selective = simulate_collaboration(scenario, threshold_sequences={(2, 2): [20, 20]}, approximate=True, Xi=XI)[:5]
+        raw = simulate_collaboration(scenario, raw=True, approximate=True, Xi=XI)[:5]
         self.assertEqual(selective[0], 0)
         self.assertEqual(raw[0], 3)
         self.assertEqual(len(raw), 5)
@@ -114,28 +110,25 @@ class SimulationTests(unittest.TestCase):
 
     def test_horizon_and_diagnostic_return_formats(self):
         scenario = make_scenario()
-        partial = baselines_approx.simulate_raw_collaboration_scheme(
-            scenario, XI, horizon=4
-        )
+        partial = simulate_collaboration(scenario, raw=True, approximate=True, Xi=XI, horizon=4)[:5]
         self.assertEqual(partial[0], 2)
-        empty = baselines_approx.simulate_raw_collaboration_scheme(
-            scenario, XI, horizon=0
-        )
+        empty = simulate_collaboration(scenario, raw=True, approximate=True, Xi=XI, horizon=0)[:5]
         self.assertEqual(empty[0], 0)
         self.assertTrue(np.isnan(empty[1]))
-        detailed = selection_strategies_approx.simulate_strategy_2(scenario, {(2, 2): [0, 0]}, XI)
+        detailed = simulate_collaboration(scenario, threshold_sequences={(2, 2): [0, 0]}, approximate=True, Xi=XI)
         self.assertEqual(len(detailed), 8)
         self.assertEqual(len(detailed[5]), 3)
-        self.assertTrue(all(len(rewards) == 2 for rewards in detailed[5].values()))
+        self.assertTrue(all(len(agent.cumulative_rewards_history) == 2
+                            for agent in detailed[5].values()))
         with self.assertRaises(ValueError):
-            baselines.simulate_raw_collaboration_scheme(scenario, horizon=-2)
+            simulate_collaboration(scenario, raw=True, horizon=-2)[:5]
 
     def test_true_simulators_train_and_preserve_scenario(self):
         scenario = make_scenario(interactions=60, episode_length=10)
         original = pickle.dumps(scenario)
-        detailed = selection_strategies.simulate_strategy_2(scenario, {(2, 2): [0, 0]})
-        raw = baselines.simulate_raw_collaboration_scheme(scenario)
-        brief = baselines.simulate_strategy_2(scenario, {(2, 2): [20, 20]})
+        detailed = simulate_collaboration(scenario, threshold_sequences={(2, 2): [0, 0]})
+        raw = simulate_collaboration(scenario, raw=True)[:5]
+        brief = simulate_collaboration(scenario, threshold_sequences={(2, 2): [20, 20]})[:5]
         self.assertEqual(len(detailed), 8)
         self.assertEqual(len(brief), 5)
         self.assertLessEqual(detailed[0], 3)
@@ -149,9 +142,7 @@ class SimulationTests(unittest.TestCase):
     def test_max_rssi_keeps_shared_node_references_and_final_instant(self):
         scenario = make_scenario()
         original = pickle.dumps(scenario)
-        stas, aps = baselines.simulate_max_RSSI_association(scenario)
-        self.assertIs(baselines.simulate_max_RSSI_association,
-                      baselines_approx.simulate_max_RSSI_association)
+        stas, aps = simulate_max_RSSI_association(scenario)
         for sta in stas:
             expected = min(aps, key=lambda ap: np.linalg.norm(
                 sta.get_position(7) - ap.position
@@ -162,13 +153,13 @@ class SimulationTests(unittest.TestCase):
 
     def test_no_nodes_or_no_completed_episodes(self):
         scenario = make_scenario(interactions=1, episode_length=100)
-        result = baselines_approx.simulate_strategy_2(scenario, {(2, 2): [20, 20]}, XI)
+        result = simulate_collaboration(scenario, threshold_sequences={(2, 2): [20, 20]}, approximate=True, Xi=XI)[:5]
         self.assertEqual(result[0], 0)
         self.assertTrue(np.isnan(result[1]))
         scenario.update(STAs=[], APs=[], subcontrollers_agents={},
                         decision_times_dict={}, Free_STAs={}, Clusters={})
-        self.assertEqual(baselines.simulate_max_RSSI_association(scenario), ([], []))
-        self.assertEqual(baselines.simulate_raw_collaboration_scheme(scenario)[0], 0)
+        self.assertEqual(simulate_max_RSSI_association(scenario), ([], []))
+        self.assertEqual(simulate_collaboration(scenario, raw=True)[:5][0], 0)
 
 
 if __name__ == "__main__":

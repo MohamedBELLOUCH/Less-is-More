@@ -10,8 +10,7 @@ import numpy as np
 from mobility import GridMobility, HoldingTimeField
 from nodes import STA
 from scenario_generation import scenario_initialization, decision_times
-from scenario_horizons import NetworkTimeline
-from test_scenario_horizons import parameters
+from test_scenario_generation import parameters
 from utils import uniform_AP_placement
 
 
@@ -99,13 +98,6 @@ class MobilityTests(unittest.TestCase):
         params.update(alpha_2=100, alpha_3=100, alpha_4=2, alpha_5=3, time_step=1)
         def draw(scale):
             return {100: 100., 2: .2, 3: .5}.get(scale, .07)
-        with patch('numpy.random.exponential', side_effect=draw):
-            timeline = NetworkTimeline(params, uniform_AP_placement)
-            snapshots = list(itertools.islice(iter(timeline), 14))
-        times = [t for t, _, _ in snapshots]
-        self.assertIn(.27, times)
-        for sta in timeline.stas:
-            self.assertIs(sta._mobility.field, timeline.mobility_field)
         params['simulation_time_horizon'] = 1
         with patch('numpy.random.exponential', side_effect=draw):
             stas, aps = scenario_initialization(params)

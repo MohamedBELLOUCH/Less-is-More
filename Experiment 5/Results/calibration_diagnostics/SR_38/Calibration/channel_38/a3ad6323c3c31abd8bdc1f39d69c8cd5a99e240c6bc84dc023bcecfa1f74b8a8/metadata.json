@@ -1,0 +1,473 @@
+{
+  "feature_names": [
+    "x1_previous_max",
+    "x2_previous_mean",
+    "alpha_1",
+    "alpha_7"
+  ],
+  "target_names": [
+    "log_zeta_1",
+    "log_zeta_2",
+    "log_zeta_3",
+    "first_reward"
+  ],
+  "diagnostics": {
+    "observations": 165,
+    "rank": 3,
+    "fixed_parameter_pair": [
+      5.0,
+      5.0
+    ],
+    "condition_number_scaled": 10.252769871497131,
+    "residual_degrees_of_freedom": 162,
+    "rmse": [
+      1.3238901804437322,
+      0.24790100747297827,
+      0.8069717878725414,
+      215.42481298840016
+    ],
+    "residual_mean": [
+      -1.227301089040173e-15,
+      -3.5311820807471644e-15,
+      -2.917531536227078e-15,
+      -8.888243676417254e-14
+    ]
+  },
+  "schema": "sr_episode_log_ou_no_intercept_v1",
+  "signature": "a3ad6323c3c31abd8bdc1f39d69c8cd5a99e240c6bc84dc023bcecfa1f74b8a8",
+  "channel": "38",
+  "architecture": "DQA",
+  "excluded_rows": [
+    {
+      "breadth": 2,
+      "round": 0,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 2,
+      "round": 1,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 2,
+      "round": 2,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 2,
+      "round": 3,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 2,
+      "round": 4,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 3,
+      "round": 0,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 3,
+      "round": 1,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 3,
+      "round": 2,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 3,
+      "round": 3,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 3,
+      "round": 4,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 5,
+      "round": 0,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 5,
+      "round": 1,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 5,
+      "round": 2,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 5,
+      "round": 3,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 5,
+      "round": 4,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 8,
+      "round": 0,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 8,
+      "round": 1,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 8,
+      "round": 2,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 8,
+      "round": 3,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 8,
+      "round": 4,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 10,
+      "round": 0,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 10,
+      "round": 1,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 10,
+      "round": 2,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 10,
+      "round": 3,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 10,
+      "round": 4,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 12,
+      "round": 0,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 12,
+      "round": 1,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 12,
+      "round": 2,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 12,
+      "round": 3,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 12,
+      "round": 4,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 10,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    }
+  ],
+  "total_ap_rounds": 195,
+  "output_directory": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\calibration_diagnostics\\SR_38\\Calibration\\channel_38\\a3ad6323c3c31abd8bdc1f39d69c8cd5a99e240c6bc84dc023bcecfa1f74b8a8",
+  "checkpoint_path": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\calibration_diagnostics\\SR_38\\Calibration\\channel_38\\a3ad6323c3c31abd8bdc1f39d69c8cd5a99e240c6bc84dc023bcecfa1f74b8a8\\checkpoint.pkl",
+  "ou_boundary_fits": 0,
+  "parameters": {
+    "N_APs": 10,
+    "alpha_1": 5.0,
+    "alpha_2": 4000.0,
+    "alpha_3": 4000.0,
+    "alpha_4": 10.0,
+    "alpha_5": 2000.0,
+    "alpha_6": 0.05,
+    "alpha_7": 5.0,
+    "ap_base_params": {
+      "bandwidth": 40,
+      "breakpoint_dist": 40,
+      "psd_noise": -174,
+      "shadowing_loss": 0,
+      "tx_power": 20
+    },
+    "ap_placement_sigma": 5.0,
+    "architecture": "RAPSOVA",
+    "area_sides": [
+      50,
+      50
+    ],
+    "beta": 1000,
+    "calibration": {
+      "Q": 1000,
+      "agent_config": {
+        "architecture": "DQA",
+        "batch_size": 32,
+        "discount_factor": 0.95,
+        "epsilon_decay": 0.004,
+        "epsilon_min": 0.001,
+        "epsilon_start": 1.0,
+        "hidden_sizes": [
+          20,
+          20
+        ],
+        "learning_rate": 0.001,
+        "replay_capacity": 200,
+        "target_update_interval": 100
+      },
+      "beta_1": 13,
+      "beta_2": 5,
+      "cca_thresholds_dbm": [
+        -82.0,
+        -72.0,
+        -62.0,
+        -52.0,
+        -42.0
+      ],
+      "channels": [
+        "38"
+      ],
+      "cpu_threads": 1,
+      "downlink_fraction": 0.5,
+      "episode_length": 100,
+      "geometry": {
+        "deployment_max_attempts": 1000,
+        "kmeans_max_iter": 400,
+        "region_max_attempts": 100000
+      },
+      "history_length": 10,
+      "initial_cca_dbm": -82.0,
+      "ou": {
+        "initial_rates": [
+          0.01,
+          0.1,
+          1.0
+        ],
+        "maxiter": 2000,
+        "positive_floor": 1e-07
+      },
+      "parameter_pairs": [
+        [
+          5.0,
+          5.0
+        ]
+      ]
+    },
+    "channel_freqs": {
+      "38": 5.19
+    },
+    "controller_capacity": [
+      8,
+      3
+    ],
+    "coupled_radio": true,
+    "mobility_field_points": 25,
+    "ns3": {
+      "cca_ed_dbm": -62.0,
+      "cca_sensitivity_dbm": -82.0,
+      "command": [
+        "wsl.exe",
+        "--distribution",
+        "Ubuntu",
+        "--user",
+        "limns3",
+        "--",
+        "python3",
+        "/mnt/c/Users/Mohamed2/Documents/Less is More/Code/ns3_backend/launch.py",
+        "/home/limns3/ns-3.45"
+      ],
+      "downlink_fraction": 0.5,
+      "mcs": 4,
+      "measurement_max_age_s": 0.1,
+      "noise_figure_db": 7.0,
+      "packet_size_bytes": 1200,
+      "path_loss_exponent": 2.0,
+      "reference_loss_db": 46.75,
+      "reward_mode": "shannon_demand_load_v1",
+      "standard": "802.11be",
+      "timeout_s": 120,
+      "version": "3.45"
+    },
+    "python_radio_model": "ns3_matched",
+    "radio_backend": "python",
+    "reward_mode": "shannon_demand_load_v1",
+    "seed": 42,
+    "simulation_time_horizon": 110.0,
+    "sr_enabled": true,
+    "sr_time_step": 0.01,
+    "sr_upload_frequency": 1000,
+    "sta_base_params": {
+      "data_rates": [
+        10
+      ],
+      "max_tx_power": 20
+    },
+    "sta_region_side_mean": 5.0,
+    "sta_region_side_variance": 1.0,
+    "time_step": 0.01,
+    "training_device": "cpu",
+    "zeta_high": 243,
+    "zeta_small": 27
+  },
+  "dependencies": {
+    "numpy": "2.4.6",
+    "scipy": "1.18.0",
+    "torch": "2.13.0+cu126",
+    "pymle-diffusion": "0.0.9",
+    "shapely": "2.1.2",
+    "scikit-learn": "1.9.0",
+    "ortools": "9.15.6755",
+    "python": "3.14.5"
+  },
+  "checkpoint_recovery": null,
+  "constant_reward_handling": "Retain raw rewards, histories and FedAvg; exclude only nonidentifiable OU regression rows",
+  "regression": "Y = X @ Xi (no intercept)",
+  "Sigma_estimator": "residual.T @ residual / (number_of_AP_rows - rank(X))",
+  "row_ids_columns": [
+    "breadth",
+    "round",
+    "ap_id"
+  ],
+  "reward_samples": "raw cumulative rewards per completed episode; no running prefix sum",
+  "dt_episodes": 1.0,
+  "samples_per_AP_round": 10,
+  "prediction": "[zeta1,zeta2,zeta3] = exp((x @ Xi)[:3]); r1 = (x @ Xi)[3]"
+}

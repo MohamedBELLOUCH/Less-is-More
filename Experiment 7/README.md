@@ -8,7 +8,7 @@ network is trained. Scenario generation is still required once per configuration
 The notebook compares independent per-class RTS Scalarized UCB and Scalarized KG
 agents with the existing MORBO and qNParEGO optimizers. UCB/KG are the unmodified
 MIT-licensed Cosmic Octopi implementations in `third_party/cosmic_octopi_bandits`.
-MORBO/qNParEGO use the dependencies in `Experiment 6/requirements-morbo.txt`.
+MORBO/qNParEGO use the project `optimization` extra, included by the root `requirements.txt`.
 
 ## Conventions
 

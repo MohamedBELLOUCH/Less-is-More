@@ -122,11 +122,14 @@ class Ns3ClusterEnvironment(Cluster_Environment):
 
 
 def train_fixed_agent(agent_class, layout, params, initial_parameters, epsilon,
-                      episodes, steps_per_episode, times, *, seed=42, options=None, progress=True):
+                      episodes, steps_per_episode, times, *, seed=42, options=None, progress=True,
+                      simulation_duration=None):
     """Train a fixed-membership toy agent with causal packet transitions."""
     times = np.asarray(times, float)
     if len(times) != episodes * steps_per_episode + 1 or np.any(np.diff(times) <= 0):
         raise ValueError('Exactly N+1 increasing decision times are required')
+    from scenario_duration import limit_decision_times
+    times = limit_decision_times(times, simulation_duration)
     scenario = environment_scenario(layout, params, seed)
     with Session(scenario, seed) as session:
         session.advance(times[0])
@@ -153,6 +156,7 @@ def train_fixed_agent(agent_class, layout, params, initial_parameters, epsilon,
         return {'episode_rewards': np.asarray(rewards), 'initial_parameters': loaded,
                 'final_parameters': deepcopy(agent.get_parameters()),
                 'initial_epsilon': epsilon, 'final_epsilon': float(agent.epsilon),
+                'training_end_time': float(times[-1]), 'partial_episode_reward': float(total),
                 'radio_backend': 'ns3', 'ns3_runtime': session.runtime,
                 'demand_history': deepcopy(scenario['ns3_demand_history']),
                 'reward_mode': params['ns3']['reward_mode']}

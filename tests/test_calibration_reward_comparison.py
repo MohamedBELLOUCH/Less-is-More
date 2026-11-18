@@ -35,7 +35,8 @@ class CalibrationRewardComparisonTests(unittest.TestCase):
         self.cells = comparison_cells()
         self.namespace = {'np': np}
         exec(self.cells['rapsova-comparison-simulation'], self.namespace)
-        self.simulate = self.namespace['simulate_rewards_from_xi']
+        from functools import partial
+        self.simulate = partial(self.namespace['Predict'], protocol='rewards')
         self.addCleanup(plt.close, 'all')
 
     def test_exact_ou_moments_shape_and_predicted_initial_value(self):
@@ -72,11 +73,14 @@ class CalibrationRewardComparisonTests(unittest.TestCase):
         for episode_count, paths in [(0, 10), (2, 0), (True, 3)]:
             with self.assertRaises(ValueError):
                 self.simulate(matrix(), [0, 0, 2, 5], episode_count, n_paths=paths)
-        for bad_log in (800., -1000.):
+        # Extreme rates now use the approved log-space exact transition.
+        # A parameter can overflow/underflow while its reward remains finite.
+        for extreme_log in (800., -1000.):
             xi = matrix()
-            xi[2, 0] = bad_log / 2
-            with self.assertRaises((ValueError, FloatingPointError)):
-                self.simulate(xi, [0, 0, 2, 5], 3)
+            xi[2, 0] = extreme_log / 2
+            result = self.simulate(xi, [0, 0, 2, 5], 3)
+            self.assertTrue(np.isfinite(result['paths']).all())
+            self.assertEqual(result['log_ou_parameters'][0], extreme_log)
 
     def test_saved_result_loading_comparison_and_plots_never_train(self):
         visits = [{'X': [0, 0, 2, 5], 'episode_rewards': np.arange(length) + 90., 'depth': q}

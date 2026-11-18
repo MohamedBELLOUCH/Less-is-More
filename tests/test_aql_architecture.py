@@ -303,7 +303,7 @@ class AQLTests(unittest.TestCase):
     def test_true_collaboration_trains_aql_and_preserves_scenario(self):
         scenario = make_scenario(interactions=60, episode_length=10)
         original = pickle.dumps(scenario)
-        with patch('simulation.tqdm', side_effect=lambda times: times):
+        with patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
             result = simulate_collaboration(scenario, architecture='AQL', raw=True)
         self.assertEqual(result[0], 3)
         for controller in result[5].values():
@@ -319,11 +319,12 @@ class AQLTests(unittest.TestCase):
         scenario = make_scenario()
         scenario['simulation_params']['architecture'] = 'AQL'
         with patch('rl_common.Simulator1D') as simulator, \
-             patch('simulation.tqdm', side_effect=lambda times: times):
+             patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
             simulator.return_value.sim_path.return_value = np.array([8., 10., 12.])
             result = simulate_collaboration(scenario, approximate=True, Xi=XI,
                                            threshold_sequences={(2, 2): [0, 0]})
-        self.assertEqual(result[0], 3)
+        # Both simultaneous initial updates pass; the later equal-quality one fails > 0.
+        self.assertEqual(result[0], 2)
         for controller in result[5].values():
             self.assertIsInstance(controller.agent.policy_net, AQL)
             self.assertEqual(controller.agent.step_count, 0)

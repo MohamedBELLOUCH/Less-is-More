@@ -18,13 +18,17 @@ import pandas as pd
 import torch
 
 from network_evaluation import network_evaluation_window
+from experiment_pipeline import Generate, Evaluate
 
 
 class ExperimentEvaluationTests(unittest.TestCase):
     def setUp(self):
         path = Path(__file__).resolve().parents[1] / 'Experiment 1/Experiment_1.ipynb'
         self.cells = {c['id']: ''.join(c['source']) for c in json.loads(path.read_text(encoding='utf-8'))['cells']}
-        self.scope = dict(copy=copy, np=np, random=random, torch=torch, json=json)
+        self.scope = dict(copy=copy, np=np, random=random, torch=torch, json=json,
+                          evaluate_threshold_experiment=Evaluate,
+                          make_target_evaluation_network=lambda *a, **k: Generate(
+                              *a, protocol='evaluation_cluster', **k))
         for name in ('exp1-scenario-cache', 'exp1-training-implementation',
                      'exp1-run-training', 'exp1-frozen-evaluation'):
             tree = ast.parse(self.cells[name])
@@ -83,6 +87,13 @@ class ExperimentEvaluationTests(unittest.TestCase):
                           simulate_single_mdp_class=trainer, PROJECT_ROOT=Path('.'),
                           training_signature=Mock(return_value={}),
                           load_or_train=lambda signature, folder, train: train())
+        trainer_patch = patch('experiment_analysis.single_class.simulate_single_mdp_class', trainer)
+        signature_patch = patch('experiment_cache.training_signature', return_value={})
+        cache_patch = patch('experiment_cache.load_or_train',
+                            side_effect=lambda signature, folder, train: train())
+        for stub in (trainer_patch, signature_patch, cache_patch):
+            stub.start()
+            self.addCleanup(stub.stop)
         result = self.scope['run_threshold_experiment'](0.)
         self.assertIsNone(trainer.call_args.kwargs['horizon'])
         self.assertEqual(result['simulation_parameters'], params)
@@ -94,7 +105,9 @@ class ExperimentEvaluationTests(unittest.TestCase):
     def test_random_network_factory_uses_exact_class_shared_parameters_and_no_training(self):
         environment = SimpleNamespace(stas=[SimpleNamespace()], aps=[SimpleNamespace()])
         factory = Mock(return_value=(environment, np.array([0., 10.])))
-        self.scope['fixed_mobile_cluster'] = factory
+        stub = patch('fixed_cluster.fixed_mobile_cluster', factory)
+        stub.start()
+        self.addCleanup(stub.stop)
         params = {'beta': .07, 'alpha_6': .05, 'sta_base_params': {'data_rates': [10, 30, 50]}}
         numpy_before, python_before = np.random.get_state(), random.getstate()
         result = self.scope['make_target_evaluation_network'](params, (5, 3), seed=123)
@@ -126,7 +139,10 @@ class ExperimentEvaluationTests(unittest.TestCase):
             self.assertEqual(selector(np.zeros(5), 0.), 2)
             return {'window_mean_throughput_mbps': 5.}
         evaluator = Mock(side_effect=evaluate)
-        self.scope.update(_frozen_agent=frozen_factory, _evaluate_policy=evaluator)
+        for stub in (patch('network_evaluation._frozen_agent', frozen_factory),
+                     patch('fixed_cluster._evaluate_policy', evaluator)):
+            stub.start()
+            self.addCleanup(stub.stop)
         measured = self.scope['evaluate_threshold_experiment'](result, environment, progress=False)
         self.assertEqual(measured['window_mean_throughput_mbps'], 5.)
         args = frozen_factory.call_args.args
@@ -144,7 +160,7 @@ class ExperimentEvaluationTests(unittest.TestCase):
             self.scope['evaluate_threshold_experiment'](result, environment)
 
     def test_shared_generator_supports_zero_training_interactions(self):
-        from toy_scenarios import fixed_mobile_cluster
+        from fixed_cluster import fixed_mobile_cluster
         params = {'time_step': .01, 'area_sides': (50., 50.),
                   'channel_freqs': {38: 5.19}, 'ap_base_params': {}, 'alpha_6': .05,
                   'sta_base_params': {'data_rates': [10, 30, 50]},
@@ -155,7 +171,7 @@ class ExperimentEvaluationTests(unittest.TestCase):
         aps = [SimpleNamespace(cluster_membership_history={}) for _ in range(3)]
         env = SimpleNamespace()
         # Stub physical node construction: test clocks/counts without generating a scenario.
-        with patch.multiple('toy_scenarios',
+        with patch.multiple('fixed_cluster',
                             regions_from_params=Mock(return_value=SimpleNamespace(sample=lambda: (0, 1, 0, 1))),
                             field_from_params=Mock(return_value=object()),
                             uniform_AP_placement=Mock(return_value=np.zeros((3, 2))),
@@ -197,7 +213,7 @@ class ExperimentEvaluationTests(unittest.TestCase):
         self.assertEqual(fallback(3.5, stas, [ap]), [])
         self.assertTrue(all(n.CCA_threshold == -82. for n in (*stas, ap)))
 
-    def test_two_metric_figures_have_three_policies_each(self):
+    def test_evaluation_table_keeps_three_policies_without_extra_figures(self):
         def metrics(rate, fairness):
             return {'evaluation_start_time': 100., 'evaluation_end_time': 110.,
                     'window_mean_throughput_mbps': rate, 'mean_jain_index': fairness}
@@ -208,11 +224,7 @@ class ExperimentEvaluationTests(unittest.TestCase):
         before = set(plt.get_fignums())
         with patch.object(plt, 'show'):
             exec(compile(self.cells['exp1-evaluation-plots'], 'plots', 'exec'), scope)
-        figures = [plt.figure(n) for n in set(plt.get_fignums()) - before]
-        self.assertEqual(len(figures), 2)
-        for fig in figures:
-            self.addCleanup(plt.close, fig)
-            self.assertEqual(len(fig.axes[0].patches), 3)
+        self.assertEqual(set(plt.get_fignums()), before)
         self.assertEqual(scope['evaluation_table']['Mean throughput (Mbps/STA)'].tolist(), [15., 12., 10.])
 
 

@@ -9,8 +9,8 @@ import torch
 
 from cluster_environment import Cluster_Environment
 from DQA_architecture import DQA, DQA_Agent
-from simulation_parameters import default_simulation_params
-from toy_scenarios import fixed_mobile_cluster
+from wlan_parameters import default_simulation_params
+from fixed_cluster import fixed_mobile_cluster
 from utils import matrix_representation
 
 

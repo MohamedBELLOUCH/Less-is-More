@@ -18,6 +18,7 @@ import torch
 from experiment_analysis.coexistence import load_parameters, arm_key, run_arm, evaluate_arm, metric_row
 from experiment_analysis.coexistence_sr import CoexistenceSRController, PacketRadioHistory, FrozenPacketSR
 from experiment_analysis.delivered_throughput import normalize_radar_metrics
+from experiment_analysis.coexistence_figures import performance_figure_data, METRIC_NAMES
 from spatial_reuse_dqn.scheduling import SR_SCHEDULE_VERSION
 from spatial_reuse_dqn.config import DQNConfig
 from spatial_reuse_dqn.network_environment import NetworkSREnvironment
@@ -31,6 +32,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def fixture():
     params,seed,target,controls = load_parameters(ROOT/'Experiment 2/simulation_parameters.json')
     params['training_device'] = 'cpu'  # General wiring tests stay hardware-independent.
+    params['channel_freqs'] = {38: 5.19}
+    params['fixed_cca_dbm'] = -62.
+    params.pop('sr_ap_prop', None)
+    params.pop('sr_selected_channel', None)
     params['sr_upload_frequency'] = 1
     scenario = {'simulation_params':params,'sr_schedule_version':SR_SCHEDULE_VERSION,
         'sr_agents':{i:{'mdp_class':38} for i in (0,1)},
@@ -49,9 +54,18 @@ class CoexistenceTests(unittest.TestCase):
         params,seed,target,controls = load_parameters(ROOT/'Experiment 2/simulation_parameters.json')
         saved=json.loads((ROOT/'Experiment 2/simulation_parameters.json').read_text(encoding='utf-8'))
         self.assertEqual(target,tuple(saved['target_mdp_class']))
-        self.assertEqual(params['channel_freqs'],{38:5.19})
-        self.assertEqual(controls['rapsova_thresholds'],[0.,200.])
+        self.assertEqual(params['channel_freqs'],{38:5.19,46:5.23,151:5.755,159:5.795})
+        self.assertEqual(params['sr_selected_channel'],38)
+        self.assertEqual(params['sr_ap_prop'],.5)
+        self.assertEqual(target,(5,3))
+        self.assertEqual(controls['rapsova_thresholds'],[0.,225.])
         self.assertEqual(controls['sr_thresholds'],[0.,10.])
+        self.assertEqual(params['fixed_cca_dbm'],-81.)
+        self.assertEqual(controls['evaluation_fixed_cca_dbm'],-62.)
+        self.assertEqual(params['simulation_time_horizon'],2000.)
+        self.assertEqual(params['sr_upload_frequency'],10000)
+        self.assertEqual(params['beta'],10)
+        self.assertEqual(params['zeta_small'],32)
         self.assertEqual(params['reward_mode'],'shannon_demand_load_v1')
         self.assertEqual(params['training_device'],'cpu')
         self.assertEqual(controls['sr_options']['device'],'cpu')
@@ -59,8 +73,6 @@ class CoexistenceTests(unittest.TestCase):
         for cell in nb['cells']:
             if cell['cell_type']=='code':
                 compile(''.join(cell['source']),cell['id'],'exec')
-                self.assertIsNone(cell['execution_count'])
-                self.assertEqual(cell['outputs'],[])
 
     def test_threshold_gates_and_sr_paper_totals_include_rejected_rewards(self):
         controller=self.controller(10.)
@@ -242,19 +254,84 @@ class CoexistenceTests(unittest.TestCase):
 
     def test_four_radars_have_three_comparisons_with_shared_normalization(self):
         nb=json.loads((ROOT/'Experiment 2/Experiment_2.ipynb').read_text(encoding='utf-8'))
-        source=next(''.join(c['source']) for c in nb['cells'] if c['id']=='exp2-radars')
-        pairs=[(0.,0.),(0.,10.),(200.,0.),(200.,10.)]
-        keys=pairs+[(0.,None),(200.,None),(None,0.),(None,10.)]
-        raw=pd.DataFrame([[i+1,8-i,10+i,.7,4+i] for i in range(8)])
-        scope=dict(np=np,pd=pd,plt=plt,raw_metrics=raw,arm_keys=keys,threshold_pairs=pairs,
-                   EVALUATION_BACKEND='ns3',normalize_radar_metrics=normalize_radar_metrics)
-        with patch.object(plt,'show'):
-            exec(compile(source,'radars','exec'),scope)
+        pairs=[(0.,0.),(225.,0.),(0.,10.),(225.,10.)]
+        keys=pairs+[(0.,None),(225.,None),(None,0.),(None,10.)]
+        results, measured = {}, {}
+        for i,key in enumerate(keys):
+            results[key] = {'thresholds':key,'target_class':(5,3),'seed':42,
+                'training_end_time':2000.,'simulation_parameters':{},
+                'total_overhead_bytes':i,'learning_performance':8-i,
+                'rapsova_metrics':{'total_overhead_bytes':i,'learning_performance':8-i},
+                'sr_metrics':{'total_overhead_bytes':0,'learning_performance':0.}}
+            measured[key] = {'evaluation_start_time':1990.,'evaluation_end_time':2000.,
+                'evaluation_times':np.array([1990.,1999.]),'evaluation_required_rates_mbps':np.ones((2,1)),
+                'evaluation_active_sta_mask':np.ones((2,1),bool),'evaluation_sta_ids':(0,),
+                'evaluation_ap_ids':(0,),'evaluation_backend':'ns3',
+                'evaluation_scope':'final window of original deployment',
+                'initial_packet_state':'empty queues; native association procedures',
+                'window_mean_throughput_mbps':10+i,'mean_jain_index':.7,
+                'packet_delivery':{'mean_delivered_throughput_per_sta_mbps':4+i}}
+        figures = performance_figure_data(results,measured,pairs,source_scenario_path='fixture.pkl',evaluation_seed=1042)
+        scope = {'PROJECT_ROOT':ROOT, **figures}
+        with patch.object(plt,'show'), patch('matplotlib.figure.Figure.savefig') as save:
+            for order in range(1,5):
+                source=next(''.join(c['source']) for c in nb['cells'] if c['id']==f'exp2-figure-{order}-plot')
+                exec(compile(source,'radar','exec'),scope)
+                fig=scope['radar_figure']
+                self.addCleanup(plt.close,fig)
+                self.assertEqual(len(fig.axes[0].lines),3)
+                self.assertEqual(len(fig.legends[0].get_texts()),3)
+                self.assertEqual(sum('Overhead' in text.get_text() for text in fig.axes[0].texts),1)
+                self.assertEqual(len(scope['STYLE']['axis_labels']),5)
+                self.assertEqual(save.call_args.kwargs['bbox_inches'],'tight')
+                self.assertEqual(save.call_args.kwargs['pad_inches'],0)
         self.assertEqual(len(scope['radar_figures']),4)
-        for fig in scope['radar_figures'].values():
-            self.assertEqual(len(fig.axes[0].lines),3)
-            plt.close(fig)
-        np.testing.assert_array_equal(scope['scores'][(200.,None)],scope['normalized'][5])
+        for order, pair in enumerate(pairs,1):
+            data=figures[f'figure_2_{order}']
+            self.assertEqual(data['metric_names'],list(METRIC_NAMES))
+            self.assertEqual(data['policy_keys'],[pair,(pair[0],None),(None,pair[1])])
+            np.testing.assert_allclose(data['normalized_values'][:,1],data['raw_values'][:,1]/7)
+            np.testing.assert_allclose(data['normalized_values'][:,4],.7)
+            np.testing.assert_allclose(data['normalization']['reference_values'],[17,7,8,11,1])
+        # No positive overhead is hidden when one policy's overhead is zero.
+        self.assertEqual(figures['figure_2_1']['normalized_values'][0,1],0.)
+        self.assertGreater(figures['figure_2_2']['normalized_values'][0,1],0.)
+        for key in keys:
+            results[key].update(training_end_time=500.,simulation_duration=500.)
+            measured[key].update(evaluation_start_time=490.,evaluation_end_time=500.,
+                                 evaluation_times=np.array([490.,499.]),
+                                 evaluation_scope='final window of simulated prefix')
+        limited=performance_figure_data(results,measured,pairs,source_scenario_path='fixture.pkl',evaluation_seed=1042)
+        for name,data in limited.items():
+            self.assertEqual(data['simulation_duration'],500.)
+            self.assertEqual(data['evaluation']['start_time_s'],490.)
+            self.assertEqual(data['evaluation']['end_time_s'],500.)
+            np.testing.assert_array_equal(data['raw_values'],figures[name]['raw_values'])
+        measured[keys[-1]]['evaluation_required_rates_mbps'] = np.zeros((2,1))
+        with self.assertRaises(AssertionError):
+            performance_figure_data(results,measured,pairs,source_scenario_path='fixture.pkl',evaluation_seed=1042)
+
+    def test_fixed_cca_training_changes_only_the_disabled_sr_arm(self):
+        from experiment_analysis.coexistence import _train_arm
+        scenario=fixture()
+        scenario['subcontrollers_agents']={}
+        metrics={'total_overhead_bytes':0,'learning_performance':0.}
+        qdb=SimpleNamespace(quality_history={(5,3):[]})
+        radio=SimpleNamespace(paper_metrics=lambda end:metrics,snapshot=lambda:{},config=None,
+                              actions=SimpleNamespace(values=(-82.,-62.)),federation_events=[],
+                              reward_history=[],paper_history=[],before_event=Mock(),after_event=Mock())
+        with patch('experiment_analysis.coexistence.CoexistenceSRController',return_value=radio) as make, \
+             patch('experiment_analysis.coexistence.single_class_fallback',return_value=Mock()) as fallback, \
+             patch('experiment_analysis.coexistence.simulate_collaboration',
+                   return_value=(0,None,None,[],[],{},None,None,qdb)) as simulate, \
+             patch('experiment_analysis.coexistence.class_paper_metrics',return_value=metrics):
+            for sr_threshold, expected in [(None,-62.),(0.,-82.)]:
+                actual=_train_arm(scenario,(5,3),0.,sr_threshold,{'initial_cca_dbm':-82.},42,[0.,.01],False)
+                self.assertEqual(make.call_args.kwargs['options']['initial_cca_dbm'],expected)
+                self.assertEqual(fallback.call_args.args[2],expected)
+                self.assertEqual(simulate.call_args.args[0]['simulation_params']['ns3']['cca_sensitivity_dbm'],expected)
+                self.assertEqual(actual['initial_cca_dbm'],expected)
+                self.assertEqual(actual['simulation_parameters']['ns3']['cca_sensitivity_dbm'],-82.)
 
 
 if __name__=='__main__': unittest.main()

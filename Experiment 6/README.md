@@ -60,7 +60,8 @@ matrices for all of them. No generation, training, or calibration is launched.
 
 The MORBO section uses the pinned official implementation in `third_party/morbo`,
 with current-BoTorch compatibility changes documented there. Optional dependencies
-are in `Experiment 6/requirements-morbo.txt`; install them into the notebook's kernel.
+are defined by the project `optimization` extra; from the repository root, run
+`python -m pip install -e ".[optimization]"` in the notebook's environment.
 The adapter concatenates median-length sequences into a stable [0, 1]^D vector and
 decodes candidate vectors back into complete class dictionaries, including empty
 sequences. Both F_surrogate and expected_F_surrogate now return minimization pairs:
@@ -104,4 +105,4 @@ archive and scalarization weights are saved to `Results/qNParEGO_synthetic/`.
 expected_F_surrogate and actual horizon_medians. It accepts a reusable collection or a
 factory such as `recorded_scenarios` and returns Pareto threshold dictionaries, minimization
 outcomes and hypervolume history. `RUN_WLAN_QNPAREGO=False` leaves the WLAN run disabled.
-The existing `requirements-morbo.txt` also supplies qNParEGO's BoTorch dependencies.
+The same `optimization` extra supplies qNParEGO's BoTorch dependencies.

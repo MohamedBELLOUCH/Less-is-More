@@ -1,14 +1,2 @@
-numpy
-scipy
-joblib
-scikit-learn
-ortools
-matplotlib
-pandas
-deap
-shapely
-celluloid
-ipython
-tqdm
-torch
-pymle-diffusion
+# Run from the repository root. Dependencies are defined once in pyproject.toml.
+-e .[notebook,optimization]

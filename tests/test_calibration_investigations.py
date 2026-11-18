@@ -155,7 +155,10 @@ class InvestigationTests(unittest.TestCase):
             def predict(scenario,calibration,**kwargs):
                 self.assertEqual(calibration['target_class'],pair)
                 prediction_calls.append(kwargs['threshold_sequence']);return 100.,2.
-            scope.update(load_or_generate_experiment_scenario=load,scenario_through_class_horizon=cutoff,
+            stub = patch('experiment_analysis.single_class.load_or_generate_experiment_scenario', side_effect=load)
+            stub.start()
+            self.addCleanup(stub.stop)
+            scope.update(scenario_through_class_horizon=cutoff,
                          F=real,calibration=calibrate)
             with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()), \
                  patch.object(scope['diagnostic'],'run_xi_prediction',side_effect=predict):

@@ -1,6 +1,5 @@
 """Quality instrumentation and plot geometry, with no real training."""
 
-import ast
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,7 +9,6 @@ from unittest.mock import patch
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
 from matplotlib.colors import to_rgba
 import numpy as np
 
@@ -19,6 +17,7 @@ from simulation import simulate_collaboration
 from DQA_architecture import DQA_Subcontroller
 from DQN_architecture import DQN_Subcontroller
 from AQL_architecture import AQL_Subcontroller
+from experiment_analysis.reward_figures import cumulative_reward_figure_data
 
 
 class LocalQualityTests(unittest.TestCase):
@@ -64,7 +63,7 @@ class DummyController:
         self.upload_instant = upload
         self.cumulative_rewards_history = [quality]
 
-    def initialize(self, *args):
+    def initialize(self, *args, **kwargs):
         self.local_environment = SimpleNamespace(beta=.1)
 
     def interact(self, t):
@@ -126,42 +125,75 @@ class QualityRecordingTests(unittest.TestCase):
         self.assertEqual(result[-1].quality_history[(2, 2)], [{'time': 0., 'Q_QDB': 0.}])
         self.assertTrue(all(not hasattr(agent, 'upload_local_quality') for agent in result[5].values()))
 
-    def test_notebook_plot_colours_spans_and_step_values(self):
-        path = Path(__file__).resolve().parents[1] / 'Experiment 1/Experiment_1.ipynb'
-        notebook = json.loads(path.read_text(encoding='utf-8'))
-        cell = next(c for c in notebook['cells'] if c.get('id') == 'exp1-reward-plots')
-        tree = ast.parse(''.join(cell['source']))
-        definitions = ast.Module(body=[n for n in tree.body if isinstance(n, (ast.Import, ast.ImportFrom, ast.FunctionDef))], type_ignores=[])
-        scope = {'plt': plt, 'Line2D': Line2D}
-        exec(compile(definitions, 'plot-cell', 'exec'), scope)
+    @staticmethod
+    def reward_result():
         result = {'threshold': 0., 'target_class': (5, 3), 'training_end_time': 5., 'history': [],
+                  'simulation_parameters': {'beta': 10.},
                   'qdb_quality_history': [{'time': 0., 'Q_QDB': 0.}, {'time': 3., 'Q_QDB': 8.}]}
         # First upload coincides with its own global update (old plot made it red).
         # Last visit has high quality but no upload opportunity before truncation.
         for i, (start, quality, uploaded) in enumerate(((2., 8., True), (3., 8., False),
                                                       (4., 20., None))):
             result['history'].append({'visit': i + 1, 'identifier': (0, i, 0),
+                                      'start_time': start,
+                                      'scheduled_upload_time': start + 1 if uploaded is not None else 6.,
+                                      'scheduled_upload_reached': uploaded is not None,
+                                      'Q_QDB_before_upload': (0. if i == 0 else 8.) if uploaded is not None else None,
                                       'decision_times': [start, start + 1],
                                       'running_cumulative_rewards': [quality, quality * 2],
                                       'episode_end_times': [start, start + 1],
                                       'cumulative_rewards': [quality - 1, quality + 1],
                                       'Q_local': quality, 'upload_gate_passed': uploaded})
-        with patch.object(plt, 'show'):
-            fig, ax = scope['plot_subcontroller_rewards'](result, 'THRESHOLD_1')
-        self.addCleanup(plt.close, fig)
-        for i, row in enumerate(result['history']):
-            bar = ax.patches[i]
-            self.assertEqual(bar.get_x(), row['episode_end_times'][0])
-            self.assertEqual(bar.get_width(), row['episode_end_times'][-1] - row['episode_end_times'][0])
-            self.assertEqual(bar.get_height(), row['Q_local'])
-            expected_color = '#2E8B57' if row['upload_gate_passed'] else '#C0392B'
-            np.testing.assert_allclose(bar.get_facecolor(), to_rgba(expected_color, alpha=.5))
-        global_curve = ax.lines[-1]
-        self.assertEqual(global_curve.get_color(), 'black')
-        self.assertEqual(global_curve.get_linestyle(), '-')
-        self.assertEqual(global_curve.get_drawstyle(), 'steps-post')
-        np.testing.assert_array_equal(global_curve.get_xdata(), [0., 3., 5.])
-        np.testing.assert_array_equal(global_curve.get_ydata(), [0., 8., 8.])
+        return result
+
+    def test_reward_data_rejects_stale_settings_and_inconsistent_gate_records(self):
+        result = self.reward_result()
+        with self.assertRaisesRegex(ValueError, 'different threshold'):
+            cumulative_reward_figure_data(result, expected_threshold=225.)
+        with self.assertRaisesRegex(ValueError, 'different simulation parameters'):
+            cumulative_reward_figure_data(result, expected_parameters={'beta': 1000.})
+        result['history'][1]['upload_gate_passed'] = True  # Equality must not upload.
+        with self.assertRaisesRegex(ValueError, 'strict threshold gate'):
+            cumulative_reward_figure_data(result)
+
+    def test_reward_data_preserves_pre_upload_quality_and_truncated_visits(self):
+        data = cumulative_reward_figure_data(self.reward_result())
+        self.assertEqual(data['updates'][0]['global_quality_before_upload'], 0.)
+        self.assertEqual(data['updates'][1]['global_quality_before_upload'], 8.)
+        self.assertIsNone(data['updates'][2]['uploaded'])
+        self.assertEqual(data['uploaded_updates'], 1)
+        self.assertEqual(data['completed_episodes'], 6)
+        np.testing.assert_array_equal(data['global_quality_times_s'], [0., 3., 5.])
+        np.testing.assert_array_equal(data['global_quality_values'], [0., 8., 8.])
+
+    def test_notebook_plot_colours_spans_and_step_values(self):
+        path = Path(__file__).resolve().parents[1] / 'Experiment 1/Experiment_1.ipynb'
+        notebook = json.loads(path.read_text(encoding='utf-8'))
+        result = self.reward_result()
+        data = cumulative_reward_figure_data(result)
+        for identifier, number in [('exp1-reward-plots', 3), ('exp1-reward-plots-2', 4)]:
+            cell = next(c for c in notebook['cells'] if c.get('id') == identifier)
+            scope = {f'figure_1_{number}': data, 'PROJECT_ROOT': path.parents[1]}
+            with patch.object(plt, 'show'), patch('matplotlib.figure.Figure.savefig') as save:
+                exec(compile(''.join(cell['source']), identifier, 'exec'), scope)
+                save.assert_called_once()
+                self.assertEqual(save.call_args.args[0].name, f'figure_1_{number}.pdf')
+            fig, ax = scope['fig'], scope['ax']
+            self.addCleanup(plt.close, fig)
+            self.assertEqual(len(ax.patches), 2)  # No false rejection bar for the truncated visit.
+            for i, row in enumerate(result['history'][:2]):
+                bar = ax.patches[i]
+                self.assertEqual(bar.get_x(), row['episode_end_times'][0])
+                self.assertEqual(bar.get_width(), row['episode_end_times'][-1] - row['episode_end_times'][0])
+                self.assertEqual(bar.get_height(), row['Q_local'])
+                expected_color = '#2E8B57' if row['upload_gate_passed'] else '#C0392B'
+                np.testing.assert_allclose(bar.get_facecolor(), to_rgba(expected_color, alpha=.18))
+            self.assertNotEqual(ax.lines[0].get_color(), ax.lines[1].get_color())
+            global_curve = ax.lines[-1]
+            self.assertEqual(global_curve.get_color(), 'black')
+            self.assertEqual(global_curve.get_drawstyle(), 'steps-post')
+            np.testing.assert_array_equal(global_curve.get_xdata(), [0., 3., 5.])
+            np.testing.assert_array_equal(global_curve.get_ydata(), [0., 8., 8.])
 
 
 if __name__ == '__main__':

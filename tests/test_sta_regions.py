@@ -9,9 +9,8 @@ import numpy as np
 
 from mobility import STARegionSampler, GridMobility, HoldingTimeField
 from scenario_generation import scenario_initialization
-from scenario_horizons import NetworkTimeline
-from simulation_parameters import default_simulation_params
-from toy_scenarios import fixed_mobile_cluster
+from wlan_parameters import default_simulation_params
+from fixed_cluster import fixed_mobile_cluster
 from utils import uniform_AP_placement
 
 
@@ -86,10 +85,8 @@ class STARegionTests(unittest.TestCase):
             return .2 if scale == 2 else 10.
         with patch('numpy.random.exponential', side_effect=draw):
             stas, _ = scenario_initialization(params, uniform_AP_placement)
-            timeline = NetworkTimeline(params, uniform_AP_placement)
-            list(itertools.islice(timeline, 70))
         toy, _ = fixed_mobile_cluster(params, 300)
-        for group in [stas, timeline.stas, toy.stas]:
+        for group in [stas, toy.stas]:
             self.assertGreater(len(group), 1)
             self.assertEqual(len({sta.area for sta in group}), len(group))
             restored = pickle.loads(pickle.dumps(group))

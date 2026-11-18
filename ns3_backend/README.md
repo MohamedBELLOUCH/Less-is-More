@@ -133,7 +133,7 @@ notebook now autoscales these reward plots. Fresh training is required; old
 weights are not transformed. Training cache signatures detect the change,
 while compatible physical scenarios can be reused. Setting the mode to
 `"legacy"` restores the original Python radio. Other experiments that omit
-this setting retain legacy behavior; `SR_demo` is untouched.
+this setting retain legacy behavior.
 
 Native calibration on 2026-10-01 tested one AP/STA pair on each of channels
 38, 46, 151, 159 at 0, 0.5, 1, 5, 10, 25 and 50 m. At nonzero distances, the
@@ -166,8 +166,7 @@ It does not generate project scenarios, train agents, or run the full experiment
   These are different tests, not competing values for the same setting. No SR
   agent trains in Experiment 1. Experiment 2 adds live SR control through the
   `CCA` worker command, changing Wi-Fi sensitivity while keeping energy detection
-  separate. It supports concurrent RAPSOVA/SR training and frozen evaluation;
-  the older root-level joint driver and `SR_demo` are unchanged.
+  separate. It supports concurrent RAPSOVA/SR training and frozen evaluation.
   Experiment 3 uses the same worker with all RAPSOVA classes and all four SR
   channels in one session. Its notebook passes its own JSON to backend setup.
 - Offered traffic replays recorded per-STA required rates, held between base
@@ -196,6 +195,24 @@ snapshot at each boundary. ns-3 executes packet events internally between these
 boundaries; association commands initiate real handshakes and are not instant
 connections. Python node association histories record observed associations at
 control boundaries, not exact handshake timestamps.
+
+On requested handovers and native disassociation, the worker discards the STA's
+queued MAC frames, which still contain the previous BSSID. In ns-3.45, switching
+channel clears peer capabilities while these queues otherwise survive, causing
+`EHT Capabilities element not received` when an old frame reaches aggregation.
+Application queues remain available for the new association; discarded MAC
+frames are not counted as delivered. Wi-Fi 7, aggregation, MCS and CCA settings
+remain enabled and unchanged.
+
+The native regression uses two APs and two STAs with saturated queues, covering
+15 handovers per STA on both shared and different channels. It runs no learner:
+
+```powershell
+.venv/Scripts/python.exe -m ns3_backend.handover_check
+```
+
+After rebuilding this fix, an existing notebook kernel can rerun its evaluation
+cell using the already-trained models. A training rerun is unnecessary.
 
 A reward is finalized at the next response boundary, before choosing its next
 action. Thus N scheduled decision instants produce at most N−1 completed

@@ -1,3 +1,4 @@
+from scenario_generation import generate_and_save_scenario
 """AP placement count, clustering, boundary intensity, and generation paths."""
 
 import unittest
@@ -7,8 +8,7 @@ import numpy as np
 
 from ap_placement import neyman_scott_AP_placement
 from scenario_generation import scenario_initialization, decision_times
-from scenario_horizons import NetworkTimeline, generate_class_limited_scenario
-from test_scenario_horizons import parameters
+from test_scenario_generation import parameters
 
 
 class APPlacementTests(unittest.TestCase):
@@ -74,16 +74,15 @@ class APPlacementTests(unittest.TestCase):
             with self.subTest(window=window), self.assertRaises(ValueError):
                 neyman_scott_AP_placement(30, window, 30, 5)
 
-    def test_both_generators_use_realized_count(self):
+    def test_generator_uses_realized_count(self):
         params = parameters()
         params.update(simulation_time_horizon=0, N_APs=30, alpha_1=30, ap_placement_sigma=5)
         points = np.array([[1, 2], [3, 4], [5, 6]])
         with patch('ap_placement.neyman_scott_AP_placement', return_value=points) as sampler:
-            timeline = NetworkTimeline(params)
             _, aps = scenario_initialization(params)
-        self.assertEqual(sampler.call_count, 2)
+        self.assertEqual(sampler.call_count, 1)
         sampler.assert_called_with(30, (0, 10, 0, 10), 30, 5)
-        for generated in (timeline.aps, aps):
+        for generated in (aps,):
             self.assertEqual([ap.ap_id for ap in generated], [0, 1, 2])
             np.testing.assert_array_equal([ap.position for ap in generated], points)
 
@@ -92,7 +91,7 @@ class APPlacementTests(unittest.TestCase):
         params['simulation_time_horizon'] = .01
         for count in (0, 1):
             with patch('ap_placement.neyman_scott_AP_placement', return_value=np.zeros((count, 2))) as sampler:
-                scenario = generate_class_limited_scenario(params)
+                scenario = generate_and_save_scenario(params, save=False)
                 self.assertEqual(scenario['stopping_time'], .01)
                 self.assertTrue(all(value == 0 for value in scenario['mdp_observation_counts'].values()))
                 sampler.assert_called_once()

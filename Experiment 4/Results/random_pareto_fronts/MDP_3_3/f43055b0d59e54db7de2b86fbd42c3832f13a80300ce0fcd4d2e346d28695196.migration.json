@@ -1,0 +1,7 @@
+{
+  "source": "e42f05cf33f54e54f7fa940faba9b8dc4dd3bd2e9858ceb592858dfcd988cc3b.npz",
+  "source_fingerprint": "26b2f3f54e4827c7fef5c2f1b7fb0cd294842350e78b8400702f98d80f372180",
+  "destination_fingerprint": "7e4751b65f75561a3d9a664e92235af9b262a573ac3bdd41d4a10a3364519515",
+  "preserved_successful_realizations": 598,
+  "reason": "Only the extreme OU transition branch changed; ordinary seeded trajectories are bitwise unchanged. Numerical failures are now recorded rather than interrupting the batch."
+}

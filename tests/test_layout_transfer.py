@@ -195,16 +195,20 @@ class LayoutTransferTests(unittest.TestCase):
                     module.run_layout_transfer_experiment({}, **kwargs)
             generator.assert_not_called()
 
-    def test_new_notebook_cells_compile_without_execution(self):
+    def test_notebook_cells_compile_and_use_shared_simulation(self):
         root = Path(__file__).resolve().parents[1]
         notebook = json.loads((root / 'Experiment 1/Experiment_1.ipynb').read_text(encoding='utf-8'))
         cells = [c for c in notebook['cells'] if c.get('id', '').startswith('exp1-transfer-')]
-        self.assertEqual(len(cells), 5)
+        self.assertEqual({cell['id'] for cell in cells}, {
+            'exp1-transfer-notes', 'exp1-transfer-controls',
+            'exp1-transfer-run', 'exp1-transfer-plots'})
         for cell in cells:
             if cell['cell_type'] == 'code':
                 compile(''.join(cell['source']), cell['id'], 'exec')
-                self.assertIsNone(cell['execution_count'])
-                self.assertEqual(cell['outputs'], [])
+                # User-executed outputs are valid historical artifacts. Checking
+                # the code must not require clearing those results.
+                if cell['id'] == 'exp1-transfer-run':
+                    self.assertIn('Simulate(', ''.join(cell['source']))
 
 
 if __name__ == '__main__':

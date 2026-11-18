@@ -1,3 +1,4 @@
+from scenario_generation import generate_and_save_scenario
 """Per-class architecture selection stays consistent across generation and training."""
 
 import pickle
@@ -14,9 +15,8 @@ from DQA_architecture import DQA_Subcontroller
 from nodes import AP, STA
 from qdb import QDBMS
 from scenario_generation import decision_times
-from scenario_horizons import generate_class_limited_scenario
 from simulation import simulate_collaboration
-from simulation_parameters import default_simulation_params
+from wlan_parameters import default_simulation_params
 from test_simulations import XI
 
 
@@ -85,8 +85,8 @@ class RAPSOVAArchitectureTests(unittest.TestCase):
                 with patch('qdb.make_q_network') as network, self.assertRaisesRegex(ValueError, 'zeta_small'):
                     QDBMS(7, 3, zeta_small=small, zeta_high=high)
                 network.assert_not_called()
-                with patch('scenario_horizons.NetworkTimeline') as timeline, self.assertRaises(ValueError):
-                    generate_class_limited_scenario(params)
+                with patch('scenario_generation.field_from_params') as timeline, self.assertRaises(ValueError):
+                    generate_and_save_scenario(params, save=False)
                 timeline.assert_not_called()
 
     def test_database_models_match_all_classes_including_both_aql_networks(self):
@@ -136,7 +136,7 @@ class RAPSOVAArchitectureTests(unittest.TestCase):
              patch('scenario_generation.scenario_initialization', return_value=(stas, aps)), \
              patch('scenario_generation.scenario_generation',
                    return_value=(records, clusters, {0.: [], 1.: []}, [0.])):
-            incremental = generate_class_limited_scenario(params)['subcontrollers_agents']
+            incremental = generate_and_save_scenario(params, save=False)['subcontrollers_agents']
         for controllers in (legacy, incremental):
             self.assertEqual(len(controllers), 12)
             for controller in controllers.values():

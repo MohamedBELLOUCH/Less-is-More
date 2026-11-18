@@ -174,7 +174,9 @@ class SRDiagnosticTests(unittest.TestCase):
         def load(params,seed,target,folder):
             result=deepcopy(scenario);result['simulation_params']=deepcopy(params)
             return result,Path('not-created.pkl')
-        scope['load_or_generate_experiment_scenario']=load
+        stub = patch('experiment_analysis.single_class.load_or_generate_experiment_scenario', side_effect=load)
+        stub.start()
+        self.addCleanup(stub.stop)
         real_calls=[]
         def real(scenario,sequence,**kwargs):
             real_calls.append(sequence)

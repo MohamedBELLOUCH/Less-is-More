@@ -10,7 +10,7 @@ from unittest.mock import Mock, patch
 import numpy as np
 import torch
 
-from baselines import simulate_strategy_2
+from simulation import simulate_collaboration
 from cluster_environment import Cluster_Environment
 from network_evaluation import (evaluate_network_policies, network_evaluation_window,
                                 _network_metrics, _cluster_fairness, _cluster_partitions)
@@ -42,8 +42,8 @@ class NetworkEvaluationTests(unittest.TestCase):
         original = copy.deepcopy(params)
         with patch('simulation.QDBMS', return_value=database), \
              patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
-            result = simulate_strategy_2(scenario, {(2, 2): [0., 0.]}, horizon=52, return_qdb=True)
-        self.assertEqual(len(result), 6)
+            result = simulate_collaboration(scenario, threshold_sequences={(2, 2): [0., 0.]}, horizon=52, return_qdb=True)
+        self.assertEqual(len(result), 9)
         qdb = result[-1]
         self.assertEqual(qdb.training_steps, 52)
         self.assertEqual(qdb.training_end_time, 51.)
@@ -69,7 +69,7 @@ class NetworkEvaluationTests(unittest.TestCase):
         scenario = mixed_scenario(interactions=70, episode_length=10)
         horizons = dict.fromkeys(class_architectures(scenario['simulation_params']), 3)
         with patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
-            result = simulate_strategy_2(scenario, {p: [0.] * h for p, h in horizons.items()},
+            result = simulate_collaboration(scenario, threshold_sequences={p: [0.] * h for p, h in horizons.items()},
                                         horizon=71, max_thresholds=dict.fromkeys(horizons, 0.), return_qdb=True)
         qdb = result[-1]
         before = pickle.dumps((qdb, scenario, result[3:5]))

@@ -21,8 +21,10 @@ def validate_config(params):
     config = params.get('ns3', {})
     if config.get('version') != '3.45' or config.get('standard') != '802.11be':
         raise ValueError('This backend is pinned to ns-3.45 and single-link 802.11be')
-    if config.get('cca_sensitivity_dbm') != -82 or config.get('cca_ed_dbm') != -62:
-        raise ValueError('Experiment 1 uses default fixed sensing: -82 dBm Wi-Fi, -62 dBm energy')
+    sensitivity = config.get('cca_sensitivity_dbm', np.nan)
+    if (isinstance(sensitivity, bool) or not np.isfinite(sensitivity)
+            or not -110 <= sensitivity <= -10 or config.get('cca_ed_dbm') != -62):
+        raise ValueError('Wi-Fi CCA sensitivity must be between -110 and -10 dBm; energy detection stays -62 dBm')
     if config.get('reward_mode') != 'shannon_demand_load_v1':
         raise ValueError('Select ns3.reward_mode="shannon_demand_load_v1" to explicitly enable '
                          'the linear-SINR Shannon training reward; the legacy dB reward is not valid here')

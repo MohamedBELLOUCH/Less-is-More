@@ -9,11 +9,9 @@ import numpy as np
 import torch
 from torch import nn
 
-from simulation_parameters import default_simulation_params
-from spatial_reuse_dqn import DQNConfig, EpisodicDQNAgent, InstantDQNAgent, Transition
+from wlan_parameters import default_simulation_params
+from spatial_reuse_dqn import DQNConfig, InstantDQNAgent, Transition
 from spatial_reuse_dqn.dqa_network import StateActionQNetwork
-from spatial_reuse_dqn.toy_environment import generate_sr_scenario
-from spatial_reuse_dqn.toy_experiment import train_spatial_reuse
 
 
 class AnalyticStateActionNetwork(nn.Module):
@@ -113,39 +111,28 @@ class SpatialReuseDQATests(unittest.TestCase):
         self.assertTrue(torch.all(visited[:, 0] == 4))
         self.assertEqual(visited.shape[0], self.config.action_count)
 
-    def test_both_learning_cadences_optimize_the_scalar_network(self):
-        for agent_class in (InstantDQNAgent, EpisodicDQNAgent):
+    def test_instant_learning_optimize_the_scalar_network(self):
+        for agent_class in (InstantDQNAgent,):
             with self.subTest(agent=agent_class.__name__):
                 agent = agent_class(self.config)
                 initial = self.weights(agent)
                 agent.observe(self.transition())
                 self.assertEqual(agent.update_count, 0)
                 agent.observe(self.transition(.2))
-                if isinstance(agent, EpisodicDQNAgent):
-                    self.assertEqual(agent.update_count, 0)
-                    self.assert_weights_equal(self.weights(agent), initial)
-                    self.assertIsNotNone(agent.end_episode().loss)
-                    self.assertEqual(agent.episode_count, 1)
                 self.assertEqual(agent.update_count, 1)
                 self.assertTrue(any(not torch.equal(value, initial[key])
                                     for key, value in self.weights(agent).items()))
                 agent.observe(self.transition(.4))
-                if isinstance(agent, EpisodicDQNAgent):
-                    update = agent.end_episode()
-                    self.assertTrue(update.target_synced)
                 self.assertEqual(agent.update_count, 2)
                 for key, value in agent.target_network.state_dict().items():
                     torch.testing.assert_close(value, self.weights(agent)[key], rtol=0, atol=0)
 
-    def test_checkpoints_restore_dqa_encoding_and_resume_both_cadences(self):
-        for agent_class in (InstantDQNAgent, EpisodicDQNAgent):
+    def test_checkpoints_restore_dqa_encoding_and_resume_instant_learning(self):
+        for agent_class in (InstantDQNAgent,):
             with self.subTest(agent=agent_class.__name__), tempfile.TemporaryDirectory() as folder:
                 agent = agent_class(replace(self.config, action_values=(-82., -73., -48.)))
                 agent.observe(self.transition())
                 agent.observe(self.transition(.2))
-                if isinstance(agent, EpisodicDQNAgent):
-                    agent.end_episode()
-                    agent.observe(self.transition(.4))
                 path = Path(folder) / "dqa.pt"
                 agent.save(path)
                 restored = agent_class.load(path)
@@ -155,8 +142,6 @@ class SpatialReuseDQATests(unittest.TestCase):
                 np.testing.assert_array_equal(restored.q_values([.2, .3]), agent.q_values([.2, .3]))
                 self.assertEqual(restored.select_action([.2, .3]), agent.select_action([.2, .3]))
                 self.assertEqual(restored.observe(self.transition(.6)), agent.observe(self.transition(.6)))
-                if isinstance(agent, EpisodicDQNAgent):
-                    self.assertEqual(restored.end_episode(), agent.end_episode())
                 self.assert_weights_equal(self.weights(restored), self.weights(agent))
 
     def test_legacy_dqn_checkpoint_does_not_require_new_configuration_fields(self):
@@ -176,21 +161,6 @@ class SpatialReuseDQATests(unittest.TestCase):
         self.assertEqual(restored.observe(self.transition(.4)), agent.observe(self.transition(.4)))
         self.assert_weights_equal(self.weights(restored), self.weights(agent))
 
-    def test_training_adapter_passes_actual_cca_grid_for_both_learning_patterns(self):
-        scenario = generate_sr_scenario(default_simulation_params(), 100, seed=0, progress=False)
-        grid = (-82., -73., -48.)
-        for pattern in ("InstL", "EpL"):
-            with self.subTest(pattern=pattern):
-                result = train_spatial_reuse(
-                    scenario, learning_pattern=pattern, episodes=3, control_slots=1,
-                    history_length=2, cca_thresholds_dbm=grid,
-                    agent_config=self.config, seed=7, progress=False,
-                )
-                for agent in result["agents"]:
-                    self.assertEqual(agent.config.action_values, grid)
-                    self.assertIsInstance(agent.online_network, StateActionQNetwork)
-                    self.assertGreater(agent.update_count, 0)
-                self.assertTrue(np.isfinite(result["episode_rewards"]).all())
 
 
 if __name__ == "__main__":

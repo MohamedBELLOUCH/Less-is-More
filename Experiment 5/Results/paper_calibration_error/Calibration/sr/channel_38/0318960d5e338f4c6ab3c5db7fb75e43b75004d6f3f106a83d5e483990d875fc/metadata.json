@@ -1,0 +1,348 @@
+{
+  "feature_names": [
+    "x1_previous_max",
+    "x2_previous_mean",
+    "alpha_1",
+    "alpha_7"
+  ],
+  "target_names": [
+    "log_zeta_1",
+    "log_zeta_2",
+    "log_zeta_3",
+    "first_reward"
+  ],
+  "diagnostics": {
+    "observations": 104,
+    "rank": 3,
+    "fixed_parameter_pair": [
+      10.0,
+      10.0
+    ],
+    "condition_number_scaled": 10.488790610204397,
+    "residual_degrees_of_freedom": 101,
+    "rmse": [
+      1.2537844374401932,
+      0.34500262103450885,
+      0.6430970581322901,
+      278.8888035951389
+    ],
+    "residual_mean": [
+      -9.308793052626313e-16,
+      -8.796382425876241e-16,
+      6.661338147750939e-16,
+      -1.0275541101761449e-13
+    ]
+  },
+  "schema": "sr_episode_log_ou_no_intercept_v1",
+  "signature": "0318960d5e338f4c6ab3c5db7fb75e43b75004d6f3f106a83d5e483990d875fc",
+  "channel": "38",
+  "architecture": "DQA",
+  "excluded_rows": [
+    {
+      "breadth": 2,
+      "round": 0,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 2,
+      "round": 1,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 2,
+      "round": 2,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 2,
+      "round": 3,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 3,
+      "round": 2,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 3,
+      "round": 3,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 4,
+      "round": 0,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 4,
+      "round": 0,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 4,
+      "round": 1,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 4,
+      "round": 1,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 4,
+      "round": 2,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 4,
+      "round": 2,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 4,
+      "round": 3,
+      "ap_id": 0,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 4,
+      "round": 3,
+      "ap_id": 2,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 8,
+      "round": 2,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    },
+    {
+      "breadth": 8,
+      "round": 3,
+      "ap_id": 1,
+      "reason": "constant_episode_rewards",
+      "samples": 100,
+      "minimum_reward": 0.0,
+      "maximum_reward": 0.0
+    }
+  ],
+  "total_ap_rounds": 120,
+  "output_directory": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\paper_calibration_error\\Calibration\\sr\\channel_38\\0318960d5e338f4c6ab3c5db7fb75e43b75004d6f3f106a83d5e483990d875fc",
+  "checkpoint_path": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\paper_calibration_error\\Calibration\\sr\\channel_38\\0318960d5e338f4c6ab3c5db7fb75e43b75004d6f3f106a83d5e483990d875fc\\checkpoint.pkl",
+  "ou_boundary_fits": 0,
+  "parameters": {
+    "architecture": "RAPSOVA",
+    "zeta_small": 32,
+    "zeta_high": 243,
+    "N_APs": 30,
+    "alpha_1": 10.0,
+    "ap_placement_sigma": 5.0,
+    "alpha_2": 2000.0,
+    "alpha_3": 1000.0,
+    "alpha_4": 10.0,
+    "alpha_5": 20.0,
+    "alpha_6": 0.1,
+    "alpha_7": 10.0,
+    "mobility_field_points": 25,
+    "sta_region_side_mean": 5.0,
+    "sta_region_side_variance": 1.0,
+    "area_sides": [
+      50,
+      50
+    ],
+    "time_step": 0.01,
+    "sr_enabled": true,
+    "sr_time_step": 0.01,
+    "sr_upload_frequency": 10000,
+    "ap_base_params": {
+      "bandwidth": 40,
+      "tx_power": 20,
+      "psd_noise": -174,
+      "shadowing_loss": 0,
+      "breakpoint_dist": 40
+    },
+    "channel_freqs": {
+      "38": 5.19,
+      "46": 5.23,
+      "151": 5.755,
+      "159": 5.795
+    },
+    "sta_base_params": {
+      "data_rates": [
+        10
+      ],
+      "max_tx_power": 20
+    },
+    "controller_capacity": [
+      8,
+      3
+    ],
+    "seed": 42,
+    "beta": 10,
+    "simulation_time_horizon": 200.0,
+    "radio_backend": "python",
+    "ns3": {
+      "version": "3.45",
+      "standard": "802.11be",
+      "command": [
+        "wsl.exe",
+        "--distribution",
+        "Ubuntu",
+        "--user",
+        "limns3",
+        "--",
+        "python3",
+        "/mnt/c/Users/Mohamed2/Documents/Less is More/Code/ns3_backend/launch.py",
+        "/home/limns3/ns-3.45"
+      ],
+      "cca_sensitivity_dbm": -82.0,
+      "cca_ed_dbm": -62.0,
+      "noise_figure_db": 7.0,
+      "packet_size_bytes": 1200,
+      "downlink_fraction": 0.5,
+      "path_loss_exponent": 2.0,
+      "reference_loss_db": 46.75,
+      "measurement_max_age_s": 0.1,
+      "mcs": 4,
+      "reward_mode": "shannon_demand_load_v1",
+      "timeout_s": 120
+    },
+    "python_radio_model": "ns3_matched",
+    "training_device": "cpu",
+    "reward_mode": "shannon_demand_load_v1",
+    "coupled_radio": true,
+    "fixed_cca_dbm": -81.0,
+    "sr_ap_prop": 0.5,
+    "calibration": {
+      "beta_1": 10,
+      "beta_2": 4,
+      "episode_length": 100,
+      "parameter_pairs": [
+        [
+          10.0,
+          10.0
+        ]
+      ],
+      "cpu_threads": 1,
+      "geometry": {
+        "deployment_max_attempts": 1000,
+        "region_max_attempts": 100000,
+        "kmeans_max_iter": 400
+      },
+      "ou": {
+        "positive_floor": 1e-07,
+        "initial_rates": [
+          0.01,
+          0.1,
+          1.0
+        ],
+        "maxiter": 2000
+      },
+      "channels": [
+        "38"
+      ],
+      "Q": 10000,
+      "history_length": 10,
+      "cca_thresholds_dbm": [
+        -82.0,
+        -72.0,
+        -62.0,
+        -52.0,
+        -42.0
+      ],
+      "initial_cca_dbm": -82.0,
+      "downlink_fraction": 0.5,
+      "agent_config": {
+        "architecture": "DQA",
+        "hidden_sizes": [
+          20,
+          20
+        ],
+        "batch_size": 32,
+        "replay_capacity": 200,
+        "target_update_interval": 100,
+        "epsilon_decay": 0.004
+      }
+    }
+  },
+  "dependencies": {
+    "numpy": "2.4.6",
+    "scipy": "1.18.0",
+    "torch": "2.13.0+cu126",
+    "pymle-diffusion": "0.0.9",
+    "shapely": "2.1.2",
+    "scikit-learn": "1.9.0",
+    "ortools": "9.15.6755",
+    "python": "3.14.5"
+  },
+  "checkpoint_recovery": null,
+  "constant_reward_handling": "Retain raw rewards, histories and FedAvg; exclude only nonidentifiable OU regression rows",
+  "regression": "Y = X @ Xi (no intercept)",
+  "Sigma_estimator": "residual.T @ residual / (number_of_AP_rows - rank(X))",
+  "row_ids_columns": [
+    "breadth",
+    "round",
+    "ap_id"
+  ],
+  "reward_samples": "raw cumulative rewards per completed episode; no running prefix sum",
+  "dt_episodes": 1.0,
+  "samples_per_AP_round": 100,
+  "prediction": "[zeta1,zeta2,zeta3] = exp((x @ Xi)[:3]); r1 = (x @ Xi)[3]"
+}

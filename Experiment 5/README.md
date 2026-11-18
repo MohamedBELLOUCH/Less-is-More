@@ -1,4 +1,65 @@
-# RAPSOVA calibration
+# Experiment 5: calibration error
+
+Use **[Experiment_5.ipynb](Experiment_5.ipynb)** for the paper. Restart the kernel
+and run top to bottom. The first code cell sets simulation and prediction
+evaluation durations to **200 seconds**, with **five scenarios, five Sobol
+threshold tuples and five repetitions**. The paper setup is saved in
+`paper_parameters.json`. No full experiment has been executed for this update.
+
+The grid uses breadths **5, 10, 15, 20** and depths **1, 2, 3, 4** only for the
+displayed classes: **(4,2), (5,3), (8,3), and SR channel 38**.
+Depth 1 has zero previous-reward features, so the existing regression cannot
+identify its history coefficients. These 16 cells are skipped, displayed as
+**N/A**, and excluded from selection. Depths 2-4 require **48 fits** in total.
+Calibration retains **20-40 episodes per RAPSOVA visit** and complete SR rounds;
+the 200-second cap applies to the
+scenario-based comparisons. It does not shorten calibration visits.
+
+The paper's alpha vector is `[10, 2000, 1000, 10, 20, 0.1, 10]`. DQN cutoff 32,
+reward smoothing 10, controller capacity `(8,3)`, the `ns3_matched` Python radio
+and SR `Q=10000` are retained. `AP_PROP=0.5` samples training clients independently
+within their generated channels; other APs use -81 dBm. Only SR overhead is
+divided by AP_PROP in both real and predicted measurements.
+
+Each common Sobol class sequence has length `max(1, ceil(mean event count))`
+across the five scenarios, with thresholds in `[0,15nm]` or `[0,10]`. A scenario
+that outlasts a sequence uses the class maximum. The 125 real training results
+are reused across the 12 fitted calibration pairs. Real runs retain the complete coupled
+network; predictions and RMSPE summaries cover only the four displayed classes.
+The 1,500 predicted comparisons use
+independent seeds from real training and shared random numbers across grid pairs.
+Prediction uses both Xi and Sigma. Its SR activity trace retains the existing
+max-RSSI surrogate approximation. Completed work is cached independently.
+
+Four dictionaries and matching PDFs, `figure_5_1` through `figure_5_4`, compare
+overhead and learning-performance RMSPE for `(4,2)`, `(5,3)`, `(8,3)` and channel 38.
+Each plotting cell contains its complete editable style and tightly cropped PDF
+export. Zero reference values are excluded component by component, with their
+counts saved. Failed predictions remain undefined rather than being dropped;
+undefined cells display `N/A`. As soon as RMSPE is computed, the data cell saves
+the best Xi for each displayed class with finite comparisons to `calibration_results.json`,
+which Experiments 6 and 7 already read. Selection minimizes the root mean square
+of overhead and learning-performance RMSPE within each class's completed sweep.
+`calibration_results_metadata.json` stores the selected breadth/depth, both errors,
+combined RMSPE, Xi, Sigma, calibration directory and comparison settings.
+Failed or undefined comparisons preserve previously saved class entries.
+These saves happen before plotting; the final cell also archives all matrices
+and measurements.
+
+Use **[Calibrate_all_MDP_classes.ipynb](Calibrate_all_MDP_classes.ipynb)** to fit all
+14 RAPSOVA classes and four SR channels after Experiment 5 saves the four reference
+pairs in `calibration_results_metadata.json`.
+RAPSOVA shares breadth/depth within each architecture, using `(4,2)` for DQN,
+`(5,3)` for DQA and `(8,3)` for AQL. All SR channels use channel 38's selected pair.
+Each class gets its own Xi and Sigma, saved immediately under **Calibration matrices**
+as per-class CSVs, combined JSON registries and metadata. Matching checkpoints resume
+on rerun. The notebook does not run RMSPE comparisons or replace the paper's best-Xi
+registry.
+
+The older notebooks below remain standalone diagnostic utilities. Their saved
+controls and plots are separate from the paper workflow above.
+
+## Standalone calibration utilities
 
 ## Additional calibration-diagnostic heatmaps
 
@@ -217,7 +278,7 @@ with completed training saved for resumption.
 
 The SR calibration implementation is in `model_calibration/sr.py`. It reuses
 the existing SR controller, radio kernel, federation, geometry and statistical
-fitting; the `SR_demo` folder is not involved.
+fitting.
 
 ## RAPSOVA overhead / learning diagnostic
 
@@ -292,7 +353,7 @@ one finite threshold per selected-class triggering instant (including triggers
 without completed episodes). Simultaneous uploads share one threshold; missing
 or extra entries raise before training. `class_upload_times` exposes the schedule.
 Both evaluations retain the strict upload gate and existing paper metric formulas.
-No SR learner is introduced and the `SR_demo` folder is not involved.
+This diagnostic does not introduce an SR learner.
 
 The notebook's **Evaluations** section samples 10 scrambled Sobol threshold
 sequences in [0, 1], with one coordinate per class triggering instant. It uses
@@ -343,3 +404,8 @@ pairs, numerical calibration/prediction failures and undefined RMSPE appear as
 labeled grey cells, never as zero error. Real evaluations must be complete and
 match the selected Sobol design before this section can run. All new cells are
 left unexecuted, with simple progress bars for calibration and prediction.
+
+`AP_PROP=0` disables SR training; training APs keep the configured fixed CCA thresholds. SR overhead and learning performance are zero, so total overhead is RAPSOVA overhead. Rerun from the scenario cell after changing participation.
+SR calibration jobs are skipped at zero participation; SR error plots show N/A because their reference metrics are zero.
+
+Completed channel-38 SR training publishes compatible global models to `../cache/SR/channel_38`, shared by all notebooks. Experiment 2 and 3 network evaluations reuse the newest trained model when `AP_PROP=0`; the RAPSOVA-only baseline keeps fixed CCA. If none exists, evaluation requests SR training in any notebook first. The chosen file and digest are saved with evaluation and figure data.

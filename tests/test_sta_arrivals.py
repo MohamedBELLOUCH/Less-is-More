@@ -8,9 +8,8 @@ import numpy as np
 
 from nodes import STA
 from scenario_generation import scenario_initialization, decision_times
-from scenario_horizons import NetworkTimeline, validate_mdp_horizons
 from sta_arrivals import STAArrivals
-from test_scenario_horizons import parameters
+from test_scenario_generation import parameters
 from utils import uniform_AP_placement
 
 
@@ -47,32 +46,16 @@ class STAArrivalTests(unittest.TestCase):
         self.assertAlmostEqual(np.mean(counts), 10, delta=.3)
         self.assertAlmostEqual(np.var(counts), 10, delta=1)
 
-    def test_timeline_records_exact_arrivals_and_departures(self):
-        params = parameters()
-        params.update(alpha_2=100, alpha_3=100, alpha_4=1, alpha_5=2,
-                      time_step=1)
-        def draw(scale):
-            return {100: 100., 1: .2, 2: .35}.get(scale, 100.)
-        with patch('numpy.random.exponential', side_effect=draw):
-            timeline = NetworkTimeline(params, uniform_AP_placement)
-            snapshots = list(itertools.islice(iter(timeline), 6))
-        np.testing.assert_allclose([t for t, _, _ in snapshots], [0, .2, .4, .55, .6, .75])
-        self.assertEqual([[sta.sta_id for sta in stas] for _, stas, _ in snapshots],
-                         [[], [0], [0, 1], [1], [1, 2], [2]])
-        for t, active, _ in snapshots:
-            self.assertEqual([sta for sta in timeline.stas if sta.is_active(t)], active)
-        self.assertTrue(all(np.isclose(sta.sojourn_period, .35) for sta in timeline.stas))
 
     def test_population_is_uncapped(self):
         params = parameters()
         params.update(alpha_2=100, alpha_3=100, alpha_4=1, alpha_5=100)
         self.assertNotIn('N_STAs', params)
-        validate_mdp_horizons(params)
+        params['simulation_time_horizon'] = .105
         with patch('numpy.random.exponential', side_effect=lambda scale: .01 if scale == 1 else 100):
-            timeline = NetworkTimeline(params, uniform_AP_placement)
-            snapshots = list(itertools.islice(iter(timeline), 11))
-        self.assertEqual(len(snapshots[-1][1]), 10)
-        self.assertEqual(len({sta.sta_id for sta in timeline.stas}), 10)
+            stas, _ = scenario_initialization(params, uniform_AP_placement)
+        self.assertEqual(len(stas), 10)
+        self.assertEqual(len({sta.sta_id for sta in stas}), 10)
 
     def test_lazy_trajectory_does_not_shorten_sampled_lifetime(self):
         sta = STA(0, .25, 1000, (0, 10, 0, 10), [10], .01, .9,

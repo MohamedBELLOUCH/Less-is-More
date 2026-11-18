@@ -8,8 +8,8 @@ import numpy as np
 import torch
 
 from cluster_environment import Cluster_Environment
-from simulation_parameters import default_simulation_params
-from toy_scenarios import _evaluate_policy, compare_architectures, fixed_mobile_cluster
+from wlan_parameters import default_simulation_params
+from fixed_cluster import _evaluate_policy, compare_architectures, fixed_mobile_cluster
 from utils import matrix_representation
 
 

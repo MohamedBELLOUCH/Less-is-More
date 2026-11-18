@@ -1,0 +1,9 @@
+RAPSOVA threshold,SR threshold,Training end (s),RAPSOVA uploads,SR uploads,Cache hit,RAPSOVA device,SR device,RAPSOVA overhead (bytes),SR observed overhead (bytes),SR corrected overhead (bytes),RAPSOVA learning performance,SR learning performance
+0.0,0.0,500.0,4,0,False,cpu,,24368,0,0.0,2.4330204087793192,0
+225.0,0.0,500.0,4,0,False,cpu,,24368,0,0.0,2.4330204087793192,0
+0.0,10.0,500.0,4,0,False,cpu,,24368,0,0.0,2.4330204087793192,0
+225.0,10.0,500.0,4,0,False,cpu,,24368,0,0.0,2.4330204087793192,0
+0.0,,500.0,4,0,False,cpu,,24368,0,0.0,2.4330204087793192,0
+225.0,,500.0,4,0,False,cpu,,24368,0,0.0,2.4330204087793192,0
+,0.0,500.0,0,0,False,,,0,0,0.0,0.0,0
+,10.0,500.0,0,0,False,,,0,0,0.0,0.0,0

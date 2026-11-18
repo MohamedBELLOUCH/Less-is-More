@@ -7,7 +7,7 @@ from unittest.mock import Mock
 import numpy as np
 import torch
 
-from toy_scenarios import _evaluate_policy
+from fixed_cluster import _evaluate_policy
 from utils import matrix_representation
 
 

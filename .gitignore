@@ -9,15 +9,9 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 
-# Generated simulations, checkpoints, and temporary diagnostics
-results/
-scenarios/
+# Temporary diagnostics and incomplete checkpoint writes
 tmp/
-*.pkl
-*.pickle
-*.pt
-*.pth
-*.ckpt
+*.tmp
 
 # Local credentials and machine configuration
 .env
@@ -31,3 +25,8 @@ tmp/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Packaging
+*.egg-info/
+build/
+dist/

@@ -8,8 +8,7 @@ import numpy as np
 
 from ap_activation import APActivation, ap_activation_intervals
 from scenario_generation import scenario_initialization, decision_times
-from scenario_horizons import NetworkTimeline
-from test_scenario_horizons import parameters
+from test_scenario_generation import parameters
 from utils import uniform_AP_placement
 
 
@@ -49,17 +48,6 @@ class APActivationTests(unittest.TestCase):
         self.assertEqual(ap_activation_intervals(6, 20, 30, rng),
                          [[0., 2.], [5., 10.]])
 
-    def test_timeline_includes_subgrid_ap_transitions(self):
-        params = parameters()
-        params.update(N_APs=2, alpha_2=2, alpha_3=3, alpha_4=100)
-        with patch('numpy.random.exponential', side_effect=lambda scale: scale / 10):
-            timeline = NetworkTimeline(params, uniform_AP_placement)
-            snapshots = list(itertools.islice(iter(timeline), 4))
-        np.testing.assert_allclose([t for t, _, _ in snapshots], [0, .2, .5, .7])
-        self.assertEqual([len(aps) for _, _, aps in snapshots], [2, 0, 2, 0])
-        self.assertEqual(timeline.covered_until, 1)
-        for t, _, active_aps in snapshots:
-            self.assertEqual([ap for ap in timeline.aps if ap.is_active(t)], active_aps)
 
     def test_fixed_time_generation_uses_alpha_means_and_transition_instants(self):
         params = parameters()

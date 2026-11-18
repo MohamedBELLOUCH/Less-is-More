@@ -1,0 +1,108 @@
+"""Legacy parameter and physical-model checks; duration stopping is tested separately."""
+
+import copy
+import os
+import pickle
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import numpy as np
+
+from simulation import simulate_collaboration, simulate_max_RSSI_association
+from nodes import AP, STA
+from scenario_generation import generate_and_save_scenario
+from utils import basic_association_decision, partitioning_APs, uniform_AP_placement
+
+
+def parameters():
+    return {
+        "controller_capacity": (3, 2), "mdp_horizons": {(2, 2): 2, (3, 2): 1},
+        "N_APs": 4, "time_step": 1,
+        "alpha_1": 30.0, "ap_placement_sigma": 1.0,
+        "area_sides": (10, 10), "alpha_6": .5, "alpha_7": 2.0,
+        "mobility_field_points": 10,
+        "sta_region_side_mean": 5., "sta_region_side_variance": 1.,
+        "alpha_2": 5.0, "alpha_3": 5.0,
+        "alpha_4": 10 / 6, "alpha_5": 5.0,
+        "channel_freqs": {38: 5.19},
+        "ap_base_params": dict(bandwidth=40, tx_power=20, psd_noise=-174,
+                               shadowing_loss=0, breakpoint_dist=40),
+        "sta_base_params": {"data_rates": [10]},
+        "max_generation_steps": 1000,
+    }
+
+
+class ScenarioGenerationTests(unittest.TestCase):
+    def fixture(self):
+        aps = [AP(i, [i * 2, 0], [[0, 10]], 5.19, 40, 20, -174, 0, 40)
+               for i in range(4)]
+        stas = [STA(i, 0, 10, (1, 10, 1, 10), [10], 1, .9, delta=0)
+                for i in range(6)]
+        return stas, aps
+
+
+
+
+
+
+
+    def test_max_rssi_can_choose_a_farther_ap(self):
+        stas, aps = self.fixture()
+        aps[0].tx_power = -100
+        aps[1].tx_power = 100
+        basic_association_decision([stas[0]], aps[:2], 0)
+        self.assertIs(stas[0].connected_ap, aps[1])
+        basic_association_decision([stas[0]], [], 1)
+        self.assertIsNone(stas[0].get_current_ap(1))
+
+    def test_partition_respects_ap_capacity_and_empty_network(self):
+        _, aps = self.fixture()
+        self.assertEqual(partitioning_APs([], max_aps=2), [])
+        self.assertEqual(partitioning_APs(aps[:1], max_aps=2), [aps[:1]])
+        groups = partitioning_APs(aps, max_aps=2)
+        self.assertEqual(sorted(map(len, groups)), [2, 2])
+
+    def test_trajectory_extension_preserves_prefix(self):
+        stas, _ = self.fixture()
+        sta = stas[0]
+        prefix = copy.deepcopy(sta.trajectory)
+        sta.extend_trajectory(20)
+        for step, position in prefix.items():
+            np.testing.assert_array_equal(position, sta.trajectory[step])
+        self.assertEqual(sta.sojourn_period, 20)
+        self.assertEqual(max(sta.trajectory), 20)
+
+    def test_incremental_generation_save_load_and_all_simulators(self):
+        np.random.seed(5)
+        params = parameters()
+        params["controller_capacity"] = (2, 2)
+        params["simulation_time_horizon"] = 2.0
+        original = copy.deepcopy(params)
+        previous = Path.cwd()
+        with tempfile.TemporaryDirectory() as folder:
+            try:
+                os.chdir(folder)
+                result = generate_and_save_scenario(params)
+                saved = list(Path("scenarios").glob("*.pkl"))
+                self.assertEqual(len(saved), 1)
+                with saved[0].open("rb") as stream:
+                    loaded = pickle.load(stream)
+            finally:
+                os.chdir(previous)
+        self.assertEqual(params, original)
+        self.assertEqual(loaded["stopping_time"], 2.0)
+        self.assertNotIn("mdp_horizons", loaded["simulation_params"])
+        Xi = np.array([[0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1], [.2, 0, 3, 0]])
+        for options in ({}, {"Xi": Xi, "approximate": True}):
+            simulate_collaboration(
+                loaded, threshold_sequences={(2, 2): [20]}, **options
+            )
+            raw = simulate_collaboration(loaded, raw=True, **options)
+            self.assertEqual(raw[0], len(loaded["subcontrollers_agents"]))
+            simulate_max_RSSI_association(loaded)
+
+
+if __name__ == "__main__":
+    unittest.main()

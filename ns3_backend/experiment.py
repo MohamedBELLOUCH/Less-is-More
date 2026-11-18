@@ -16,6 +16,8 @@ from .scenario import prepare_scenario, environment_scenario, demands_at, ns_tim
 from .environment import Ns3ClusterEnvironment, sync_node_graph
 from experiment_analysis.transfer_learning import _seeded
 from collections import defaultdict
+from threshold_sequences import ThresholdSchedule
+from scenario_duration import simulation_prefix, training_duration_metadata
 
 
 def _best_ap(session, sta_id, ap_ids):
@@ -59,7 +61,8 @@ def _fallback(scenario, templates, session, t, master_times):
 
 def simulate_single_mdp_class(scenario, target_class=(5, 3), *, threshold=0.,
                               omega=0., horizon=-1, fixed_cca_dbm=-82., seed=42,
-                              progress=True, radio_controller=None):
+                              progress=True, radio_controller=None, simulation_duration=None):
+    scenario = simulation_prefix(scenario, simulation_duration)
     with _seeded(seed):
         return _simulate_single_mdp_class(scenario, target_class, threshold=threshold,
             omega=omega, horizon=horizon, fixed_cca_dbm=fixed_cca_dbm, seed=seed, progress=progress,
@@ -67,26 +70,31 @@ def simulate_single_mdp_class(scenario, target_class=(5, 3), *, threshold=0.,
 
 
 def simulate_mdp_classes(scenario, thresholds, *, horizon=-1, seed=42,
-                         progress=True, radio_controller=None):
+                         progress=True, radio_controller=None, fixed_cca_dbm=-82.,
+                         threshold_sequences=None, simulation_duration=None):
     """Train all load-balancing classes together in a single live packet session."""
+    scenario = simulation_prefix(scenario, simulation_duration)
     classes = class_architectures(scenario['simulation_params'])
     if set(thresholds) != set(classes) or any(
             isinstance(v, (bool, np.bool_)) or not isinstance(v, Real) or not np.isfinite(v)
             for v in thresholds.values()):
         raise ValueError('Provide one finite threshold for every RAPSOVA class')
+    schedule = (None if threshold_sequences is None else
+                ThresholdSchedule(scenario, threshold_sequences, thresholds))
     with _seeded(seed):
         return _simulate_single_mdp_class(scenario, None, threshold=0., omega=0.,
-            horizon=horizon, fixed_cca_dbm=-82., seed=seed, progress=progress,
-            radio_controller=radio_controller, class_thresholds=thresholds)
+            horizon=horizon, fixed_cca_dbm=fixed_cca_dbm, seed=seed, progress=progress,
+            radio_controller=radio_controller, class_thresholds=thresholds, class_schedule=schedule)
 
 
 def _simulate_single_mdp_class(scenario, target_class, *, threshold, omega, horizon,
                                fixed_cca_dbm, seed, progress, radio_controller=None,
-                               class_thresholds=None):
+                               class_thresholds=None, class_schedule=None):
     check_runtime(scenario['simulation_params'])
     if (isinstance(threshold, (bool, np.bool_)) or not isinstance(threshold, Real)
-            or not np.isfinite(threshold) or fixed_cca_dbm != -82):
-        raise ValueError('Finite upload threshold and -82 dBm baseline required')
+            or not np.isfinite(threshold) or isinstance(fixed_cca_dbm, bool)
+            or not np.isfinite(fixed_cca_dbm) or not -110 <= fixed_cca_dbm <= -10):
+        raise ValueError('Finite upload threshold and CCA sensitivity between -110 and -10 dBm required')
     # Saved exogenous demands do not change when the learner/packet seed changes.
     demand_seed = scenario.get('experiment_seed',
         scenario.get('ns3_demand_history', {}).get('identity', (None, seed))[1])
@@ -158,7 +166,8 @@ def _simulate_single_mdp_class(scenario, target_class, *, threshold, omega, hori
                 if templates[key].upload_instant == t:
                     uploading[templates[key].MDP_class].append(key)
             for upload_pair, candidates in uploading.items():
-                upload_threshold = threshold if class_thresholds is None else class_thresholds[upload_pair]
+                upload_threshold = (class_schedule.next_threshold(upload_pair) if class_schedule is not None
+                                    else threshold if class_thresholds is None else class_thresholds[upload_pair])
                 before = database.request_value_strategy2(upload_pair)
                 updates = []
                 for key in candidates:
@@ -210,6 +219,7 @@ def _simulate_single_mdp_class(scenario, target_class, *, threshold, omega, hori
             'Q_QDB_before_upload':getattr(c,'upload_qdb_quality_before',None),
             'Q_QDB_after_upload':getattr(c,'upload_qdb_quality_after',None),
             'upload_gate_passed':getattr(c,'upload_gate_passed',None),
+            'upload_threshold':getattr(c,'upload_threshold',None),
             'decision_times':instants,'association_decision_times':np.asarray(action_times[key]),
             'rewards':rewards,'running_cumulative_rewards':np.cumsum(rewards),
             'cumulative_rewards':completed,'episode_end_times':instants[episode_ends],
@@ -220,7 +230,7 @@ def _simulate_single_mdp_class(scenario, target_class, *, threshold, omega, hori
     database.training_steps, database.training_end_time = len(times), float(times[-1])
     database.approximate_rewards = False
     database.radio_backend, database.reward_mode = 'ns3', params['ns3']['reward_mode']
-    return {'target_class':pair,'threshold':float(threshold),'fixed_cca_dbm':fixed_cca_dbm,
+    return {**training_duration_metadata(scenario), 'target_class':pair,'threshold':float(threshold),'fixed_cca_dbm':fixed_cca_dbm,
             'history':history,'subcontrollers':agents,'qdb':database,'STAs':stas,'APs':aps,
             'uploads':overhead,'training_steps':len(times),'training_end_time':float(times[-1]),
             'fixed_cca_statistics':{'packet_statistics':packet_statistics},

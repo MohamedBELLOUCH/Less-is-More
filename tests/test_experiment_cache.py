@@ -9,7 +9,7 @@ import tempfile
 import random
 from types import SimpleNamespace
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import numpy as np
 import torch
@@ -120,8 +120,9 @@ class ExperimentCacheTests(unittest.TestCase):
                      simulate_single_mdp_class=trainer, single_class_fallback=example_training_function,
                      generation_signature=lambda params, seed: {'seed': seed})
         exec(compile(ast.Module(body=nodes, type_ignores=[]), 'runner-cell', 'exec'), scope)
-        first = scope['run_threshold_experiment'](0.)
-        second = scope['run_threshold_experiment'](0.)
+        with patch('experiment_analysis.single_class.simulate_single_mdp_class', side_effect=trainer):
+            first = scope['run_threshold_experiment'](0.)
+            second = scope['run_threshold_experiment'](0.)
         self.assertEqual(len(calls), 1)
         self.assertFalse(first['training_cache_hit'])
         self.assertTrue(second['training_cache_hit'])

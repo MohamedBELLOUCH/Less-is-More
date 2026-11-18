@@ -1,0 +1,115 @@
+{
+  "N_APs": 30,
+  "alpha_1": 30.0,
+  "alpha_2": 4000.0,
+  "alpha_3": 4000.0,
+  "alpha_4": 20.0,
+  "alpha_5": 2000.0,
+  "alpha_6": 0.05,
+  "alpha_7": 10.0,
+  "ap_base_params": {
+    "bandwidth": 40,
+    "breakpoint_dist": 40,
+    "psd_noise": -174,
+    "shadowing_loss": 0,
+    "tx_power": 20
+  },
+  "ap_placement_sigma": 5.0,
+  "architecture": "RAPSOVA",
+  "area_sides": [
+    50,
+    50
+  ],
+  "beta": 1000.0,
+  "calibration": {
+    "beta_1": 1,
+    "beta_2": 7,
+    "beta_3": 20,
+    "beta_4": 40,
+    "classes": [
+      [
+        5,
+        3
+      ]
+    ],
+    "cpu_threads": 1,
+    "episode_length": 100,
+    "geometry": {
+      "deployment_max_attempts": 1000,
+      "kmeans_max_iter": 400,
+      "region_max_attempts": 100000
+    },
+    "ou": {
+      "initial_rates": [
+        0.01,
+        0.1,
+        1.0
+      ],
+      "maxiter": 2000,
+      "positive_floor": 1e-07
+    },
+    "parameter_pairs": [
+      [
+        30.0,
+        10.0
+      ]
+    ]
+  },
+  "channel_freqs": {
+    "38": 5.19,
+    "46": 5.23,
+    "151": 5.755,
+    "159": 5.795
+  },
+  "controller_capacity": [
+    7,
+    3
+  ],
+  "mobility_field_points": 25,
+  "ns3": {
+    "cca_ed_dbm": -62.0,
+    "cca_sensitivity_dbm": -82.0,
+    "command": [
+      "wsl.exe",
+      "--distribution",
+      "Ubuntu",
+      "--user",
+      "limns3",
+      "--",
+      "python3",
+      "/mnt/c/Users/Mohamed2/Documents/Less is More/Code/ns3_backend/launch.py",
+      "/home/limns3/ns-3.45"
+    ],
+    "downlink_fraction": 0.5,
+    "mcs": 4,
+    "measurement_max_age_s": 0.1,
+    "noise_figure_db": 7.0,
+    "packet_size_bytes": 1200,
+    "path_loss_exponent": 2.0,
+    "reference_loss_db": 46.75,
+    "reward_mode": "shannon_demand_load_v1",
+    "standard": "802.11be",
+    "timeout_s": 120,
+    "version": "3.45"
+  },
+  "python_radio_model": "ns3_matched",
+  "radio_backend": "python",
+  "reward_mode": "legacy",
+  "seed": 42,
+  "simulation_time_horizon": 2000.0,
+  "sr_enabled": true,
+  "sr_time_step": 0.01,
+  "sr_upload_frequency": 10000,
+  "sta_base_params": {
+    "data_rates": [
+      10
+    ],
+    "max_tx_power": 20
+  },
+  "sta_region_side_mean": 5.0,
+  "sta_region_side_variance": 1.0,
+  "time_step": 0.01,
+  "training_device": "cpu",
+  "zeta_high": 243,
+  "zeta_small": 27
+}

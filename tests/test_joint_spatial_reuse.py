@@ -10,9 +10,8 @@ import torch
 
 from DQN_architecture import DQN_Subcontroller
 from nodes import AP, STA
-from joint_simulation import simulate_rapsova_sr, evaluate_rapsova_sr
 from response_timing import apply_response_timing
-from simulation_parameters import joint_simulation_params
+from wlan_parameters import joint_simulation_params
 from spatial_reuse_dqn.config import DQNConfig
 from spatial_reuse_dqn.network_controller import ChannelSRController
 from spatial_reuse_dqn.network_environment import NetworkSREnvironment
@@ -164,39 +163,6 @@ class JointSpatialReuseTests(unittest.TestCase):
         self.assertIn(0, radio.queues)
         self.assertTrue(np.isfinite(before).all())
 
-    def test_real_joint_training_and_frozen_committed_models(self):
-        scenario = fixture()
-        params = scenario['simulation_params']
-        before_scenario = pickle.dumps(scenario)
-        sr_sequences = {ch: [0.] * 3 for ch in params['channel_freqs']}
-        cutoff = sum(t <= .81 for t in scenario['decision_times_dict'])
-        result = simulate_rapsova_sr(
-            scenario, threshold_sequences={(2, 2): [0.] * 3}, max_thresholds={(2, 2): 0.},
-            sr_threshold_sequences=sr_sequences, sr_max_thresholds={ch: 0. for ch in sr_sequences},
-            training_steps=cutoff, progress=False, history_length=3, agent_config=self.config(), seed=0,
-        )
-        self.assertEqual(pickle.dumps(scenario), before_scenario)
-        sr = result['sr_controller']
-        self.assertEqual(set(result['sr_global_models']), set(params['channel_freqs']))
-        self.assertTrue(all(agent.update_count > 0 for agent in sr.agents.values()))
-        self.assertGreater(next(iter(result['rapsova_agents'].values())).agent.step_count, 0)
-        self.assertTrue(all(row['slot'] % 10 == 0 for row in result['sr_federation_events']))
-        self.assertEqual(len(result['sr_history']), 81)
-        self.assertLessEqual(result['sr_history'][-1]['time'] + .01, result['training_end_time'] + 1e-12)
-        saved = pickle.dumps((sr.agents, sr.environment, result['qdb']))
-        evaluation = evaluate_rapsova_sr(result, duration=.2, progress=False)
-        self.assertEqual(pickle.dumps((sr.agents, sr.environment, result['qdb'])), saved)
-        self.assertEqual(len(evaluation), 2)
-        for arm in evaluation.values():
-            self.assertEqual(len(arm['history']), 20)
-            self.assertTrue(np.isfinite(arm['mean_throughput_mbps']))
-            for ch, agent in arm['frozen_sr_agents'].items():
-                self.assertEqual(agent.update_count, 0)
-                self.assertEqual(agent.transition_count, 0)
-                torch.testing.assert_close(agent.online_network.state_dict(), result['sr_global_models'][ch])
-        left, right = evaluation.values()
-        for lhs, rhs in zip(left['history'], right['history']):
-            np.testing.assert_array_equal(lhs['required_rates_mbps'], rhs['required_rates_mbps'])
 
 
 if __name__ == '__main__':

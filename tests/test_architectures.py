@@ -1,3 +1,4 @@
+from scenario_generation import generate_and_save_scenario
 """Architecture compatibility and shared learning/collaboration regression checks."""
 
 import copy
@@ -18,11 +19,10 @@ from AQL_architecture import AQL_Subcontroller
 from architectures import architecture_classes, make_q_network
 from qdb import QDBMS
 from scenario_generation import decision_times
-from scenario_horizons import generate_class_limited_scenario
 from simulation import simulate_collaboration
-from simulation_parameters import default_simulation_params
+from wlan_parameters import default_simulation_params
 from test_simulations import make_scenario, XI
-from toy_scenarios import fixed_mobile_cluster, compare_architectures
+from fixed_cluster import fixed_mobile_cluster, compare_architectures
 
 
 class ArchitectureTests(unittest.TestCase):
@@ -128,7 +128,7 @@ class ArchitectureTests(unittest.TestCase):
     def test_dqn_true_collaboration_reuses_dqa_scenario_without_mutation(self):
         scenario = make_scenario(interactions=60, episode_length=10)
         original = pickle.dumps(scenario)
-        with patch('simulation.tqdm', side_effect=lambda times: times):
+        with patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
             result = simulate_collaboration(scenario, architecture='DQN', raw=True)
         self.assertEqual(result[0], 3)
         for controller in result[5].values():
@@ -143,14 +143,15 @@ class ArchitectureTests(unittest.TestCase):
         scenario = make_scenario()
         scenario['simulation_params']['architecture'] = 'DQN'
         with patch('rl_common.Simulator1D') as simulator, \
-             patch('simulation.tqdm', side_effect=lambda times: times):
+             patch('simulation.tqdm', side_effect=lambda times, **kwargs: times):
             simulator.return_value.sim_path.return_value = np.array([8., 10., 12.])
             result = simulate_collaboration(scenario, approximate=True, Xi=XI,
                                            threshold_sequences={(2, 2): [0, 0]})
         for controller in result[5].values():
             self.assertIsInstance(controller.agent.policy_net, DQN)
             self.assertEqual(controller.agent.step_count, 0)
-        self.assertEqual(result[0], 3)
+        # A subsequent equal-quality update fails the strict zero-threshold gate.
+        self.assertEqual(result[0], 2)
 
     def test_both_generators_construct_requested_subcontroller(self):
         scenario = make_scenario()
@@ -169,7 +170,7 @@ class ArchitectureTests(unittest.TestCase):
                 self.assertTrue(all(isinstance(c, controller_class) for c in controllers.values()))
                 with patch('scenario_generation.field_from_params', return_value=None), \
                      patch('scenario_generation.scenario_initialization', return_value=(stas, aps)):
-                    result = generate_class_limited_scenario(params)
+                    result = generate_and_save_scenario(params, save=False)
                 self.assertTrue(all(isinstance(c, controller_class)
                                     for c in result['subcontrollers_agents'].values()))
 

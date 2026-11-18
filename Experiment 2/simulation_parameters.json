@@ -1,13 +1,13 @@
 {
   "architecture": "RAPSOVA",
-  "zeta_small": 27,
+  "zeta_small": 32,
   "zeta_high": 243,
-  "N_APs": 10,
+  "N_APs": 30,
   "alpha_1": 30.0,
   "ap_placement_sigma": 5.0,
   "alpha_2": 4000.0,
   "alpha_3": 4000.0,
-  "alpha_4": 10.0,
+  "alpha_4": 20.0,
   "alpha_5": 2000.0,
   "alpha_6": 0.05,
   "alpha_7": 10.0,
@@ -21,7 +21,7 @@
   "time_step": 0.01,
   "sr_enabled": true,
   "sr_time_step": 0.01,
-  "sr_upload_frequency": 1000,
+  "sr_upload_frequency": 10000,
   "ap_base_params": {
     "bandwidth": 40,
     "tx_power": 20,
@@ -30,7 +30,10 @@
     "breakpoint_dist": 40
   },
   "channel_freqs": {
-    "38": 5.19
+    "38": 5.19,
+    "46": 5.23,
+    "151": 5.755,
+    "159": 5.795
   },
   "sta_base_params": {
     "data_rates": [
@@ -44,13 +47,12 @@
   ],
   "seed": 42,
   "target_mdp_class": [
-    3,
+    5,
     3
   ],
-  "beta": 1000,
-  "simulation_time_horizon": 200.0,
+  "beta": 10,
+  "simulation_time_horizon": 2000.0,
   "radio_backend": "python",
-  "training_device": "cpu",
   "ns3": {
     "version": "3.45",
     "standard": "802.11be",
@@ -78,12 +80,14 @@
     "timeout_s": 120
   },
   "python_radio_model": "ns3_matched",
+  "training_device": "cpu",
   "reward_mode": "shannon_demand_load_v1",
   "coupled_radio": true,
+  "fixed_cca_dbm": -81.0,
   "experiment": {
     "rapsova_thresholds": [
       0.0,
-      200.0
+      225.0
     ],
     "sr_thresholds": [
       0.0,
@@ -116,6 +120,9 @@
         "target_update_interval": 100,
         "epsilon_decay": 0.004
       }
-    }
-  }
+    },
+    "evaluation_fixed_cca_dbm": -62.0
+  },
+  "sr_ap_prop": 0.5,
+  "sr_selected_channel": 38
 }

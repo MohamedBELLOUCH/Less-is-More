@@ -1,0 +1,177 @@
+{
+  "feature_names": [
+    "x1_previous_max",
+    "x2_previous_mean",
+    "alpha_1",
+    "alpha_7"
+  ],
+  "target_names": [
+    "log_zeta_1",
+    "log_zeta_2",
+    "log_zeta_3",
+    "first_reward"
+  ],
+  "diagnostics": {
+    "observations": 90,
+    "rank": 3,
+    "fixed_parameter_pair": [
+      10.0,
+      10.0
+    ],
+    "condition_number_scaled": 46.99719141351011,
+    "residual_degrees_of_freedom": 87,
+    "rmse": [
+      0.711818300761748,
+      0.059987766956619115,
+      0.30096943037835716,
+      2379.3070745516256
+    ],
+    "residual_mean": [
+      -6.439293542825908e-16,
+      4.934324553889585e-16,
+      1.342136278657967e-15,
+      -4.9314823829465445e-12
+    ]
+  },
+  "schema": "rapsova_log_ou_no_intercept_v1",
+  "signature": "e8f8218ee725cbdb59a881158bbb9f04b4a23a460217c1eb0589457b1fdaf8f5",
+  "target_class": [
+    8,
+    3
+  ],
+  "architecture": "AQL",
+  "output_directory": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\paper_calibration_error\\Calibration\\rapsova\\n8_m3\\e8f8218ee725cbdb59a881158bbb9f04b4a23a460217c1eb0589457b1fdaf8f5",
+  "checkpoint_path": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\paper_calibration_error\\Calibration\\rapsova\\n8_m3\\e8f8218ee725cbdb59a881158bbb9f04b4a23a460217c1eb0589457b1fdaf8f5\\checkpoint.pkl",
+  "ou_boundary_fits": 0,
+  "parameters": {
+    "architecture": "RAPSOVA",
+    "zeta_small": 32,
+    "zeta_high": 243,
+    "N_APs": 30,
+    "alpha_1": 10.0,
+    "ap_placement_sigma": 5.0,
+    "alpha_2": 2000.0,
+    "alpha_3": 1000.0,
+    "alpha_4": 10.0,
+    "alpha_5": 20.0,
+    "alpha_6": 0.1,
+    "alpha_7": 10.0,
+    "mobility_field_points": 25,
+    "sta_region_side_mean": 5.0,
+    "sta_region_side_variance": 1.0,
+    "area_sides": [
+      50,
+      50
+    ],
+    "time_step": 0.01,
+    "sr_enabled": true,
+    "sr_time_step": 0.01,
+    "sr_upload_frequency": 10000,
+    "ap_base_params": {
+      "bandwidth": 40,
+      "tx_power": 20,
+      "psd_noise": -174,
+      "shadowing_loss": 0,
+      "breakpoint_dist": 40
+    },
+    "channel_freqs": {
+      "38": 5.19,
+      "46": 5.23,
+      "151": 5.755,
+      "159": 5.795
+    },
+    "sta_base_params": {
+      "data_rates": [
+        10
+      ],
+      "max_tx_power": 20
+    },
+    "controller_capacity": [
+      8,
+      3
+    ],
+    "seed": 42,
+    "beta": 10,
+    "simulation_time_horizon": 200.0,
+    "radio_backend": "python",
+    "ns3": {
+      "version": "3.45",
+      "standard": "802.11be",
+      "command": [
+        "wsl.exe",
+        "--distribution",
+        "Ubuntu",
+        "--user",
+        "limns3",
+        "--",
+        "python3",
+        "/mnt/c/Users/Mohamed2/Documents/Less is More/Code/ns3_backend/launch.py",
+        "/home/limns3/ns-3.45"
+      ],
+      "cca_sensitivity_dbm": -82.0,
+      "cca_ed_dbm": -62.0,
+      "noise_figure_db": 7.0,
+      "packet_size_bytes": 1200,
+      "downlink_fraction": 0.5,
+      "path_loss_exponent": 2.0,
+      "reference_loss_db": 46.75,
+      "measurement_max_age_s": 0.1,
+      "mcs": 4,
+      "reward_mode": "shannon_demand_load_v1",
+      "timeout_s": 120
+    },
+    "python_radio_model": "ns3_matched",
+    "training_device": "cpu",
+    "reward_mode": "shannon_demand_load_v1",
+    "coupled_radio": true,
+    "fixed_cca_dbm": -81.0,
+    "sr_ap_prop": 0.0,
+    "calibration": {
+      "classes": [
+        [
+          8,
+          3
+        ]
+      ],
+      "beta_1": 10,
+      "beta_2": 9,
+      "beta_3": 20,
+      "beta_4": 40,
+      "episode_length": 100,
+      "parameter_pairs": [
+        [
+          10.0,
+          10.0
+        ]
+      ],
+      "cpu_threads": 1,
+      "geometry": {
+        "deployment_max_attempts": 1000,
+        "region_max_attempts": 100000,
+        "kmeans_max_iter": 400
+      },
+      "ou": {
+        "positive_floor": 1e-07,
+        "initial_rates": [
+          0.01,
+          0.1,
+          1.0
+        ],
+        "maxiter": 2000
+      }
+    }
+  },
+  "dependencies": {
+    "numpy": "2.4.6",
+    "scipy": "1.18.0",
+    "torch": "2.13.0+cu126",
+    "pymle-diffusion": "0.0.9",
+    "shapely": "2.1.2",
+    "scikit-learn": "1.9.0",
+    "ortools": "9.15.6755",
+    "python": "3.14.5"
+  },
+  "regression": "Y = X @ Xi (no intercept)",
+  "Sigma_estimator": "residual.T @ residual / (N - rank(X))",
+  "prediction": "[zeta1,zeta2,zeta3] = exp((x @ Xi)[:3]); r1 = (x @ Xi)[3]"
+}

@@ -1,0 +1,3 @@
+Seed,Threshold,Real overhead (bytes),Predicted overhead (bytes),Real learning performance,Predicted learning performance,Real uploads,Predicted uploads
+42,0.0,79196,36552,7.487728250262956,7.116694872986112,13,6
+42,1.0,79196,36552,7.487728250262956,7.116694872986112,13,6

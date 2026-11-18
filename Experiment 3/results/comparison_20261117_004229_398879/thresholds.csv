@@ -1,0 +1,91 @@
+Configuration,Framework,Class,Threshold
+config_01,rapsova,"(2, 2)",0.0
+config_01,rapsova,"(2, 3)",0.0
+config_01,rapsova,"(3, 2)",0.0
+config_01,rapsova,"(3, 3)",0.0
+config_01,rapsova,"(4, 2)",0.0
+config_01,rapsova,"(4, 3)",0.0
+config_01,rapsova,"(5, 2)",0.0
+config_01,rapsova,"(5, 3)",0.0
+config_01,rapsova,"(6, 2)",0.0
+config_01,rapsova,"(6, 3)",0.0
+config_01,rapsova,"(7, 2)",0.0
+config_01,rapsova,"(7, 3)",0.0
+config_01,rapsova,"(8, 2)",0.0
+config_01,rapsova,"(8, 3)",0.0
+config_01,sr,38,0.0
+config_01,sr,46,0.0
+config_01,sr,151,0.0
+config_01,sr,159,0.0
+config_02,rapsova,"(2, 2)",0.0
+config_02,rapsova,"(2, 3)",0.0
+config_02,rapsova,"(3, 2)",0.0
+config_02,rapsova,"(3, 3)",0.0
+config_02,rapsova,"(4, 2)",120.0
+config_02,rapsova,"(4, 3)",0.0
+config_02,rapsova,"(5, 2)",0.0
+config_02,rapsova,"(5, 3)",0.0
+config_02,rapsova,"(6, 2)",0.0
+config_02,rapsova,"(6, 3)",0.0
+config_02,rapsova,"(7, 2)",0.0
+config_02,rapsova,"(7, 3)",0.0
+config_02,rapsova,"(8, 2)",0.0
+config_02,rapsova,"(8, 3)",0.0
+config_02,sr,38,0.0
+config_02,sr,46,0.0
+config_02,sr,151,0.0
+config_02,sr,159,0.0
+config_03,rapsova,"(2, 2)",0.0
+config_03,rapsova,"(2, 3)",0.0
+config_03,rapsova,"(3, 2)",0.0
+config_03,rapsova,"(3, 3)",0.0
+config_03,rapsova,"(4, 2)",0.0
+config_03,rapsova,"(4, 3)",0.0
+config_03,rapsova,"(5, 2)",0.0
+config_03,rapsova,"(5, 3)",225.0
+config_03,rapsova,"(6, 2)",0.0
+config_03,rapsova,"(6, 3)",0.0
+config_03,rapsova,"(7, 2)",0.0
+config_03,rapsova,"(7, 3)",0.0
+config_03,rapsova,"(8, 2)",0.0
+config_03,rapsova,"(8, 3)",0.0
+config_03,sr,38,0.0
+config_03,sr,46,0.0
+config_03,sr,151,0.0
+config_03,sr,159,0.0
+config_04,rapsova,"(2, 2)",0.0
+config_04,rapsova,"(2, 3)",0.0
+config_04,rapsova,"(3, 2)",0.0
+config_04,rapsova,"(3, 3)",0.0
+config_04,rapsova,"(4, 2)",0.0
+config_04,rapsova,"(4, 3)",0.0
+config_04,rapsova,"(5, 2)",0.0
+config_04,rapsova,"(5, 3)",0.0
+config_04,rapsova,"(6, 2)",0.0
+config_04,rapsova,"(6, 3)",0.0
+config_04,rapsova,"(7, 2)",0.0
+config_04,rapsova,"(7, 3)",0.0
+config_04,rapsova,"(8, 2)",0.0
+config_04,rapsova,"(8, 3)",360.0
+config_04,sr,38,0.0
+config_04,sr,46,0.0
+config_04,sr,151,0.0
+config_04,sr,159,0.0
+config_05,rapsova,"(2, 2)",0.0
+config_05,rapsova,"(2, 3)",0.0
+config_05,rapsova,"(3, 2)",0.0
+config_05,rapsova,"(3, 3)",0.0
+config_05,rapsova,"(4, 2)",0.0
+config_05,rapsova,"(4, 3)",0.0
+config_05,rapsova,"(5, 2)",0.0
+config_05,rapsova,"(5, 3)",0.0
+config_05,rapsova,"(6, 2)",0.0
+config_05,rapsova,"(6, 3)",0.0
+config_05,rapsova,"(7, 2)",0.0
+config_05,rapsova,"(7, 3)",0.0
+config_05,rapsova,"(8, 2)",0.0
+config_05,rapsova,"(8, 3)",0.0
+config_05,sr,38,10.0
+config_05,sr,46,0.0
+config_05,sr,151,0.0
+config_05,sr,159,0.0

@@ -80,7 +80,7 @@ class PaperMetricTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'finite one-dimensional'):
             class_paper_metrics(result([visit(1., [np.nan])]))
 
-    def test_notebook_adds_two_figures_with_only_thresholds(self):
+    def test_notebook_retains_threshold_metrics_without_extra_figures(self):
         nb = json.loads((Path(__file__).resolve().parents[1] /
                          'Experiment 1/Experiment_1.ipynb').read_text(encoding='utf-8'))
         cell = next(c for c in nb['cells'] if c['id'] == 'exp1-paper-metrics')
@@ -92,11 +92,7 @@ class PaperMetricTests(unittest.TestCase):
         before = set(plt.get_fignums())
         with patch.object(plt, 'show'):
             exec(compile(''.join(cell['source']), 'paper-metrics-cell', 'exec'), scope)
-        figures = [plt.figure(i) for i in set(plt.get_fignums()) - before]
-        self.assertEqual(len(figures), 2)
-        for fig in figures:
-            self.addCleanup(plt.close, fig)
-            self.assertEqual(len(fig.axes[0].patches), 2)
+        self.assertEqual(set(plt.get_fignums()), before)
         table = scope['paper_metrics_table']
         self.assertEqual(len(table), 2)
         self.assertEqual(table['Total uplink overhead (bytes)'].tolist(), [80, 0])

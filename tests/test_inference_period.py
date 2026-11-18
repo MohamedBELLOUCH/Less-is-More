@@ -9,8 +9,8 @@ import numpy as np
 import torch
 
 from rl_common import QLearningAgent
-from simulation_parameters import default_simulation_params
-from toy_scenarios import _evaluate_policy, compare_architectures, fixed_mobile_cluster
+from wlan_parameters import default_simulation_params
+from fixed_cluster import _evaluate_policy, compare_architectures, fixed_mobile_cluster
 from utils import matrix_representation
 
 
@@ -138,7 +138,7 @@ class InferencePeriodTests(unittest.TestCase):
                 fixed_mobile_cluster(params, 4, evaluation_duration=duration)
             with self.subTest(duration=duration), self.assertRaises(ValueError):
                 compare_architectures(env, times, 1, 4, evaluation_duration=duration, progress=False)
-        with patch('toy_scenarios.make_q_network') as network, self.assertRaisesRegex(ValueError, 'cover'):
+        with patch('fixed_cluster.make_q_network') as network, self.assertRaisesRegex(ValueError, 'cover'):
             compare_architectures(env, times, 1, 4, evaluation_duration=10., progress=False)
         network.assert_not_called()
 

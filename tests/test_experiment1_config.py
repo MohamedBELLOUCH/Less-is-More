@@ -28,6 +28,9 @@ from response_timing import RESPONSE_TIME_MODEL
 from sta_arrivals import validate_sta_means
 from simulation import simulate_collaboration
 from python_radio import radio_config_from_params
+from experiment_analysis import single_class
+from experiment_pipeline import Generate, Simulate
+from experiment_analysis.single_class import load_or_generate_experiment_scenario
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +52,10 @@ class ExperimentConfigTests(unittest.TestCase):
                           TRAINING_BACKEND='python', EVALUATION_BACKEND='ns3')
         self.define_functions('experiment-1-parameters')
         self.define_functions('exp1-scenario-cache')
+        generator_patch = patch.object(single_class, 'generate_and_save_scenario',
+            side_effect=lambda *args, **kwargs: self.scope['generate_and_save_scenario'](*args, **kwargs))
+        generator_patch.start()
+        self.addCleanup(generator_patch.stop)
 
     def save(self):
         self.path.write_text(json.dumps(self.config), encoding='utf-8')
@@ -56,7 +63,7 @@ class ExperimentConfigTests(unittest.TestCase):
     def define_functions(self, cell_id):
         tree = ast.parse(self.cells[cell_id])
         definitions = ast.Module(body=[node for node in tree.body
-                                      if isinstance(node, ast.FunctionDef)], type_ignores=[])
+                                      if isinstance(node, (ast.FunctionDef, ast.Import, ast.ImportFrom))], type_ignores=[])
         exec(compile(definitions, cell_id, 'exec'), self.scope)
 
     def test_loader_rereads_saved_json_and_validates_beta(self):
@@ -120,7 +127,10 @@ class ExperimentConfigTests(unittest.TestCase):
         # Editing the file again must block training even without reloading globals.
         self.define_functions('exp1-run-training')
         trainer = Mock()
-        self.scope['simulate_single_mdp_class'] = trainer
+        stub = patch.object(single_class, 'simulate_single_mdp_class', trainer)
+        stub.start()
+        self.addCleanup(stub.stop)
+        self.scope.update(TRAINING_SEED=None, OMEGA=0., MAX_STEPS=None, FIXED_CCA_DBM=-82.)
         self.config['beta'] = .08
         self.save()
         with self.assertRaisesRegex(ValueError, 'JSON settings changed'):
@@ -192,16 +202,19 @@ class ExperimentConfigTests(unittest.TestCase):
 
     def test_notebook_threshold_requires_only_finite_real_values(self):
         self.define_functions('exp1-training-implementation')
-        self.scope['class_architectures'] = lambda params: {(5, 3): 'DQA'}
-        self.scope['decision_times'] = Mock(side_effect=RuntimeError('validation passed'))
+        for target, kwargs in [('class_architectures', {'return_value': {(5, 3): 'DQA'}}),
+                               ('decision_times', {'side_effect': RuntimeError('validation passed')})]:
+            stub = patch.object(single_class, target, **kwargs)
+            stub.start()
+            self.addCleanup(stub.stop)
         scenario = {'simulation_params': {}, 'sr_schedule_version': SR_SCHEDULE_VERSION}
         # Stop immediately after validation: no simulator or learner is invoked.
         for value in (-100., 0., 21., 1e100):
             with self.subTest(value=value), self.assertRaisesRegex(RuntimeError, 'validation passed'):
-                self.scope['simulate_single_mdp_class'](scenario, threshold=value)
+                self.scope['Simulate'](scenario, threshold=value)
         for value in (np.nan, np.inf, -np.inf, True, '30'):
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'finite real number'):
-                self.scope['simulate_single_mdp_class'](scenario, threshold=value)
+                self.scope['Simulate'](scenario, threshold=value)
 
     def test_beta_reaches_environment_before_first_interaction_without_learning(self):
         key = (0, 0, 0)

@@ -7,7 +7,7 @@ import numpy as np
 
 from scenario_duration import duration_parameters, validate_scenario_duration
 from scenario_generation import generate_and_save_scenario
-from simulation_parameters import default_simulation_params, joint_simulation_params
+from wlan_parameters import default_simulation_params, joint_simulation_params
 from threshold_sequences import ThresholdSchedule
 from spatial_reuse_dqn.scheduling import SRThresholdSchedule
 

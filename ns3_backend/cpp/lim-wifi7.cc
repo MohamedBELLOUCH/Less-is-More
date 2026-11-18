@@ -141,6 +141,17 @@ static void Snapshot() {
     std::cout<<"]}"<<std::endl;
 }
 
+static void FlushStationQueues(Ptr<StaWifiMac> mac) {
+    // Queued MPDUs contain the old receiver/BSSID. A channel switch resets its
+    // capabilities in ns-3.45, so these frames must not survive into the new BSS.
+    // Use the same queue-discard path as Txop::NotifyOff; do not disable aggregation.
+    if(auto txop=mac->GetTxop()) txop->GetWifiMacQueue()->Flush();
+    for(auto ac:{AC_VO,AC_VI,AC_BE,AC_BK})
+        if(auto txop=mac->GetQosTxop(ac)) txop->GetWifiMacQueue()->Flush();
+}
+static void StationDisassociated(Ptr<StaWifiMac> mac,Mac48Address) {
+    FlushStationQueues(mac);
+}
 static void FinishAssociation(int sid,int aid,uint64_t generation) {
     auto& s=stas.at(si.at(sid));
     if(!s.active || s.requested!=aid || s.requestVersion!=generation) return;
@@ -156,11 +167,12 @@ static void FinishAssociation(int sid,int aid,uint64_t generation) {
 static void RequestAssociation(int sid,int aid) {
     auto& sta=stas.at(si.at(sid));
     if (sta.requested==aid) return;
+    auto mac=DynamicCast<StaWifiMac>(sta.wifi->GetMac());
+    FlushStationQueues(mac);
     sta.requested=aid;const auto generation=++sta.requestVersion;
     if(aid<0) { sta.wifi->GetPhy()->SetOffMode(); return; }
     auto& ap=aps.at(ai.at(aid));
     if(!sta.active || !ap.active) return;
-    auto mac=DynamicCast<StaWifiMac>(sta.wifi->GetMac());
     mac->SetSsid(Ssid("lim-ap-"+std::to_string(aid)));
     sta.wifi->GetPhy()->ResumeFromOff();
     if(sta.wifi->GetPhy()->GetChannelNumber()!=ap.channel)
@@ -227,6 +239,10 @@ static void Install(Device& d,bool ap) {
                        "EnableBeaconJitter",BooleanValue(false));
     else mac.SetType("ns3::StaWifiMac","Ssid",SsidValue(Ssid("lim-unassigned")),"ActiveProbing",BooleanValue(true));
     d.wifi=DynamicCast<WifiNetDevice>(wifi.Install(phy,mac,d.node).Get(0));
+    if(!ap) {
+        auto staMac=DynamicCast<StaWifiMac>(d.wifi->GetMac());
+        staMac->TraceConnectWithoutContext("DeAssoc",MakeBoundCallback(&StationDisassociated,staMac));
+    }
     d.wifi->SetReceiveCallback(MakeCallback(&Receive));
     d.wifi->GetPhy()->TraceConnectWithoutContext("PhyRxDrop",MakeCallback(&RxDrop));
 }
