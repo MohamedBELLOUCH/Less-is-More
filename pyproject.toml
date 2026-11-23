@@ -15,7 +15,7 @@ dependencies = [
 
 [project.optional-dependencies]
 notebook = ["ipython", "ipykernel", "jupyterlab"]
-optimization = ["botorch==0.18.1", "gpytorch==1.15.2", "linear_operator==0.6.1"]
+optimization = ["botorch==0.18.1", "gpytorch==1.15.2", "linear_operator==0.6.1", "pymoo>=0.6.1.6,<0.7"]
 test = ["pytest"]
 
 [tool.setuptools]
@@ -24,7 +24,7 @@ py-modules = [
   "ap_activation", "ap_placement", "architectures", "cluster_environment",
   "constrained_clustering", "experiment_cache", "fixed_cluster", "mobility",
   "network_evaluation", "nodes", "project_paths", "python_radio", "qdb",
-  "response_timing", "rl_common", "scenario_duration", "scenario_generation",
+  "response_timing", "rl_common", "scenario_cache", "scenario_duration", "scenario_generation",
   "scenario_visualization", "simulation",
   "sta_arrivals", "threshold_sequences", "utils",
 ]

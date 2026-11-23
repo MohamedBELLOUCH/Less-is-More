@@ -93,10 +93,10 @@ class CoexistenceSRController(ChannelSRController):
                     else scenario['simulation_params']['channel_freqs'])
         super().__init__(scenario, {ch:[threshold] for ch in channels},
                          {ch:threshold for ch in channels}, agent_config=config, seed=seed,
-                         training_channels=channels, enabled=sr_participation_enabled(scenario), **options)
+                         training_channels=channels, enabled=enabled, **options)
         self.enabled = enabled
         self.previous_fixed = set()
-        # Keep the latest radio slot; optional raw rewards are separate from paper metrics.
+        # Keep the latest radio slot; optional raw rewards are separate from shared metrics.
         self.history = deque(maxlen=1)
         if not record_reward_history:
             self.reward_history = deque(maxlen=0)
@@ -105,6 +105,7 @@ class CoexistenceSRController(ChannelSRController):
         self.paper_history = []
         self.fixed_pending = None
         self.completed_radio = None
+        self.upload_callback = None
         if self.params.get('radio_backend') == 'ns3':
             self.environment = PacketRadioHistory(self.config.observation_dim, self.dt)
 
@@ -164,11 +165,14 @@ class CoexistenceSRController(ChannelSRController):
         for event in self.federation_events[-len(self.global_models):]:
             channel = event['channel']
             ids = [ap_id for ap_id in self.agents if self._channel(ap_id) == channel]
+            if self.upload_callback is not None:
+                self.upload_callback(channel, event['time'], [ap_id in event['accepted'] for ap_id in ids])
             for ap_id in ids:
                 self.paper_history.append({
                     'MDP_class':(channel,), 'scheduled_upload_reached':True,
                     'scheduled_upload_time':event['time'], 'ap_id':ap_id,
                     'upload_gate_passed':ap_id in event['accepted'],
+                    'metric_candidate':ap_id in event['candidates'],
                     'cumulative_rewards':np.asarray(self.round_rewards.pop(ap_id, []), float)})
 
     def paper_metrics(self, end):

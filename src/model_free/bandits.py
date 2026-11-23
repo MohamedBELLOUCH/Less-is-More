@@ -17,8 +17,8 @@ class ClassBandits:
     """Raw feedback is (-previous upload bytes, current learning contribution).
 
     Cosmic Octopi's cost-mode implementations receive the equivalent affine
-    coordinates (overhead/O, 1-performance/F). O and F are fixed schedule-based
-    bounds for each class, not running estimates or observed evaluation rewards.
+    coordinates (overhead/O, 1-performance/F). O is the fixed schedule-based
+    upload bound and F=1 leaves mean learning performance unscaled.
     Each class has its own statistics, RNG, triggering counter and pending arm.
     """
     def __init__(self, algorithm, horizons, bounds, settings, *, seed=42, checkpoints=()):

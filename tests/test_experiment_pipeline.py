@@ -65,7 +65,7 @@ class PipelineTests(unittest.TestCase):
         calibration, scenario = fixture()
         xi, normalized = calibration['Xi'].copy(), np.linspace(0., 1., 5)
         original = pickle.dumps((scenario, xi, normalized))
-        scaled = 15 * 5 * 3 * normalized
+        scaled = 60 * 5 * 3 * normalized
         direct = diagnostic.run_xi_prediction(
             scenario, calibration, threshold_sequence=scaled, seed=12, progress=False)
         predicted = Predict(scenario, (5, 3), xi, normalized,

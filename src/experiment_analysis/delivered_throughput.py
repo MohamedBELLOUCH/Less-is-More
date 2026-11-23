@@ -7,6 +7,7 @@ import numpy as np
 from tqdm.auto import tqdm
 
 from spatial_reuse_dqn.network_environment import NetworkSREnvironment
+from .learning_performance import normalize_learning_performance
 
 
 class _RecordedDemandRadio(NetworkSREnvironment):
@@ -96,7 +97,8 @@ def normalize_radar_metrics(values):
     normalized = np.zeros_like(values)
     best_cost = values[:, 0].min()
     normalized[:, 0] = (best_cost / values[:, 0] if best_cost > 0 else (values[:, 0] == 0).astype(float))
-    for column in (1, 2, 4):
+    normalized[:, 1] = normalize_learning_performance(values[:, 1])
+    for column in (2, 4):
         maximum = values[:, column].max()
         if maximum > 0:
             normalized[:, column] = values[:, column] / maximum

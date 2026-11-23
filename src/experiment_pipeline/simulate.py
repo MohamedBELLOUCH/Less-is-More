@@ -3,6 +3,7 @@ from ._dispatch import dispatch
 
 
 _PROTOCOLS = {
+    'online_policy': ('model_free.paper_environment', 'simulate_policy'),
     'single_class': ('experiment_analysis.single_class', 'simulate_single_mdp_class'),
     'single_class_cached': (__name__, 'run_threshold_experiment'),
     'coexistence': ('experiment_analysis.coexistence', 'run_arm'),
@@ -24,9 +25,10 @@ def Simulate(scenario, *args, simulation_duration=None, protocol='single_class',
     one SR channel, and ``multiclass`` consumes a prepared shared training batch.
     ``multiclass_sequences`` trains per-event threshold tuples and caches compact
     class metrics with the applied-threshold audit.
-    Diagnostic protocols return (uploaded bytes, positive learning performance)
+    Diagnostic protocols return (uploaded bytes, shared learning performance)
     unless return_details=True. ``fixed_policy`` and ``sr_round`` are shared
-    calibration/transfer primitives. Xi-only online learning belongs to Predict.
+    calibration/transfer primitives. ``online_policy`` applies per-class bandits
+    at real upload events. Xi-only online learning belongs to Predict.
 
     simulation_duration is an optional physical-time deadline in seconds from
     scenario time zero. None uses the scenario duration. Existing event/episode

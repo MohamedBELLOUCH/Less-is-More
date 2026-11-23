@@ -17,7 +17,7 @@ from sta_arrivals import validate_sta_means
 from experiment_analysis.random_pareto_fronts import front_settings
 
 
-DEFAULT_THRESHOLD_SCALING = {'rapsova_per_sta_ap': 15., 'sr': 10.}
+DEFAULT_THRESHOLD_SCALING = {'rapsova_per_sta_ap': 60., 'sr': 10.}
 
 
 def actual_threshold_sequence(sequence, mdp_class, scaling=None):

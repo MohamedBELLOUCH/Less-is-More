@@ -1,11 +1,12 @@
-"""Incremental event bookkeeping using the unchanged paper metric formulas."""
+"""Incremental event bookkeeping using the shared learning-performance metric."""
 from types import SimpleNamespace
 import numpy as np
 from experiment_analysis.paper_metrics import class_paper_metrics
+from experiment_analysis.learning_performance import MetricRewardBatch
 
 
 class EventMetrics:
-    """Use the existing paper metric for preview feedback and committed uploads."""
+    """Use the shared metric for preview feedback and committed uploads."""
     def __init__(self):
         self.rows, self.times, self.pending, self.metrics = {}, {}, {}, {}
 
@@ -20,9 +21,13 @@ class EventMetrics:
             'history': rows, 'training_end_time': times[-1]}, event_times=times)
 
     def before(self, key, time, rewards, parameters):
+        if not isinstance(rewards, MetricRewardBatch):
+            raise ValueError('Online learning metrics require persistent client identities.')
         rows = [{'MDP_class': self.pair(key), 'scheduled_upload_reached': True,
                  'scheduled_upload_time': float(time), 'upload_gate_passed': False,
-                 'cumulative_rewards': np.asarray(r, float).copy()} for r in rewards]
+                 'cumulative_rewards': np.asarray(r, float).copy(),
+                 'metric_client_id': client, 'metric_candidate': bool(candidate)}
+                for r, client, candidate in zip(rewards, rewards.client_ids, rewards.candidates)]
         times = self.times.get(key, []) + [float(time)]
         history = self.rows.get(key, []) + rows
         metrics = self.compute(key, parameters, history, times)

@@ -1,6 +1,6 @@
 """Real/SR-Xi diagnostics on a generated, mobile, on/off channel-38 WLAN.
 
-Reuse the existing InstL DQA, upload gate, FedAvg and paper metrics. The surrogate
+Reuse the existing InstL DQA, upload gate, FedAvg and shared metrics. The surrogate
 does not train, read measured rewards, or use the real run's upload decisions.
 For score windows that cut an episode, its predicted cumulative reward is spread
 uniformly over episode_length active slots. This is an explicit approximation,
@@ -22,6 +22,7 @@ from tqdm import trange
 
 from experiment_analysis.coexistence_sr import CoexistenceSRController
 from experiment_analysis.paper_metrics import class_paper_metrics
+from experiment_analysis.learning_performance import MetricRewardBatch
 from experiment_analysis.transfer_learning import _seeded
 from experiment_cache import training_signature, load_or_train
 from python_radio import configure_python_radio
@@ -133,13 +134,13 @@ def _validate(scenario, sequence):
     return channel, times, values
 
 
-def _result(channel, weights, history, events, end, steps, mode):
+def _result(channel, weights, history, events, end, steps, mode, *, test=False):
     qdb = SimpleNamespace(QDB={(channel,): [[weights, 0.]]})
     result = dict(target_class=(channel,), qdb=qdb, history=history,
                   qdb_quality_history=[{'time': 0., 'Q_QDB': 0.}] + [
                       {'time': e['time'], 'Q_QDB': e['global_score']} for e in events],
                   sr_federation_events=events, training_end_time=end,
-                  training_steps=steps, mode=mode)
+                  training_steps=steps, mode=mode, learning_performance_test=bool(test))
     result['paper_metrics'] = class_paper_metrics(result)
     result['metrics'] = (result['paper_metrics']['total_overhead_bytes'],
                          result['paper_metrics']['learning_performance'])
@@ -268,17 +269,21 @@ def _prediction_window(scenario, times, simulation_duration):
 
 def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
                    progress=True, return_details=False, threshold_callback=None, upload_callback=None,
-                   simulation_duration=None, residual_covariance=None):
+                   simulation_duration=None, residual_covariance=None, test=False, reward_bounds=None,
+                   always_upload=False):
     """Replay autonomous per-AP OU episodes and the existing SR upload semantics.
 
-    Each local history follows its last downloaded global model, then its own
-    rejected rounds. Accepted clients' histories combine at FedAvg. Zero allows
+    The maximum-reward feature uses every completed channel update (paper
+    Eqs. 33 and 41). Local quality follows the downloaded model and subsequent
+    local rounds; accepted clients' qualities combine at FedAvg. Zero allows
     all optimizer-eligible clients; positive thresholds compare raw mean slot
     reward since the last download with the previous global score. Rejections
     retain that score window, optimizer counters and local history. Reactivation
     downloads/reset scores; partial reporting episodes, like CoexistenceSRController,
     continue across rounds/downloads. Empty BSS slots have zero offered traffic.
     """
+    if type(always_upload) is not bool:
+        raise ValueError('always_upload must be True or False')
     channel, times, sequence = _validate(scenario, sequence)
     full_times = times
     limited, times, end = _prediction_window(scenario, times, simulation_duration)
@@ -290,7 +295,7 @@ def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
     from spatial_reuse_dqn.participation import sr_participation_enabled
     if not sr_participation_enabled(scenario):
         from scenario_duration import training_duration_metadata
-        result = _result(channel, {}, [], [], end, len(times), 'Xi SR')
+        result = _result(channel, {}, [], [], end, len(times), 'Xi SR', test=test)
         result.update(training_duration_metadata(limited), sr_enabled=False)
         return result if return_details else result['metrics']
     trace = (dict(build_activity_trace(scenario, times, progress=progress), channel=channel)
@@ -311,20 +316,26 @@ def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
         agent = InstantDQNAgent(config, device='cpu')
     weights = {k: v.detach().clone() for k, v in agent.online_network.state_dict().items()}
     clients = [dict(transitions=0, last_download_updates=0, score_sum=0., score_count=0,
-                    episode_sum=0., episode_count=0, round_rewards=[], x1=0., x2=0.,
+                    episode_sum=0., episode_count=0, round_rewards=[], x2=0.,
                     forecast=None, forecast_index=0, forecast_slots=0, segment=0,
                     forecast_round=-1) for _ in ids]
-    global_score = global_x1 = global_x2 = 0.
+    global_score = global_x2 = best_completed_reward = 0.
     history, events = [], []
     previous = np.zeros(len(ids), bool)
     prediction_options = {} if residual_covariance is None else {'residual_covariance': residual_covariance}
+    from .prediction_limits import limit_audit, record_limits
+    if reward_bounds is not None and not test:
+        raise ValueError('Bounded diagnostic forecasts are restricted to TEST mode')
+    audit = limit_audit(reward_bounds)
+    if reward_bounds is not None:
+        prediction_options['reward_bounds'] = reward_bounds
 
     def updates(client):
         return max(0, client['transitions'] - config.batch_size + 1)
 
     def download(client):
         client.update(last_download_updates=updates(client), score_sum=0., score_count=0,
-                      x1=global_x1, x2=global_x2, forecast=None, forecast_slots=0)
+                      x2=global_x2, forecast=None, forecast_slots=0)
 
     for slot in trange(len(times), desc=f'SR {channel} Xi replay', unit='slot', disable=not progress):
         round_index = slot // q
@@ -334,12 +345,15 @@ def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
             if not previous[j]:
                 download(client)
             if client['forecast'] is None or client['forecast_round'] != round_index:
-                features = [client['x1'], client['x2'], params['alpha_1'], params['alpha_7']]
+                features = [best_completed_reward, client['x2'], params['alpha_1'], params['alpha_7']]
                 # One OU series per uninterrupted local segment of a round.
                 count = (min(q - slot % q, len(times) - slot) + length - 1) // length
-                client['forecast'] = simulate_rewards_from_xi(matrix, features, count, n_paths=1,
+                forecast = simulate_rewards_from_xi(matrix, features, count, n_paths=1,
                     seed=np.random.SeedSequence([seed, round_index, j, client['segment']]),
-                    **prediction_options)['paths'][0]
+                    **prediction_options)
+                client['forecast'] = forecast['paths'][0]
+                record_limits(audit, forecast, ap_id=int(ids[j]), time=float(slot * dt),
+                              round=round_index + 1, features=list(map(float, features)))
                 client.update(forecast_index=0, forecast_slots=0, forecast_round=round_index,
                               segment=client['segment'] + 1)
             reward = (float(client['forecast'][client['forecast_index']]) / length
@@ -355,7 +369,6 @@ def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
             client['episode_count'] += 1
             if client['episode_count'] == length:
                 client['round_rewards'].append(client['episode_sum'])
-                client['x1'] = max(client['x1'], client['episode_sum'])
                 client.update(episode_sum=0., episode_count=0)
         previous = active.copy()
         if (slot + 1) % q:
@@ -367,34 +380,38 @@ def run_prediction(scenario, Xi, sequence, *, trace=None, seed=2042,
         threshold = sequence[round_index]
         if threshold_callback is not None:
             threshold = float(threshold_callback(channel, (slot+1)*dt,
-                [np.asarray(c['round_rewards'], float) for c in clients], weights))
+                MetricRewardBatch([np.asarray(c['round_rewards'], float) for c in clients],
+                    ids, [j in candidates for j in range(len(clients))]), weights))
             if not np.isfinite(threshold):
                 raise ValueError('The online threshold must be finite')
         before = global_score
-        accepted = [j for j in candidates if threshold == 0. or scores[j] - before > threshold]
+        accepted = [j for j in candidates if always_upload or threshold == 0. or scores[j] - before > threshold]
         for j, client in enumerate(clients):
             rewards = np.asarray(client['round_rewards'], float)
             if len(rewards):
                 client['x2'] = float(rewards.mean())
+                best_completed_reward = max(best_completed_reward, float(rewards.max()))
             history.append(dict(MDP_class=(channel,), scheduled_upload_reached=True,
                 scheduled_upload_time=(slot + 1) * dt, ap_id=ids[j],
-                upload_gate_passed=j in accepted, cumulative_rewards=rewards))
+                upload_gate_passed=j in accepted, cumulative_rewards=rewards, metric_candidate=j in candidates))
             client['round_rewards'] = []
         if accepted:
             global_score = float(np.mean([scores[j] for j in accepted]))
-            global_x1 = max(global_x1, max(clients[j]['x1'] for j in accepted))
             global_x2 = float(np.mean([clients[j]['x2'] for j in accepted]))
             for j in np.flatnonzero(boundary_active):
                 download(clients[j])
         events.append(dict(slot=slot + 1, time=(slot + 1) * dt, channel=channel,
-            round=round_index + 1, threshold=threshold,
+            round=round_index + 1, threshold=float('-inf') if always_upload else threshold,
             candidates=tuple(ids[j] for j in candidates), accepted=tuple(ids[j] for j in accepted),
             local_scores={ids[j]: score for j, score in scores.items()},
             previous_global_score=before, global_score=global_score))
         if upload_callback is not None:
             upload_callback(channel, (slot+1)*dt, [j in accepted for j in range(len(clients))])
-    result = _result(channel, weights, history, events, end, len(times), 'Xi SR')
+    result = _result(channel, weights, history, events, end, len(times), 'Xi SR', test=test)
     from scenario_duration import training_duration_metadata
     result.update(training_duration_metadata(limited))
     result['approximation'] = 'OU episode totals spread uniformly across active slots; empty-BSS slots zero'
+    result['reward_history_reference'] = 'all completed class updates (paper Eqs. 33 and 41)'
+    if audit is not None:
+        result['prediction_reward_limits'] = audit
     return result if return_details else result['metrics']

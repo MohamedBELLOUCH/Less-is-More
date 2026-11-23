@@ -89,7 +89,7 @@ class SequenceExperimentTests(unittest.TestCase):
         np.testing.assert_array_equal(design['normalized'], seq.build_sequence_design(scenario)['normalized'])
         self.assertFalse(np.array_equal(design['normalized'], seq.build_sequence_design(scenario, seed=2027)['normalized']))
         decoded = seq.decode_sequence(design, 0)
-        for pair, maximum in [((4,2), 120.), ((5,3), 225.), ((8,3), 360.)]:
+        for pair, maximum in [((4,2), 480.), ((5,3), 900.), ((8,3), 1440.)]:
             start, end = design['slices'][pair]
             np.testing.assert_array_equal(decoded['rapsova'][pair], design['normalized'][0,start:end]*maximum)
         self.assertNotEqual(decoded['sr'][38], decoded['sr'][46])

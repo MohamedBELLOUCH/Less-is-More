@@ -44,12 +44,12 @@ The refactor preserves the following existing distinctions:
 - Experiment 1 retains its separate evaluation network. Experiments 2 and 3
   use native frozen evaluation on the final 10 seconds of the training timeline,
   retaining its activity, trajectories and demands, with fresh packet queues.
-- Class diagnostics report `(uploaded_bytes, positive_learning_performance)`.
-  Existing optimization adapters negate performance for minimization. The four
+- Class diagnostics report `(uploaded_bytes, learning_performance)`.
+  Optimization adapters negate performance for minimization. The four
   stages do not add another sign conversion.
 - Experiment 4 trains 200 joint Sobol tuples, with class sequence lengths equal
-  to `max(1, triggering-event count)` and thresholds in `[0,15nm]` / `[0,10]`.
-  Its four plots use class total uplink overhead and positive learning performance;
+  to `max(1, triggering-event count)` and thresholds in `[0,60nm]` / `[0,10]`.
+  Its four plots use class total uplink overhead and shared learning performance;
   only SR overhead is divided by `AP_PROP`. Experiment 6
   retains literal `[0, 1]` thresholds; Experiment 7 retains its own scaling.
 - Experiment 7 continues to learn and compare thresholds with Xi feedback. Its
@@ -62,6 +62,14 @@ The refactor preserves the following existing distinctions:
 
 These are preserved experimental protocols, not new defaults from the paper.
 The [metric contracts](model_contracts.md) still define the scientific formulas.
+
+All protocols average eligible exponential contributions across episodes,
+candidate clients, events and classes. Both normal and TEST runs use `exp(z)`.
+The lower reference follows each client's latest two nonempty
+candidate visits; the upper is the current maximum candidate response.
+Both modes record `positive_exponent_episode_mean_unit_v1` as their metric definition.
+Plot display normalization remains separate from the raw metric.
+See [the metric definition](learning_performance.md) for aggregation and history.
 
 ## Generate
 
@@ -83,7 +91,9 @@ The [metric contracts](model_contracts.md) still define the scientific formulas.
 `scenario` preserves the raw generator's global RNG behavior. `cached_scenario`
 seeds Python, NumPy, and Torch when generating a new scenario, as before. Use
 `save=False` for an in-memory raw scenario. Cache calls still examine the latest
-saved scenario and retain incompatible files. Experiments 2 and 3 use retained
+saved scenario. A successful atomic save removes older objects, including
+incompatible setups and seed-specific entries, leaving one scenario per cache
+directory. Current multi-scenario batches remain in memory. Experiments 2 and 3 use retained
 deployments. Their caches record the source hash and SR sampling settings.
 `sr_ap_prop` selects a seeded sample from `sr_selected_channel` in Experiment 2
 and independently within every channel in Experiments 3 and 4. Physical channel
@@ -113,15 +123,18 @@ applicable prefix is consumed.
 
 Training caches distinguish shortened runs from full runs. Prepared multiclass
 batches accept the same parameter in `prepare_training`, keeping progress totals
-aligned with training. Experiments 2 and 3 set `SIMULATION_DURATION=500.0` in the
-first code cell; other notebooks retain their full-duration default.
+aligned with training. Experiments 2 and 3 expose `SIMULATION_DURATION` in the
+first code cell. Their `TEST=False` default runs real simulation followed by
+frozen evaluation. `TEST=True` selects Xi predictions without regression noise,
+skips backend setup and evaluation, and uses zero throughput/fairness placeholders
+in the figure dictionaries.
 
 | Protocol | Primary inputs | Output / engine |
 | --- | --- | --- |
 | `single_class` (default) | `scenario, target_class=(5, 3), threshold=..., threshold_sequence=..., ...` | Real training dictionary, committed QDB, histories; `single_class.simulate_single_mdp_class` |
 | `single_class_cached` | `scenario, threshold, parameters_loader=..., project_root=..., ...` | Experiment 1's complete cached training result, including provenance |
 | `coexistence` | `scenario, target, rapsova_threshold, sr_threshold, folder=..., ...` | Joint RAPSOVA/SR training result; `coexistence.run_arm` |
-| `multiclass` | `prepared_batch, thresholds, folder=..., sr_options=..., ...` | Per-class and summed metrics plus committed models; `multiclass.run_configuration` |
+| `multiclass` | `prepared_batch, thresholds, folder=..., sr_options=..., ...` | Per-class metrics, summed overhead and pooled mean performance plus committed models; `multiclass.run_configuration` |
 | `multiclass_sequences` | `prepared_sequence_batch, sequences, folder=..., sr_options=..., ...` | Real joint training; compact per-class metrics and applied-threshold audit, cached after each completed run |
 | `rapsova_diagnostic` | `scenario, calibration, threshold=0., threshold_sequence=..., ...` | Metric pair, or full dictionary with `return_details=True` |
 | `sr_diagnostic` | `scenario, sequence, ...` | Metric pair, or full dictionary with `return_details=True` |
@@ -197,7 +210,9 @@ existing episode-based calls are unchanged.
 | `rapsova` | `scenario, calibration, threshold=0., threshold_sequence=..., ...` | Full RAPSOVA diagnostic interface, including callbacks and optional details |
 | `sr` | `scenario, Xi, sequence, trace=..., ...` | Full SR diagnostic interface, including callbacks and optional details |
 | `rewards` | `Xi, features, episode_count, n_paths=..., seed=...` | OU paths and summary statistics |
-| `objective` | `prepared_predictor, threshold_sequences, Xi_matrices` | Summed multiclass uploaded bytes and positive performance |
+| `objective` | `prepared_predictor, threshold_sequences, Xi_matrices` | Summed multiclass uploaded bytes and pooled mean learning performance |
+| `coexistence` | `prepared_inputs, rapsova_threshold, sr_threshold` | Experiment 2 Xi metrics without regression noise; `None` disables a framework |
+| `multiclass` | `prepared_inputs, thresholds` | Experiment 3 Xi metrics for all RAPSOVA/SR classes without regression noise |
 | `online_policy` | `prepared_predictor, policy, matrices, ...` | Adaptive Xi replay feedback and failures |
 
 For `class`, a tuple/list identifies a RAPSOVA `(STAs, APs)` class; a channel
@@ -258,8 +273,9 @@ editable installation both support it. Imports start no experiment and do not
 launch ns-3. Existing engine names remain available for tests and saved code.
 `project_paths.source_files` includes the new package in training, calibration,
 prediction, and optimization fingerprints; source changes invalidate affected
-results without deleting earlier artifacts. Notebook outputs are retained as
-historical results until the user explicitly reruns the experiments.
+results without deleting earlier artifacts. Saved data and PDFs remain historical
+until the user reruns the experiments; affected notebook outputs are cleared when
+the metric definition changes.
 
 ## Validation
 

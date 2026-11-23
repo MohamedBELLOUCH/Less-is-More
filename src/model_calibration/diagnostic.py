@@ -1,6 +1,6 @@
 """Compare real single-class RAPSOVA against autonomous Xi reward replay.
 
-Both modes use the existing Strategy 2 gate and paper metrics. Prediction
+Both modes use the existing Strategy 2 gate and shared metrics. Prediction
 replays only the exogenous controller schedule; no real-run rewards or weights
 enter its state. It does not infer associations or simulate wireless packets.
 """
@@ -21,6 +21,7 @@ from experiment_analysis.single_class import (
     simulate_single_mdp_class, class_upload_times, validate_class_sequence,
 )
 from experiment_analysis.paper_metrics import class_paper_metrics
+from experiment_analysis.learning_performance import MetricRewardBatch
 from experiment_analysis.transfer_learning import _seeded
 from experiment_cache import load_or_train, training_signature
 from simulation import decision_times
@@ -165,7 +166,8 @@ def schedule_summary(scenario, calibration, *, max_steps=None):
             'training_end_time': float(times[-1])}
 
 
-def _finish(result, return_details):
+def _finish(result, return_details, *, test=False):
+    result['learning_performance_test'] = bool(test)
     paper = class_paper_metrics(result)
     result['paper_metrics'] = paper
     result['metrics'] = (paper['total_overhead_bytes'], paper['learning_performance'])
@@ -176,7 +178,7 @@ def run_real_training(scenario, calibration, threshold=0., *, seed=42,
                       max_steps=None, fixed_cca_dbm=-82., omega=0., progress=True,
                       cache_directory=None, return_details=False, threshold_sequence=None,
                       progress_bar=None, simulation_duration=None):
-    """Return (upload overhead in bytes, sum f) using Experiment 1's simulator.
+    """Return (upload overhead in bytes, mean learning performance) using Experiment 1's simulator.
 
     Keep its reward mode, episode lengths, fixed-CCA radio callback, initialization
     and fallback behavior. No calibration settings override the real scenario.
@@ -252,13 +254,14 @@ def run_real_training(scenario, calibration, threshold=0., *, seed=42,
 def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
                       max_steps=None, fixed_cca_dbm=-82., progress=True, return_details=False,
                       threshold_sequence=None, threshold_callback=None, upload_callback=None,
-                      simulation_duration=None, residual_covariance=None):
-    """Return (upload overhead in bytes, sum f) from autonomous Xi reward replay.
+                      simulation_duration=None, residual_covariance=None, test=False, reward_bounds=None,
+                      always_upload=False):
+    """Return (upload overhead in bytes, mean learning performance) from autonomous Xi reward replay.
 
-    At a model download, x1 is the maximum reward in that QDB model's ancestry,
-    x2 is its accepted local mean (Q_global), initially both zero. A rejected
-    visit does not change the history of the model subsequently downloaded.
-    Ongoing visits keep their downloaded snapshot even if another one uploads.
+    At a model download, x1 is the maximum reward across all completed class
+    updates (paper Eqs. 33 and 41), and x2 is the downloaded model's quality
+    (Q_global), initially both zero. Rejected updates contribute to x1 but do
+    not change Q_global. Ongoing visits retain their initialization features.
     This extends calibration's always-retained sequence to threshold selection.
     Starts at a time precede all uploads at that same time, as in RAPSOVA.
     All simultaneous candidates compare with the same pre-batch Q_global;
@@ -268,6 +271,8 @@ def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
     the saved-sequence replay is unchanged.
     """
     from scenario_duration import simulation_prefix, training_duration_metadata
+    if type(always_upload) is not bool:
+        raise ValueError('always_upload must be True or False')
     original = scenario
     scenario = simulation_prefix(scenario, simulation_duration)
     if threshold_sequence is not None and scenario is not original:
@@ -298,20 +303,31 @@ def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
     with _seeded(seed):
         weights = make_q_network(*target, class_architectures(scenario['simulation_params'])[target]).get_parameters()
     qdb = SimpleNamespace(QDB={target: [(weights, 1.), 0, 0., [0., 0., 0., 0.]]})
-    quality, lineage_max = 0., 0.
+    quality, best_completed_reward = 0., 0.
     rows = {}
     prediction_options = {} if residual_covariance is None else {'residual_covariance': residual_covariance}
+    from .prediction_limits import limit_audit, record_limits
+    if reward_bounds is not None and not test:
+        raise ValueError('Bounded diagnostic forecasts are restricted to TEST mode')
+    audit = limit_audit(reward_bounds)
+    if reward_bounds is not None:
+        prediction_options['reward_bounds'] = reward_bounds
     quality_history = [{'time': float(times[0]), 'Q_QDB': 0.}]
     for index in trange(len(event_times), desc=f'Xi prediction, {label}',
                         unit='event', disable=not progress):
         t = event_times[index]
         for key, visit_index in starts.get(t, []):
             episodes = len(visits[key]) // length
-            features = np.array([lineage_max, quality, *alpha], float)
-            rewards = (simulate_rewards_from_xi(xi, features, episodes, n_paths=1,
-                       seed=np.random.SeedSequence([seed, visit_index]), **prediction_options)['paths'][0]
-                       if episodes else np.empty(0))
+            features = np.array([best_completed_reward, quality, *alpha], float)
+            if episodes:
+                forecast = simulate_rewards_from_xi(xi, features, episodes, n_paths=1,
+                    seed=np.random.SeedSequence([seed, visit_index]), **prediction_options)
+                rewards = forecast['paths'][0]
+                record_limits(audit, forecast, identifier=key, time=float(t), features=features.tolist())
+            else:
+                rewards = np.empty(0)
             rows[key] = {'identifier': key, 'MDP_class': target, 'X': features,
+                'AP_ids': tuple(templates[key].controlled_aps),
                 'download_time': t, 'Q_at_download': quality,
                 'scheduled_upload_time': templates[key].upload_instant,
                 'scheduled_upload_reached': False, 'upload_gate_passed': None,
@@ -319,27 +335,35 @@ def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
                 'episode_end_times': np.asarray(visits[key])[length-1::length],
                 'Q_local': float(rewards.mean()) if episodes else 0.,
                 'Q_QDB_before_upload': None, 'Q_QDB_after_upload': None,
-                'lineage_max': max(lineage_max, float(rewards.max())) if episodes else lineage_max}
+                'best_completed_reward_at_download': best_completed_reward}
         candidates = finishes.get(t, [])
         before = quality
         current_threshold = thresholds_by_time[t] if candidates and threshold_sequence is not None else threshold
         if candidates and threshold_callback is not None:
             current_threshold = float(threshold_callback(target, t,
-                [rows[key]['cumulative_rewards'] for key in candidates], weights))
+                MetricRewardBatch([rows[key]['cumulative_rewards'] for key in candidates],
+                    [tuple(templates[key].controlled_aps) for key in candidates]), weights))
             if not np.isfinite(current_threshold):
                 raise ValueError('The online threshold must be finite')
         for key in candidates:
             row = rows[key]
             row['scheduled_upload_reached'] = True
             row['Q_QDB_before_upload'] = before
-            row['upload_threshold'] = float(current_threshold)
-            row['upload_gate_passed'] = bool(row['Q_local'] - before > current_threshold)
+            row['upload_threshold'] = float('-inf') if always_upload else float(current_threshold)
+            row['upload_gate_passed'] = always_upload or bool(row['Q_local'] - before > current_threshold)
         for key in candidates:
             row = rows[key]
             # All uploads count, even one superseded by a better simultaneous one.
             if row['upload_gate_passed'] and row['Q_local'] >= quality:
-                quality, lineage_max = row['Q_local'], row['lineage_max']
+                quality = row['Q_local']
+            # Eq. 33 includes completed updates regardless of the upload gate.
+            rewards = row['cumulative_rewards']
+            if len(rewards):
+                best_completed_reward = max(best_completed_reward, float(rewards.max()))
         if candidates:
+            if always_upload:
+                # Unconditional replacement; concurrent uploads retain the best candidate.
+                quality = max(rows[key]['Q_local'] for key in candidates)
             quality_history.append({'time': float(t), 'Q_QDB': quality})
             for key in candidates:
                 rows[key]['Q_QDB_after_upload'] = quality
@@ -353,11 +377,15 @@ def run_xi_prediction(scenario, calibration, threshold=0., *, seed=2042,
               **training_duration_metadata(scenario),
               'uploads': sum(row['upload_gate_passed'] is True for row in rows.values()),
               'mode': 'xi_prediction', 'fixed_cca_dbm': fixed_cca_dbm,
+              'always_upload': always_upload,
+              'reward_history_reference': 'all completed class updates (paper Eqs. 33 and 41)',
               'calibration_directory': calibration.get('result_directory'),
               'matrix_sha256': calibration.get('matrix_sha256')}
+    if audit is not None:
+        result['prediction_reward_limits'] = audit
     if threshold_sequence is not None:
         result.update(threshold=None, threshold_sequence=threshold_sequence)
-    return _finish(result, return_details)
+    return _finish(result, return_details, test=test)
 
 
 def rmspe(reference, predicted):

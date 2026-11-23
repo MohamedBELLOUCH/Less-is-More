@@ -34,9 +34,9 @@ def decision_times(scenario, horizon=-1, *, simulation_duration=None):
 
 
 def reward_metrics(agents):
-    """Return the existing instability metric and reward diagnostics.
+    """Return the shared learning performance and legacy reward diagnostics.
 
-    Instability is NaN if no agent completed an episode.
+    Only visits reaching their scheduled trigger contribute to performance.
     """
     best, worst = {}, {}
     for agent in agents.values():
@@ -53,18 +53,28 @@ def reward_metrics(agents):
             normalized[identifier] = (
                 (rewards - lo) / (hi - lo) if hi > lo else np.zeros(len(rewards))
             )
-    instability = (
-        float(np.mean([np.mean(np.exp(-0.8 * r)) for r in normalized.values()]))
-        if normalized else float("nan")
-    )
-    return instability, normalized, best, worst
+    from types import SimpleNamespace
+    from experiment_analysis.paper_metrics import class_paper_metrics
+    from experiment_analysis.learning_performance import combine_learning_performance
+    history = [{
+        'MDP_class': tuple(agent.MDP_class), 'AP_ids': tuple(agent.controlled_aps),
+        'scheduled_upload_reached': True, 'scheduled_upload_time': float(agent.upload_instant),
+        'upload_gate_passed': bool(agent.upload_gate_passed),
+        'cumulative_rewards': np.asarray(agent.cumulative_rewards_history, dtype=float),
+    } for agent in agents.values() if getattr(agent, 'metric_trigger_reached', False)]
+    classes = {row['MDP_class'] for row in history}
+    qdb = SimpleNamespace(QDB={pair: [[{}, 0.]] for pair in classes})
+    result = {'qdb': qdb, 'history': history,
+              'training_end_time': max((row['scheduled_upload_time'] for row in history), default=0.)}
+    performance = combine_learning_performance(class_paper_metrics(result, pair) for pair in classes)['learning_performance']
+    return performance, normalized, best, worst
 
 
 def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horizon=-1,
                            approximate=False, Xi=None, raw=False, max_thresholds=None,
                            architecture=None, return_qdb=False, event_callback=None,
                            progress=True, before_event_callback=None, record_quality_history=False,
-                           simulation_duration=None):
+                           simulation_duration=None, threshold_callback=None, upload_callback=None):
     """Run Strategy 2 or unconditional raw collaboration on a scenario copy.
 
     progress may be a bool or a callable wrapping the event times in an iterator
@@ -183,6 +193,14 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
                 uploading[agents[c].MDP_class].append(c)
         for pair, candidates in uploading.items():
             threshold = None if raw else schedule.next_threshold(pair)
+            if threshold_callback is not None:
+                from experiment_analysis.learning_performance import MetricRewardBatch
+                rewards = MetricRewardBatch(
+                    [np.asarray(agents[c].cumulative_rewards_history, float) for c in candidates],
+                    [tuple(agents[c].controlled_aps) for c in candidates])
+                selected = float(threshold_callback(pair, t, rewards, database.QDB[pair][0][0]))
+                if not raw:
+                    threshold = selected
             # All candidates in a class compare to the same pre-commit value.
             global_quality = database.request_value_strategy2(pair)
             updates = []
@@ -199,8 +217,8 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
                 gate_passed = raw or agent.upload_condition_strategy_2(
                     global_quality, threshold, omega=omega
                 )
-                if record_quality_history:
-                    agent.upload_gate_passed = bool(gate_passed)
+                agent.upload_gate_passed = bool(gate_passed)
+                agent.metric_trigger_reached = True
                 if gate_passed:
                     updates.append(agent.get_local_update(omega=omega))
                     overhead += 1
@@ -210,6 +228,8 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
                     database.upload_selection_without_checking(pair, update)
                 else:
                     database.upload_strategy_2(pair, update)
+            if upload_callback is not None:
+                upload_callback(pair, t, [agents[c].upload_gate_passed for c in candidates])
             if record_quality_history:
                 after_quality = float(database.request_value_strategy2(pair))
                 database.quality_history[pair].append({'time': float(t), 'Q_QDB': after_quality})
@@ -219,11 +239,11 @@ def simulate_collaboration(scenario, *, threshold_sequences=None, omega=0, horiz
         if event_callback is not None:
             event_callback(t, stas, aps)
 
-    instability, _, best, worst = reward_metrics(agents)
+    learning_performance, _, best, worst = reward_metrics(agents)
     database.training_steps = len(times)
     database.training_end_time = float(times[-1]) if times else None
     database.approximate_rewards = approximate
-    result = overhead, instability, transitions, stas, aps, agents, best, worst
+    result = overhead, learning_performance, transitions, stas, aps, agents, best, worst
     return (*result, database) if return_qdb else result
 
 

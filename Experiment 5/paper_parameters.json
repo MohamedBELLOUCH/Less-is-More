@@ -8,8 +8,8 @@
     "ap_placement_sigma": 5.0,
     "alpha_2": 2000.0,
     "alpha_3": 1000.0,
-    "alpha_4": 10.0,
-    "alpha_5": 20.0,
+    "alpha_4": 5.0,
+    "alpha_5": 1000.0,
     "alpha_6": 0.1,
     "alpha_7": 10.0,
     "mobility_field_points": 25,
@@ -85,7 +85,20 @@
   },
   "calibration": {
     "rapsova": {
-      "classes": [[4, 2], [5, 3], [8, 3]],
+      "classes": [
+        [
+          4,
+          2
+        ],
+        [
+          5,
+          3
+        ],
+        [
+          8,
+          3
+        ]
+      ],
       "beta_1": 5,
       "beta_2": 2,
       "beta_3": 20,
@@ -138,7 +151,9 @@
         ],
         "maxiter": 2000
       },
-      "channels": ["38"],
+      "channels": [
+        "38"
+      ],
       "Q": 10000,
       "history_length": 10,
       "cca_thresholds_dbm": [
@@ -176,10 +191,10 @@
       20
     ],
     "depths": [
-      1,
       2,
       3,
-      4
+      4,
+      5
     ],
     "seed": 42,
     "calibration_seed": 42,

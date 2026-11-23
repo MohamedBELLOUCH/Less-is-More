@@ -10,6 +10,7 @@ from experiment_pipeline import Generate as generate_and_save_scenario
 import copy
 import pickle
 from datetime import datetime
+from scenario_cache import cache_directory, latest_scenario_path, retain_scenario, save_scenario
 from response_timing import RESPONSE_TIME_MODEL
 from bisect import bisect_right
 import numpy as np
@@ -46,12 +47,10 @@ def load_or_generate_experiment_scenario(params, seed, target_class, folder, *,
                                         signature_function=None):
     """Use the shared cache, optionally with an experiment-specific key policy."""
     signature_function = generation_signature if signature_function is None else signature_function
-    folder = Path(folder)
+    folder = cache_directory(folder)
     folder.mkdir(parents=True, exist_ok=True)
     signature = signature_function(params, seed)
-    # Filenames encode generation time. Check only the latest one, as requested.
-    saved_files = sorted(folder.glob("*.pkl"), key=lambda path: path.name)
-    latest = saved_files[-1] if saved_files else None
+    latest = latest_scenario_path(folder)
     candidate = None
     if latest is not None:
         print("Checking latest scenario:", latest)
@@ -73,7 +72,7 @@ def load_or_generate_experiment_scenario(params, seed, target_class, folder, *,
                 candidate["simulation_params"].update(copy.deepcopy(params))
                 candidate["experiment_target_class"] = tuple(target_class)
                 print("Loaded compatible scenario:", latest)
-                return candidate, latest
+                return candidate, retain_scenario(latest)
             print("Latest scenario is incompatible or incomplete; generating a new one.")
     else:
         print("No saved scenario yet; generating the first one.")
@@ -89,11 +88,7 @@ def load_or_generate_experiment_scenario(params, seed, target_class, folder, *,
     candidate["experiment_target_class"] = tuple(target_class)
     candidate["experiment_generation_signature"] = signature
     destination = folder / (datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f") + ".pkl")
-    temporary = destination.with_suffix(".pkl.tmp")
-    # Only complete writes receive a .pkl extension and become cache candidates.
-    with temporary.open("xb") as stream:
-        pickle.dump(candidate, stream, protocol=pickle.HIGHEST_PROTOCOL)
-    temporary.replace(destination)
+    destination = save_scenario(candidate, destination)
     print("Generated and saved scenario:", destination)
     return candidate, destination
 
@@ -288,7 +283,7 @@ def simulate_single_mdp_class(scenario, target_class=(5, 3), *, threshold=0.,
         omega=omega, horizon=horizon, approximate=False, return_qdb=True,
         before_event_callback=before_event, event_callback=after_event, progress=progress,
         record_quality_history=True)
-    overhead, instability, transitions, stas, aps, agents, best, worst, qdb = result
+    overhead, learning_performance, transitions, stas, aps, agents, best, worst, qdb = result
     history = []
     for key in sorted(agents, key=lambda key: (agents[key].first_decision_time, key)):
         agent = agents[key]
@@ -325,7 +320,7 @@ def simulate_single_mdp_class(scenario, target_class=(5, 3), *, threshold=0.,
             'fixed_cca_dbm': float(fixed_cca_dbm), 'history': history,
             'subcontrollers': {key: agent for key, agent in agents.items() if visits[key]},
             'qdb': qdb, 'STAs': stas, 'APs': aps, 'uploads': overhead,
-            'instability': instability, 'transitions': transitions,
+            'learning_performance': learning_performance, 'transitions': transitions,
             'training_steps': qdb.training_steps, 'training_end_time': qdb.training_end_time,
             'fixed_cca_statistics': radio_statistics,
             'qdb_quality_history': list(qdb.quality_history[target_class])}

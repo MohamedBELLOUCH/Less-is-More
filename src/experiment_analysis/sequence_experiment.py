@@ -1,4 +1,4 @@
-"""Experiment 4: real joint training for Sobol tuples of class threshold sequences."""
+"""Experiment 4: Sobol threshold sequences, joint training and figure data."""
 from copy import deepcopy
 import hashlib
 from numbers import Integral
@@ -15,6 +15,7 @@ from .horizon_selection import count_triggering_events
 from .multiclass import load_parameters as load_multiclass_parameters, prepare_training, limit_training_batch, _train
 from scenario_duration import simulation_prefix
 from .transfer_learning import _seeded
+from .paper_metrics import LEARNING_PERFORMANCE_DEFINITION
 from spatial_reuse_dqn.participation import sr_overhead_scale, sr_participation_enabled, validate_ap_prop
 
 
@@ -37,7 +38,7 @@ def load_parameters(path, training_backend='python', *, ap_prop=None):
 
 
 def build_sequence_design(scenario, *, n_points=200, seed=2026,
-                          rapsova_high_multiplier=15., sr_high_threshold=10.):
+                          rapsova_high_multiplier=60., sr_high_threshold=10.):
     """One joint Sobol point spans every class and every scheduled class event."""
     if isinstance(n_points, bool) or not isinstance(n_points, Integral) or n_points < 1:
         raise ValueError('n_points must be a positive integer')
@@ -124,8 +125,8 @@ def _validate_result(result, batch, sequences):
         if set(metrics) != set(mapping):
             raise ValueError('Missing class metrics')
         for key, record in metrics.items():
-            if any(not np.isfinite(record[field]) or record[field] < 0
-                   for field in ('total_overhead_bytes', 'learning_performance')):
+            if (not np.isfinite([record['total_overhead_bytes'], record['learning_performance']]).all()
+                    or record['total_overhead_bytes'] < 0 or record['learning_performance'] < 0):
                 raise ValueError(f'Invalid metrics for class {key}')
 
 
@@ -176,6 +177,8 @@ def run_sequence_configuration(batch, sequences, *, folder, sr_options, progress
     keep = ('training_steps', 'training_end_time', 'simulation_parameters', 'seed',
             'sr_participation', 'rapsova_class_metrics', 'sr_class_metrics',
             'rapsova_metrics', 'sr_metrics', 'total_overhead_bytes', 'learning_performance',
+            'learning_performance_sum', 'learning_performance_count',
+            'learning_performance_definition',
             'threshold_sequences', 'thresholds', 'simulation_duration', 'scenario_duration')
     result = {key: trained[key] for key in keep}
     result.update(applied_thresholds=audit, training_devices=devices,
@@ -188,12 +191,18 @@ def run_sequence_configuration(batch, sequences, *, folder, sr_options, progress
     return dict(result, training_cache_hit=False, training_cache_path=str(path))
 
 
-def sequence_figure_data(results, design, *, source_scenario_path, scenario_path):
-    """Four positive-performance plots; extrapolate only SR class overhead by 1/AP_PROP."""
+def sequence_figure_data(results, design, *, source_scenario_path, scenario_path, prediction_only=False):
+    """Four paper learning-performance plots; extrapolate SR overhead by 1/AP_PROP."""
     if len(results) != design['n_points'] or design_digest(design) != design['digest']:
         raise ValueError('Complete the full Sobol design before preparing paper figures')
     first = results[0]
     for index, result in enumerate(results):
+        if (result.get('mode') == 'xi_prediction') != prediction_only:
+            raise ValueError('TEST changed; rerun the sequence configurations before plotting')
+        if result.get('prediction') != first.get('prediction'):
+            raise ValueError('Sequence predictions must use the same Xi settings and reward bounds')
+        if result.get('learning_performance_definition') != LEARNING_PERFORMANCE_DEFINITION:
+            raise ValueError('Learning metric changed; regenerate sequence metrics')
         if (result['threshold_sequences'] != decode_sequence(design, index)
                 or result['design_digest'] != design['digest']
                 or result['seed'] != first['seed']
@@ -210,11 +219,14 @@ def sequence_figure_data(results, design, *, source_scenario_path, scenario_path
         performance = np.array([m['learning_performance'] for m in metrics], dtype=float)
         scale = sr_overhead_scale(prop) if framework == 'sr' else 1.
         values = np.column_stack((observed * scale, performance))
-        if not np.isfinite(values).all() or np.any(values < 0):
-            raise ValueError('Overhead and positive learning performance must be finite and nonnegative')
+        if not np.isfinite(values).all() or np.any(values[:, 0] < 0) or np.any(values[:, 1] < 0):
+            raise ValueError('Overhead and learning performance must be finite and nonnegative')
         start, stop = design['slices'][target]
         name = f'figure_4_{number}'
-        figures[name] = {'schema_version': 1, 'figure_name': name, 'framework': framework,
+        figures[name] = {'schema_version': 3, 'figure_name': name, 'framework': framework,
+            'prediction_only': prediction_only, 'prediction': deepcopy(first.get('prediction')),
+            'prediction_reward_limits': [deepcopy(r.get('prediction_reward_limits', {}).get(target)) for r in results],
+            'learning_performance_definition': LEARNING_PERFORMANCE_DEFINITION,
             'target_class': target, 'metric_names': ('Uplink overhead (bytes)', 'Learning performance'),
             'raw_values': values, 'observed_overhead_bytes': observed,
             'overhead_scale': scale, 'overhead_rule': 'SR / AP_PROP for AP_PROP > 0; zero SR at 0; RAPSOVA unchanged',

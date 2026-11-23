@@ -7,6 +7,7 @@ from pathlib import Path
 import pickle
 
 import numpy as np
+from scenario_cache import cache_directory, resolve_scenario_path, latest_scenario_path, retain_scenario, save_scenario
 
 from scenario_generation import build_scenario_from_nodes
 from spatial_reuse_dqn.scheduling import ap_channel
@@ -14,7 +15,11 @@ from .coexistence_scenario import generation_signature, validate_ap_prop, scenar
 from .transfer_learning import _seeded
 
 
-def sample_sr_clients(scenario, prop, seed, background_cca_dbm):
+class _IncompatibleSourceScenario(ValueError):
+    """The source deployment cannot represent the requested physical settings."""
+
+
+def sample_sr_clients(scenario, prop, seed, background_cca_dbm, *, require_all_channels=True):
     """Return a shallow scenario view with a fixed-size random sample per channel."""
     prop = validate_ap_prop(prop)
     params = scenario['simulation_params']
@@ -22,7 +27,7 @@ def sample_sr_clients(scenario, prop, seed, background_cca_dbm):
     by_channel, metadata = {}, {}
     for channel in channels:
         eligible = tuple(sorted(ap.ap_id for ap in scenario['APs'] if ap_channel(ap, params) == channel))
-        if not eligible and prop:
+        if not eligible and prop and require_all_channels:
             raise ValueError(f'No generated AP operates on SR channel {channel}')
         count = int(np.ceil(prop * len(eligible)))
         selected = tuple(sorted(map(int, np.random.default_rng(seed).permutation(eligible)[:count])))
@@ -45,23 +50,73 @@ def sample_sr_clients(scenario, prop, seed, background_cca_dbm):
     return sampled
 
 
-def _write_scenario(scenario, destination):
-    temporary = destination.with_suffix('.pkl.tmp')
-    with temporary.open('wb') as stream:
-        pickle.dump(scenario, stream, protocol=pickle.HIGHEST_PROTOCOL)
-    temporary.replace(destination)
+def load_or_generate_multiclass_scenario(params, source_path=None, *, seed, folder):
+    """Reuse a compatible deployment, or generate one with the requested settings."""
+    from experiment_pipeline import Generate
+
+    prop = validate_ap_prop(params['sr_ap_prop'])
+    folder = cache_directory(folder)
+    signature = generation_signature(params, seed)
+    latest = latest_scenario_path(folder)
+    if latest is not None:
+        try:
+            with latest.open('rb') as stream:
+                cached = pickle.load(stream)
+        except (OSError, EOFError, pickle.UnpicklingError, ImportError, AttributeError,
+                ValueError, TypeError) as error:
+            print(f'Cannot load the scenario cache ({type(error).__name__}); checking the source.')
+            cached = None
+        if isinstance(cached, dict):
+            participation = cached.get('sr_participation', {})
+            if (cached.get('experiment_generation_signature') == signature
+                    and generation_signature(cached.get('simulation_params', {}),
+                                             cached.get('experiment_seed')) == signature
+                    and scenario_duration_complete(cached, params)
+                    and participation.get('ap_prop') == prop
+                    and participation.get('selection_seed') == int(seed)
+                    and participation.get('background_cca_dbm') == float(params['fixed_cca_dbm'])):
+                cached['simulation_params'] = deepcopy(params)
+                print('Loaded compatible scenario:', latest)
+                return cached, retain_scenario(latest)
+    if source_path is not None:
+        try:
+            return retained_multiclass_scenario(params, source_path, seed=seed, folder=folder)
+        except (_IncompatibleSourceScenario, FileNotFoundError) as error:
+            print(f'Source scenario is unavailable or incompatible: {error}')
+
+    print('Generating a new scenario with the current experiment settings.')
+    with _seeded(seed):
+        scenario = Generate(deepcopy(params), save=False)
+    if not scenario_duration_complete(scenario, params):
+        raise RuntimeError('Generated scenario did not cover the requested duration; it was not cached.')
+    scenario.update(experiment_seed=seed, experiment_generation_signature=signature)
+    scenario = sample_sr_clients(scenario, prop, seed, params['fixed_cca_dbm'])
+    destination = save_scenario(scenario, folder / 'latest.pkl')
+    print('Generated and saved scenario:', destination)
+    return scenario, destination
 
 
 def retained_multiclass_scenario(params, source_path, *, seed, folder):
     """Reuse physical events and AP partitions; rebuild only the controller schedules."""
     prop = validate_ap_prop(params['sr_ap_prop'])
-    source_path, folder = Path(source_path), Path(folder)
+    source_path, folder = resolve_scenario_path(source_path), cache_directory(folder)
     with source_path.open('rb') as stream:
         source_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
     identity = {'protocol': 'retained_multiclass_v1', 'source_sha256': source_hash,
                 'generation': generation_signature(params, seed)}
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     folder.mkdir(parents=True, exist_ok=True)
+    latest = latest_scenario_path(folder)
+    if latest is not None:
+        with latest.open('rb') as stream:
+            cached = pickle.load(stream)
+        participation = cached.get('sr_participation', {})
+        if (cached.get('source_scenario_identity') == identity
+                and participation.get('ap_prop') == prop
+                and participation.get('selection_seed') == int(seed)
+                and participation.get('background_cca_dbm') == float(params['fixed_cca_dbm'])):
+            cached['simulation_params'] = deepcopy(params)
+            return cached, retain_scenario(latest)
     physical_path = folder / f'retained_{key}.pkl'
     if physical_path.is_file():
         with physical_path.open('rb') as stream:
@@ -72,13 +127,14 @@ def retained_multiclass_scenario(params, source_path, *, seed, folder):
         with source_path.open('rb') as stream:
             source = pickle.load(stream)
         if source.get('experiment_seed') != seed or not scenario_duration_complete(source, params):
-            raise ValueError('Retain the source deployment seed and duration')
+            raise _IncompatibleSourceScenario('Retain the source deployment seed and duration')
         original = generation_signature(source['simulation_params'], seed)['parameters']
         requested = generation_signature(params, seed)['parameters']
         differences = [k for k in original.keys() | requested.keys()
                        if k != 'controller_capacity' and original.get(k) != requested.get(k)]
         if differences or original['controller_capacity'][1] != requested['controller_capacity'][1]:
-            raise ValueError(f'Retain physical settings and AP cluster capacity; differences: {differences}')
+            raise _IncompatibleSourceScenario(
+                f'Retain physical settings and AP cluster capacity; differences: {differences}')
         original_times = sorted(source['decision_times_dict'])
         histories = {ap.ap_id: (sorted(ap.cluster_membership_history), dict(ap.cluster_membership_history))
                      for ap in source['APs']}
@@ -103,11 +159,9 @@ def retained_multiclass_scenario(params, source_path, *, seed, folder):
             scenario['ns3_demand_history'] = source['ns3_demand_history']
         scenario.update(experiment_seed=seed, experiment_generation_signature=generation_signature(params, seed),
                         source_scenario_identity=identity, source_scenario_path=str(source_path.resolve()))
-        _write_scenario(scenario, physical_path)
     scenario['simulation_params'] = deepcopy(params)
     sampled = sample_sr_clients(scenario, prop, seed, params['fixed_cca_dbm'])
     sample_key = hashlib.sha256(json.dumps(sampled['sr_participation'], sort_keys=True).encode()).hexdigest()
     destination = folder / f'sampled_{key}_{sample_key}.pkl'
-    if not destination.is_file():
-        _write_scenario(sampled, destination)
+    destination = save_scenario(sampled, destination)
     return sampled, destination

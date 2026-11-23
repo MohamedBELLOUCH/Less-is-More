@@ -1,15 +1,15 @@
 {
   "architecture": "RAPSOVA",
-  "zeta_small": 27,
+  "zeta_small": 32,
   "zeta_high": 243,
-  "N_APs": 10,
-  "alpha_1": 30.0,
+  "N_APs": 30,
+  "alpha_1": 10.0,
   "ap_placement_sigma": 5.0,
-  "alpha_2": 4000.0,
-  "alpha_3": 4000.0,
-  "alpha_4": 10.0,
-  "alpha_5": 2000.0,
-  "alpha_6": 0.05,
+  "alpha_2": 2000.0,
+  "alpha_3": 1000.0,
+  "alpha_4": 5.0,
+  "alpha_5": 40.0,
+  "alpha_6": 0.1,
   "alpha_7": 10.0,
   "mobility_field_points": 25,
   "sta_region_side_mean": 5.0,
@@ -21,7 +21,7 @@
   "time_step": 0.01,
   "sr_enabled": true,
   "sr_time_step": 0.01,
-  "sr_upload_frequency": 1000,
+  "sr_upload_frequency": 10000,
   "ap_base_params": {
     "bandwidth": 40,
     "tx_power": 20,
@@ -45,13 +45,24 @@
     8,
     3
   ],
-  "beta": 1000,
-  "simulation_time_horizon": 100.0,
+  "seed": 42,
+  "beta": 10,
+  "simulation_time_horizon": 2000.0,
   "radio_backend": "python",
-  "training_device": "cpu",
   "ns3": {
     "version": "3.45",
     "standard": "802.11be",
+    "command": [
+      "wsl.exe",
+      "--distribution",
+      "Ubuntu",
+      "--user",
+      "limns3",
+      "--",
+      "python3",
+      "/mnt/c/Users/Mohamed2/Documents/Less is More/Code/ns3_backend/launch.py",
+      "/home/limns3/ns-3.45"
+    ],
     "cca_sensitivity_dbm": -82.0,
     "cca_ed_dbm": -62.0,
     "noise_figure_db": 7.0,
@@ -65,41 +76,28 @@
     "timeout_s": 120
   },
   "python_radio_model": "ns3_matched",
+  "training_device": "cpu",
   "reward_mode": "shannon_demand_load_v1",
   "coupled_radio": true,
+  "fixed_cca_dbm": -81.0,
+  "sr_ap_prop": 0.5,
   "experiment": {
-    "training_scenario_seeds": [
-      42,
-      43,
-      44,
-      45,
-      46
-    ],
-    "evaluation_scenario_seeds": [
-      1042
-    ],
-    "evaluation_reward_seeds": [
-      2042,
-      2043
-    ],
-    "bandit_seed": 42,
-    "training_event_budget_per_class": 200,
-    "checkpoint_count": 10,
     "cpu_threads": 1,
+    "directions": 20,
     "bandit": {
       "arms": [
-        0,
+        0.0,
         0.25,
         0.5,
         0.75,
-        1
+        1.0
       ],
-      "directions": 3,
+      "directions": 20,
       "ucb_exploration": 2.0,
       "kg_initial_pulls": 2,
       "kg_exploration": 1.0,
       "threshold_scaling": {
-        "rapsova_per_sta_ap": 15.0,
+        "rapsova_per_sta_ap": 60.0,
         "sr": 10.0
       }
     },
@@ -126,29 +124,8 @@
         "replay_capacity": 200,
         "target_update_interval": 100,
         "epsilon_decay": 0.004
-      }
-    },
-    "evaluation": {
-      "backend": "xi",
-      "n_sequences": 8,
-      "include_constant_sequences": true,
-      "sobol_seed": 2026,
-      "hypervolume_directions": 256,
-      "reference_padding": 0.05
-    },
-    "model_based": {
-      "algorithms": [
-        "MORBO",
-        "qNParEGO"
-      ],
-      "steps": 10,
-      "n_initial": 8,
-      "seed": 42,
-      "prediction_seed": 2042,
-      "fit_maxiter": 30,
-      "raw_samples": 64
-    },
-    "xi_registry": "../Experiment 5/calibration_results.json",
-    "training_backend": "xi"
+      },
+      "record_reward_history": false
+    }
   }
 }

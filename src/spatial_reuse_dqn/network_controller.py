@@ -78,6 +78,7 @@ class ChannelSRController:
         self.history, self.reward_history, self.federation_events = [], [], []
         self.last_finished_slot = -1
         self.end_time = float('inf')
+        self.threshold_callback = None
         self.reward_scale = float(sinr_to_rate_mbps(100., self.params['ap_base_params']['bandwidth']))
 
     def _channel(self, ap_id):
@@ -117,6 +118,8 @@ class ChannelSRController:
                           if self._channel(ap_id) == channel and ap_id in self.previous_active
                           and self.agents[ap_id].update_count > self.last_broadcast_updates[ap_id]
                           and self.reward_counts[ap_id] > 0]
+            if self.threshold_callback is not None:
+                threshold = float(self.threshold_callback(channel, slot * self.dt, candidates))
             scores = {ap_id: self.reward_sums[ap_id] / self.reward_counts[ap_id] for ap_id in candidates}
             thresholds = dict.fromkeys(candidates, threshold)
             self.latest_upload_thresholds.update(thresholds)

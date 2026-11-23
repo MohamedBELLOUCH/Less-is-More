@@ -106,7 +106,7 @@ class MultiClassTests(unittest.TestCase):
             changed=[(framework,key,value) for framework,mapping in config.items()
                      for key,value in mapping.items() if value != baseline[framework][key]]
             target=radar['target']
-            expected=15*target[0]*target[1] if radar['framework']=='RAPSOVA' else 10.
+            expected=60*target[0]*target[1] if radar['framework']=='RAPSOVA' else 10.
             self.assertEqual(changed,[(radar['framework'].lower(),target,expected)])
             self.assertEqual(len(config['rapsova']),14)
             self.assertEqual(len(config['sr']),4)

@@ -39,3 +39,9 @@ generation is part of this compatibility check.
 
 The project wrapper is responsible for objective signs, sequence encoding,
 evaluation budgets, a fixed reporting reference point, and notebook progress bars.
+
+## Optional finite scalarization grid
+
+Experiment 6 may register `discrete_hv_weights` on `TRBOState`. Restart designs then
+sample from the paper's finite positive-direction grid. Without that optional buffer,
+the original hypersphere sampler is used. Candidate selection and GP fitting are unchanged.

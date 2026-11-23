@@ -18,7 +18,7 @@ from .threshold_space import ThresholdSpace, hypervolume_2d_minimize, pareto_mas
 def run_qnparego(objective, horizon_medians, *, steps=10, n_initial=16, batch_size=1,
                  num_restarts=4, raw_samples=128, mc_samples=128,
                  reference_point=None, seed=42, fit_maxiter=50, acq_maxiter=100,
-                 cpu_threads=1, progress=True):
+                 cpu_threads=1, progress=True, scalarization_directions=None):
     """Minimize dictionary objective (overhead, -performance) with qNParEGO.
 
     ``steps`` counts acquisition batches AFTER the initial Sobol design; each
@@ -32,6 +32,13 @@ def run_qnparego(objective, horizon_medians, *, steps=10, n_initial=16, batch_si
     The reference is only for reporting, not for the qNParEGO acquisition.
     """
     space = ThresholdSpace(horizon_medians)
+    if scalarization_directions is not None:
+        scalarization_directions = np.asarray(scalarization_directions, float)
+        if (scalarization_directions.ndim != 2 or scalarization_directions.shape[1] != 2
+                or not len(scalarization_directions) or not np.isfinite(scalarization_directions).all()
+                or np.any(scalarization_directions <= 0)):
+            raise ValueError('Scalarization directions must be finite positive objective pairs')
+        scalarization_directions = scalarization_directions / scalarization_directions.sum(axis=1, keepdims=True)
     if not callable(objective):
         raise TypeError('objective must be callable')
     steps = _positive_integer(steps, 'steps')
@@ -104,8 +111,12 @@ def run_qnparego(objective, horizon_medians, *, steps=10, n_initial=16, batch_si
                 for member in range(batch_size):
                     stream_seed, sampler_seed = np.random.SeedSequence(
                         [seed, step, member]).generate_state(2).tolist()
-                    weights = sample_simplex(d=2, n=1, seed=stream_seed,
-                                             dtype=torch.double, device='cpu').squeeze(0)
+                    if scalarization_directions is None:
+                        weights = sample_simplex(d=2, n=1, seed=stream_seed,
+                                                 dtype=torch.double, device='cpu').squeeze(0)
+                    else:
+                        index = np.random.default_rng(stream_seed).integers(len(scalarization_directions))
+                        weights = torch.as_tensor(scalarization_directions[index], dtype=torch.double, device='cpu')
                     scalarization = GenericMCObjective(get_chebyshev_scalarization(
                         weights=weights, Y=predicted_Y))
                     sampler = SobolQMCNormalSampler(sample_shape=torch.Size([mc_samples]), seed=sampler_seed)
@@ -143,5 +154,6 @@ def run_qnparego(objective, horizon_medians, *, steps=10, n_initial=16, batch_si
         'class_order': space.class_keys, 'horizons': dict(space.horizons), 'dimension': space.dimension,
         'seed': seed, 'steps': steps, 'n_initial': n_initial, 'batch_size': batch_size,
         'algorithm': 'qNParEGO (augmented Chebyshev scalarization + qNoisyExpectedImprovement)',
+        'scalarization_directions': scalarization_directions,
         'objective_convention': '(overhead, negative learning performance), both minimized',
     }

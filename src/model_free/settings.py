@@ -13,7 +13,9 @@ from project_paths import PROJECT_ROOT, source_files, source_name
 import pickle
 import platform
 import tempfile
+import time
 
+import joblib
 import numpy as np
 from tqdm import trange
 
@@ -92,16 +94,35 @@ def source_fingerprint():
 
 
 def atomic_pickle(path, value):
+    """Publish a complete cache, retrying temporary Windows file locks."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix='.tmp')
+    complete = False
     try:
         with os.fdopen(descriptor, 'wb') as stream:
             pickle.dump(value, stream, protocol=pickle.HIGHEST_PROTOCOL)
-        os.replace(temporary, path)
+            stream.flush()
+            os.fsync(stream.fileno())
+        complete = True
+        for attempt in range(10):
+            try:
+                os.replace(temporary, path)
+                return
+            except PermissionError as error:
+                if getattr(error, 'winerror', None) not in (5, 32, 33) or attempt == 9:
+                    error.add_note(
+                        f'The previous cache was not replaced. Complete new data is retained at {temporary}. '
+                        'Close any process holding the checkpoint and rerun the failed cell to resume.')
+                    raise
+                time.sleep(min(0.05 * 2**attempt, 0.5))
     finally:
-        if os.path.exists(temporary):
-            os.unlink(temporary)
+        # Keep a fully written file if replacement fails; never delete the old cache.
+        if not complete:
+            try:
+                os.unlink(temporary)
+            except OSError:
+                pass
 
 
 def cached_call(folder, identity, function):
@@ -134,7 +155,7 @@ def prepare_scenarios(path, *, progress=True):
             output = io.StringIO()
             with redirect_stdout(output):
                 scenario, saved = Generate(params, seed, (5, 3),
-                    path.parent/'Scenario'/name/f'seed_{seed}', protocol='cached_scenario')
+                    path.parent/'Scenario', protocol='cached_scenario')
             generation_logs[name][seed] = output.getvalue()
             groups[name][seed], files[name][seed] = scenario, saved
     counts = {seed: count_triggering_events(s) for seed, s in groups['training'].items()}
@@ -152,9 +173,8 @@ def prepare_scenarios(path, *, progress=True):
                'generation_logs': generation_logs}
     (path.parent/'scenario_setup.json').write_text(
         json.dumps(_jsonable(summary), indent=2, allow_nan=False)+'\n', encoding='utf-8')
-    identities = {role: {seed: {'path': str(p), 'size': p.stat().st_size,
-                                'mtime_ns': p.stat().st_mtime_ns} for seed, p in members.items()}
-                  for role, members in files.items()}
+    identities = {role: {seed: {'scenario_digest': joblib.hash(scenario, hash_name='sha1')}
+                         for seed, scenario in members.items()} for role, members in groups.items()}
     return {**summary, 'scenarios': groups, 'bounds': per_class_bounds, 'payloads': payloads,
             'directory': path.parent, 'parameters_path': path,
             'identity': {'config': {'parameters': params, 'options': options},
@@ -162,21 +182,30 @@ def prepare_scenarios(path, *, progress=True):
 
 
 def reward_bounds(groups, params, options):
-    """Fixed byte/visit upper scales from architecture sizes and exogenous schedules."""
+    """Fixed upload-byte bounds and unit scaling for mean learning performance."""
     classes = class_architectures(params)
     keys = [*classes, *params['channel_freqs']]
     maxima = dict.fromkeys(keys, 1)
+    episode_maxima = dict.fromkeys(keys, 1)
     for scenarios in groups.values():
         for scenario in scenarios.values():
+            interactions = Counter()
             for time, identifiers in scenario['decision_times_dict'].items():
+                interactions.update(i for i in set(identifiers) if i in scenario['subcontrollers_agents'])
                 counts = Counter(tuple(scenario['subcontrollers_agents'][i].MDP_class)
                     for i in set(identifiers) if i in scenario['subcontrollers_agents']
                     and scenario['subcontrollers_agents'][i].upload_instant == time)
                 for key, count in counts.items():
                     maxima[key] = max(maxima[key], count)
+            for identifier, count in interactions.items():
+                agent = scenario['subcontrollers_agents'][identifier]
+                key = tuple(agent.MDP_class)
+                episode_maxima[key] = max(episode_maxima[key], count // agent.episode_length)
             counts = Counter(meta['mdp_class'] for meta in scenario['sr_agents'].values())
             for key, count in counts.items():
                 maxima[key] = max(maxima[key], count)
+                episode_maxima[key] = max(episode_maxima[key], int(np.ceil(
+                    scenario['simulation_params']['sr_upload_frequency'] / options['sr_options']['episode_length'])))
     with _cpu_rng(0, options['cpu_threads']):
         payloads = {key: model_payload_bytes(make_q_network(*key, architecture).get_parameters())+8
                     for key, architecture in classes.items()}
@@ -185,4 +214,4 @@ def reward_bounds(groups, params, options):
                          action_count=len(sr['cca_thresholds_dbm']), action_values=tuple(sr['cca_thresholds_dbm']))
         payload = model_payload_bytes(InstantDQNAgent(config, device='cpu').online_network.state_dict())+8
         payloads.update(dict.fromkeys(params['channel_freqs'], payload))
-    return {k: np.array([maxima[k]*payloads[k], maxima[k]], float) for k in keys}, payloads
+    return {k: np.array([maxima[k]*payloads[k], 1.], float) for k in keys}, payloads

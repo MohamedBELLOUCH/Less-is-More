@@ -20,7 +20,8 @@ from rl_common import resolve_device
 from ns3_backend.experiment import simulate_single_mdp_class, evaluate_policy
 from ns3_backend.scenario import prepare_scenario
 from .transfer_learning import _seeded
-from .paper_metrics import class_paper_metrics
+from .paper_metrics import class_paper_metrics, LEARNING_PERFORMANCE_DEFINITION
+from .learning_performance import combine_learning_performance
 from .coexistence_scenario import single_class_fallback, validate_ap_prop
 from .coexistence_sr import CoexistenceSRController, FrozenPacketSR
 from spatial_reuse_dqn.participation import sr_participation_enabled, sr_overhead_scale
@@ -83,6 +84,7 @@ def collect_rapsova_history(agents, times, prepared):
             continue
         completed = np.asarray(agent.cumulative_rewards_history, float)
         history.append({'identifier':key, 'MDP_class':agent.MDP_class,
+            'AP_ids':tuple(agent.controlled_aps),
             'scheduled_upload_time':agent.upload_instant,
             'scheduled_upload_reached':hasattr(agent,'upload_gate_passed'),
             'upload_gate_passed':getattr(agent,'upload_gate_passed',None),
@@ -151,7 +153,8 @@ def _train_arm(scenario, target, r_threshold, s_threshold, options, seed, times,
         sr_federation_events=sr.federation_events, sr_reward_history=sr.reward_history,
         sr_paper_history=sr.paper_history, rapsova_metrics=r_metrics, sr_metrics=s_metrics,
         total_overhead_bytes=r_metrics['total_overhead_bytes']+s_metrics['total_overhead_bytes'],
-        learning_performance=r_metrics['learning_performance']+s_metrics['learning_performance'])
+        **combine_learning_performance((r_metrics, s_metrics)),
+        learning_performance_definition=LEARNING_PERFORMANCE_DEFINITION)
     if 'sr_participation' in scenario:
         result['sr_participation'] = deepcopy(scenario['sr_participation'])
     result.update(training_duration_metadata(scenario))
@@ -203,6 +206,7 @@ def run_arm(scenario, target, rapsova_threshold, sr_threshold, *, folder, seed=4
     signature['arm'] = arm_key(rapsova_threshold,sr_threshold)
     signature['sr_options'] = sr_options or {}
     signature['training_devices'] = devices
+    signature['learning_performance_definition'] = LEARNING_PERFORMANCE_DEFINITION
     signature['coexistence_sources'] = {p.name:hashlib.sha256(p.read_bytes()).hexdigest()
         for p in source_directory(root, 'experiment_analysis').glob('coexistence*.py')}
     if scenario['simulation_params']['radio_backend'] == 'ns3':

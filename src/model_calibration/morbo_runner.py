@@ -41,7 +41,8 @@ def _positive_integer(value, name, minimum=1):
 
 def run_morbo(objective, horizon_medians, *, steps=10, n_initial=16, batch_size=1,
               n_trust_regions=2, raw_samples=128, reference_point=None, seed=42,
-              fit_maxiter=50, max_model_points=250, cpu_threads=1, progress=True):
+              fit_maxiter=50, max_model_points=250, cpu_threads=1, progress=True,
+              scalarization_directions=None):
     """Optimize a dictionary-valued domain; return archive, Pareto set and HV trace.
 
     ``objective(threshold_sequences)`` must return (overhead, -performance).
@@ -53,6 +54,13 @@ def run_morbo(objective, horizon_medians, *, steps=10, n_initial=16, batch_size=
     between runs. Neither this function nor module imports generate WLAN scenarios.
     """
     space = ThresholdSpace(horizon_medians)
+    if scalarization_directions is not None:
+        scalarization_directions = np.asarray(scalarization_directions, float)
+        if (scalarization_directions.ndim != 2 or scalarization_directions.shape[1] != 2
+                or not len(scalarization_directions) or not np.isfinite(scalarization_directions).all()
+                or np.any(scalarization_directions <= 0)):
+            raise ValueError('Scalarization directions must be finite positive objective pairs')
+        scalarization_directions = scalarization_directions / np.linalg.norm(scalarization_directions, axis=1, keepdims=True)
     if not callable(objective):
         raise TypeError('objective must be callable')
     steps = _positive_integer(steps, 'steps')
@@ -114,6 +122,8 @@ def run_morbo(objective, horizon_medians, *, steps=10, n_initial=16, batch_size=
         state = TRBOState(dim=space.dimension, num_outputs=2, num_objectives=2,
                          bounds=bounds, max_evals=n_initial + steps * batch_size,
                          tr_hparams=parameters)
+        if scalarization_directions is not None:
+            state.register_buffer('discrete_hv_weights', torch.as_tensor(scalarization_directions, dtype=torch.double))
         state.update(X=X_init, Y=Y_init, new_ind=torch.zeros(n_initial, dtype=torch.long))
         state.log_restart_points(X=X_init, Y=Y_init)
         for region in range(n_trust_regions):
@@ -169,6 +179,7 @@ def run_morbo(objective, horizon_medians, *, steps=10, n_initial=16, batch_size=
         'class_order': space.class_keys, 'horizons': dict(space.horizons), 'dimension': space.dimension,
         'seed': seed, 'steps': steps, 'n_initial': n_initial, 'batch_size': batch_size,
         'algorithm': 'MORBO (official pinned implementation)',
+        'scalarization_directions': scalarization_directions,
         'objective_convention': '(overhead, negative learning performance), both minimized',
     }
 

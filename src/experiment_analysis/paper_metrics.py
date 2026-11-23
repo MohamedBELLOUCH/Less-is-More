@@ -1,4 +1,4 @@
-"""Target-class overhead and learning performance (paper Eqs. 30-33).
+"""Shared class upload accounting and positive mean learning performance.
 
 An update is the pair (network parameters, quality) in Eq. 19. We count the
 uncompressed tensor payload plus one float64 quality scalar (8 bytes), without
@@ -11,6 +11,10 @@ from collections.abc import Mapping
 
 import numpy as np
 import torch
+
+
+from .learning_performance import (LEARNING_PERFORMANCE_DEFINITION,
+                                   learning_performance_definition, metrics_from_history)
 
 
 def model_payload_bytes(parameters):
@@ -26,24 +30,14 @@ def model_payload_bytes(parameters):
     raise TypeError(f'Unsupported model payload value: {type(parameters).__name__}')
 
 
-def class_paper_metrics(result, target_class=None, *, event_times=None):
-    """Compute event records and totals for exactly one class, without mutation.
+def class_paper_metrics(result, target_class=None, *, event_times=None, test=None):
+    """Shared metric; retain the historical public name for existing callers.
 
-    Group completed visits by their scheduled upload/trigger time, including
-    non-uploading visits and visits with no completed episodes. Exclude visits
-    truncated before their trigger. Simultaneous visits form a single event.
-
-    At event p>=2: lower is the minimum episode reward at event p-1; upper is
-    max(0, all episode rewards from completed visits through event p). If lower
-    < upper, f_p sums each current visit's mean exp((reward-upper)/(upper-lower)).
-    A visit with no episodes contributes nothing. An empty preceding event has
-    lower=+infinity, so the restricted sum in Eq. 31 is empty and f_p=0.
-
-    total_overhead_bytes sums Eq. 30 over *all* observed events. Eq. 35 instead
-    pairs o_(p-1) with f_p, excluding the final event's upload cost; that distinct
-    overhead is also returned as objective_overhead_bytes for reproducibility.
-    Optional event_times explicitly includes scheduled empty rounds. Empty
-    rounds contribute zero and reset the preceding-event lower reference.
+    Group completed visits by trigger time, including rejected uploads and
+    empty rounds. Exclude visits truncated before their trigger. Learning
+    performance uses persistent client histories and fixed unit exponent scale.
+    Total overhead includes every upload; objective overhead omits the final
+    event to preserve the existing delayed-feedback convention.
     """
     pair = tuple(result['target_class'] if target_class is None else target_class)
     parameters = result['qdb'].QDB[pair][0][0]
@@ -75,38 +69,24 @@ def class_paper_metrics(result, target_class=None, *, event_times=None):
         groups.setdefault(t, []).append((rewards, bool(row['upload_gate_passed'])))
 
     events = []
-    previous_min = float('inf')
-    best_so_far = 0.
-    for p, (t, visits) in enumerate(sorted(groups.items()), start=1):
+    for p, (time, visits) in enumerate(sorted(groups.items()), start=1):
         nonempty = [rewards for rewards, _ in visits if len(rewards)]
-        if nonempty:
-            best_so_far = max(best_so_far, max(float(r.max()) for r in nonempty))
-        eligible = p >= 2 and previous_min < best_so_far
-        performance = (sum(float(np.exp((r - best_so_far) / (best_so_far - previous_min)).mean())
-                           for r in nonempty) if eligible else (0. if p >= 2 else None))
         uploads = sum(uploaded for _, uploaded in visits)
         events.append({
-            'event': p, 'time': t, 'completed_visits': len(visits),
+            'event': p, 'time': time, 'completed_visits': len(visits),
             'visits_with_episodes': len(nonempty),
-            'completed_episodes': sum(len(r) for r in nonempty),
+            'completed_episodes': sum(len(rewards) for rewards in nonempty),
             'uploads': uploads, 'overhead_bytes': uploads * update_bytes,
-            'previous_event_min_reward': previous_min if p >= 2 and np.isfinite(previous_min) else None,
-            'best_reward_so_far': best_so_far,
-            'learning_performance': performance,
-            'contributing_visits': len(nonempty) if eligible else 0,
         })
-        previous_min = min((float(r.min()) for r in nonempty), default=float('inf'))
-    total_performance = sum(e['learning_performance'] for e in events[1:])
-    return {
+    accounting = {
         'target_class': pair, 'model_payload_bytes': model_bytes,
         'quality_payload_bytes': quality_bytes, 'local_update_bytes': update_bytes,
         'triggering_events': len(events),
-        'uploaded_updates': sum(e['uploads'] for e in events),
-        'total_overhead_bytes': sum(e['overhead_bytes'] for e in events),
-        'learning_performance': total_performance,
-        'objective_overhead_bytes': sum(e['overhead_bytes'] for e in events[:-1]),
-        'objective_negative_learning_performance': -total_performance,
-        'contributing_visits': sum(e['contributing_visits'] for e in events),
-        'truncated_visits_excluded': skipped,
-        'events': events,
+        'uploaded_updates': sum(event['uploads'] for event in events),
+        'total_overhead_bytes': sum(event['overhead_bytes'] for event in events),
+        'objective_overhead_bytes': sum(event['overhead_bytes'] for event in events[:-1]),
+        'truncated_visits_excluded': skipped, 'events': events,
     }
+    if test is None:
+        test = result.get('learning_performance_test', False)
+    return metrics_from_history(result['history'], accounting, test=test)

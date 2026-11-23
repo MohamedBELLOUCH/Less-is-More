@@ -3,8 +3,66 @@
 import numpy as np
 
 
+def _bounded_ou_rewards(predicted, episode_count, n_paths, rng, bounds):
+    """Clip episode rewards, evaluating unrepresentable transitions in log space."""
+    bounds = np.asarray(bounds, dtype=float)
+    if bounds.shape != (2,) or not np.isfinite(bounds).all() or not 0 <= bounds[0] < bounds[1]:
+        raise ValueError('reward_bounds must be finite with 0 <= lower < upper')
+    lower, upper = bounds
+    paths = np.empty((n_paths, episode_count), dtype=float)
+    limited = np.zeros_like(paths, dtype=bool)
+    below = above = 0
+    if episode_count:
+        initial = predicted[3]
+        paths[:, 0] = np.clip(initial, lower, upper)
+        limited[:, 0] = (initial < lower) or (initial > upper)
+        below += n_paths * int(initial < lower)
+        above += n_paths * int(initial > upper)
+    if episode_count > 1:
+        log_rate, log_equilibrium, log_volatility = predicted[:3]
+        with np.errstate(over='ignore', under='ignore'):
+            rate = np.exp(log_rate)
+        log_decay = -rate
+        if log_rate > np.log(350.):
+            log_gain, log_variance = 0., -np.log(2.) - log_rate
+        elif log_rate < np.log(np.finfo(float).tiny):
+            log_gain, log_variance = log_rate, 0.
+        else:
+            log_gain = np.log(-np.expm1(-rate))
+            log_variance = np.log(-np.expm1(-2. * rate)) - np.log(2.) - log_rate
+        log_mean, log_std = log_gain + log_equilibrium, log_volatility + .5 * log_variance
+        log_upper = np.log(upper)
+        for episode in range(1, episode_count):
+            noise = rng.standard_normal(n_paths)
+            with np.errstate(divide='ignore', under='ignore'):
+                log_positive = np.logaddexp(log_decay + np.log(paths[:, episode - 1]), log_mean)
+                log_noise = log_std + np.log(np.abs(noise))
+            log_value = np.logaddexp(log_positive, log_noise)
+            negative_noise = noise < 0
+            positive_difference = negative_noise & (log_positive > log_noise)
+            negative_result = negative_noise & (log_positive < log_noise)
+            log_value[negative_noise & ~positive_difference] = -np.inf
+            with np.errstate(divide='ignore', under='ignore'):
+                log_value[positive_difference] = (log_positive[positive_difference]
+                    + np.log(-np.expm1(log_noise[positive_difference] - log_positive[positive_difference])))
+            high = log_value > log_upper
+            low = negative_result | ((log_value < np.log(lower)) if lower > 0 else False)
+            with np.errstate(under='ignore'):
+                paths[:, episode] = np.clip(np.exp(np.minimum(log_value, log_upper)), lower, upper)
+            paths[high, episode] = upper
+            limited[:, episode] = high | low
+            below += int(low.sum())
+            above += int(high.sum())
+    return paths, dict(bounds=tuple(map(float, bounds)), limited_episode_count=int(limited.sum()),
+                       below_minimum=below, above_maximum=above,
+                       limited_path_episode_indices=np.argwhere(limited).tolist(),
+                       unbounded_initial_reward=float(predicted[3]),
+                       rule='clip each episode reward before it feeds later predictions')
+
+
 def simulate_rewards_from_xi(xi, features, episode_count, *, n_paths=1, seed=2026,
-                             simulation_duration=None, episode_end_times=None, residual_covariance=None):
+                             simulation_duration=None, episode_end_times=None, residual_covariance=None,
+                             reward_bounds=None):
     """Exact OU transitions; all four parameters come from x @ Xi.
 
     Evaluate extreme transition coefficients in log space, without clipping Xi
@@ -16,6 +74,8 @@ def simulate_rewards_from_xi(xi, features, episode_count, *, n_paths=1, seed=202
     completed episodes are returned, using the same seeded OU trajectory prefix.
     Optional residual_covariance adds one Gaussian log-target residual per call
     before computing the OU coefficients. Omit it for the legacy Xi-only model.
+    Explicit reward_bounds opt into bounded TEST trajectories and return a
+    reward_limit_audit. Xi and its predicted OU parameters are not modified.
     """
     from numbers import Integral
 
@@ -62,6 +122,12 @@ def simulate_rewards_from_xi(xi, features, episode_count, *, n_paths=1, seed=202
     with np.errstate(over="ignore", under="ignore"):
         rate, equilibrium, volatility = np.exp(predicted[:3])
     initial_reward = float(predicted[3])  # Untransformed fourth target; no observed reward is used.
+    if reward_bounds is not None:
+        paths, audit = _bounded_ou_rewards(predicted, episode_count, n_paths, rng, reward_bounds)
+        lower, upper = np.quantile(paths, [.05, .95], axis=0) if episode_count else (np.empty(0), np.empty(0))
+        return {"paths": paths, "mean": paths.mean(axis=0), "lower": lower, "upper": upper, **timing,
+                "predicted_parameters": np.r_[rate, equilibrium, volatility, initial_reward],
+                "log_ou_parameters": predicted[:3].copy(), 'reward_limit_audit': audit}
     if episode_count > 1:
         ordinary = np.isfinite([rate, equilibrium, volatility]).all() and min(rate, equilibrium, volatility) > 0
         if ordinary:
@@ -85,9 +151,22 @@ def simulate_rewards_from_xi(xi, features, episode_count, *, n_paths=1, seed=202
                 decay = float(np.exp(-rate))
                 log_gain = np.log(-np.expm1(-rate))
                 log_variance_factor = np.log(-np.expm1(-2. * rate)) - np.log(2.) - log_rate
+            log_mean_shift = log_gain + log_equilibrium
+            log_innovation_std = log_volatility + .5 * log_variance_factor
+            log_float_max = np.log(np.finfo(float).max)
+            if max(log_mean_shift, log_innovation_std) > log_float_max:
+                raise FloatingPointError(
+                    'Xi predicts an unrepresentable reward transition: '
+                    f'log(mean shift)={log_mean_shift:.6g}, '
+                    f'log(innovation std)={log_innovation_std:.6g}; '
+                    f'float64 limit={log_float_max:.6g}. '
+                    f'Input features={features.tolist()}; '
+                    f'predicted targets={predicted.tolist()}. '
+                    'The reward forecast diverged; log-space arithmetic cannot '
+                    'represent this transition without changing the model.')
             with np.errstate(over="raise", invalid="raise", under="ignore"):
-                mean_shift = np.exp(log_gain + log_equilibrium)
-                innovation_std = np.exp(log_volatility + .5 * log_variance_factor)
+                mean_shift = np.exp(log_mean_shift)
+                innovation_std = np.exp(log_innovation_std)
     paths = np.empty((n_paths, episode_count), dtype=float)
     if episode_count:
         paths[:, 0] = initial_reward

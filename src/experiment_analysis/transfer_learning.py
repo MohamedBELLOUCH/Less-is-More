@@ -14,6 +14,7 @@ from tqdm.auto import tqdm
 from architectures import architecture_classes, class_architectures, make_q_network
 from cluster_environment import Cluster_Environment
 from experiment_pipeline import Generate, Simulate
+from .learning_performance import LEARNING_PERFORMANCE_DEFINITION, episode_contributions
 
 fixed_mobile_cluster = partial(Generate, protocol='fixed_cluster')
 
@@ -59,21 +60,20 @@ def _seeded(seed):
 
 
 def two_visit_performance(first_rewards, second_rewards):
-    """Paper Eq. 31 for two successive visits, one subcontroller per visit.
-
-    This is f_2 (higher is better), not a reward variance or a new definition of
-    instability. Bounds are computed separately for each comparison branch.
-    """
+    """Score the second visit using the minimum reward across both visits."""
     first, second = (np.asarray(r, dtype=float) for r in (first_rewards, second_rewards))
     if any(r.ndim != 1 or not len(r) or not np.isfinite(r).all() for r in (first, second)):
         raise ValueError('Both visits must contain finite completed episode rewards')
-    lower = float(first.min())
-    upper = max(0., float(first.max()), float(second.max()))
+    lower = min(float(first.min()), float(second.min()))
+    upper = float(second.max())
     eligible = lower < upper
-    scores = np.exp((second - upper) / (upper - lower)) if eligible else np.zeros_like(second)
-    return {'learning_performance': float(scores.mean()),
+    scores = episode_contributions(second, lower, upper)
+    return {'learning_performance': float(scores.mean()) if eligible else 0.,
+            'learning_performance_sum': float(scores.sum()),
+            'learning_performance_count': len(scores) if eligible else 0,
             'episode_scores': scores, 'lower_bound': lower, 'upper_bound': upper,
-            'eligible': eligible}
+            'eligible': eligible,
+            'learning_performance_definition': LEARNING_PERFORMANCE_DEFINITION}
 
 
 def parameter_transfer_audit(result):

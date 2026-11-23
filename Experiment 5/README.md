@@ -2,18 +2,16 @@
 
 Use **[Experiment_5.ipynb](Experiment_5.ipynb)** for the paper. Restart the kernel
 and run top to bottom. The first code cell sets simulation and prediction
-evaluation durations to **200 seconds**, with **five scenarios, five Sobol
+evaluation durations, with **five scenarios, five Sobol
 threshold tuples and five repetitions**. The paper setup is saved in
 `paper_parameters.json`. No full experiment has been executed for this update.
 
-The grid uses breadths **5, 10, 15, 20** and depths **1, 2, 3, 4** only for the
+The grid uses breadths **5, 10, 15, 20** and depths **2, 3, 4, 5** only for the
 displayed classes: **(4,2), (5,3), (8,3), and SR channel 38**.
-Depth 1 has zero previous-reward features, so the existing regression cannot
-identify its history coefficients. These 16 cells are skipped, displayed as
-**N/A**, and excluded from selection. Depths 2-4 require **48 fits** in total.
+All 16 breadth/depth pairs are fitted, giving **64 fits** across the four classes.
+Depth 1 is no longer included.
 Calibration retains **20-40 episodes per RAPSOVA visit** and complete SR rounds;
-the 200-second cap applies to the
-scenario-based comparisons. It does not shorten calibration visits.
+the selected duration applies to the scenario-based comparisons. It does not shorten calibration visits.
 
 The paper's alpha vector is `[10, 2000, 1000, 10, 20, 0.1, 10]`. DQN cutoff 32,
 reward smoothing 10, controller capacity `(8,3)`, the `ns3_matched` Python radio
@@ -22,11 +20,11 @@ within their generated channels; other APs use -81 dBm. Only SR overhead is
 divided by AP_PROP in both real and predicted measurements.
 
 Each common Sobol class sequence has length `max(1, ceil(mean event count))`
-across the five scenarios, with thresholds in `[0,15nm]` or `[0,10]`. A scenario
+across the five scenarios, with thresholds in `[0,60nm]` or `[0,10]`. A scenario
 that outlasts a sequence uses the class maximum. The 125 real training results
-are reused across the 12 fitted calibration pairs. Real runs retain the complete coupled
+are reused across the 16 fitted calibration pairs. Real runs retain the complete coupled
 network; predictions and RMSPE summaries cover only the four displayed classes.
-The 1,500 predicted comparisons use
+The 2,000 predicted comparisons use
 independent seeds from real training and shared random numbers across grid pairs.
 Prediction uses both Xi and Sigma. Its SR activity trace retains the existing
 max-RSSI surrogate approximation. Completed work is cached independently.
@@ -303,7 +301,7 @@ fixed-CCA radio callback, response clock, episode lengths and max-RSSI fallback.
 The source Experiment 1 notebook and metric formulas have not been altered.
 
 The functions `run_real_training(...)` and `run_xi_prediction(...)` return
-`(overhead_bytes, learning_performance_sum_f)`. `return_details=True` returns
+`(overhead_bytes, mean_learning_performance)`. `return_details=True` returns
 histories, the QDB and paper metric events. Prediction uses its own Xi rewards,
 quality state and accepted-model ancestry; it does not read real-run rewards.
 Both use the existing `class_paper_metrics` implementation.
@@ -330,7 +328,7 @@ NaN RMSPE. Real training caches, QDB snapshots and diagnostic reports are under
 - `calibration(breadth, depth, MDP_class)` returns the 4-by-4 Xi matrix for one
   class, using the existing resumable calibration procedure.
 - `F(scenario, MDP_class, sequence)` returns actual class uplink overhead in
-  bytes and learning performance (sum f), using Experiment 1's training loop.
+  bytes and mean learning performance, using Experiment 1's training loop.
 - `F_pred(scenario, MDP_class, Xi, sequence)` returns the same metrics from
   autonomous OU rewards predicted by the explicitly supplied Xi.
 
@@ -409,3 +407,17 @@ left unexecuted, with simple progress bars for calibration and prediction.
 SR calibration jobs are skipped at zero participation; SR error plots show N/A because their reference metrics are zero.
 
 Completed channel-38 SR training publishes compatible global models to `../cache/SR/channel_38`, shared by all notebooks. Experiment 2 and 3 network evaluations reuse the newest trained model when `AP_PROP=0`; the RAPSOVA-only baseline keeps fixed CCA. If none exists, evaluation requests SR training in any notebook first. The chosen file and digest are saved with evaluation and figure data.
+
+
+## TEST model recovery
+
+In Experiment_5.ipynb, TEST=False retains ordinary calibration and Simulate references. TEST=True uses TEST_Xi_matrices.json to generate calibration reward paths through Predict. The existing OU maximum-likelihood fit and regression recover new Xi matrices from those rewards. Source Xi coefficients are not regression targets.
+
+Reference measurements use fresh source-Xi Predict realizations; comparisons use recovered Xi on the same scenarios and threshold sequences. Calibration, reference and comparison random streams are separate. TEST adds no regression residual noise; intrinsic OU randomness remains. Normal mode retains its fitted Sigma. TEST_BOUND_REWARDS applies physical reward limits and records every affected forecast.
+
+The notebook duration controls and five scenarios/tuples/repetitions are retained. Calibration keeps complete visits/rounds; depths are 2, 3, 4, 5. Recovered matrices, selection metadata, caches and figures are stored separately under Results/paper_calibration_error/TEST. Ordinary calibration_results.json remains the source for Calibrate_all_MDP_classes.
+
+Scenario caches retain only the latest complete object, regardless of seed or setup. Current multi-scenario batches remain in memory; their seeds and content digests identify each realization. Editing this notebook runs no experiments.
+
+
+The scenario cell displays completed RAPSOVA episodes and clients with repeated reward-bearing visits, before calibration starts, and saves comparison_coverage.csv. Successful calibration does not imply usable comparison measurements. RMSPE is undefined when every reference value is zero; the figure-data table reports that reason explicitly. More calibration depth cannot repair missing class activity in the comparison scenarios.

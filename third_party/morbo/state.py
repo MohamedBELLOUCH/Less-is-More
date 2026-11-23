@@ -750,17 +750,22 @@ class TRBOState(Module):
         )
 
         # optimize a HV scalarization
-        hv_weights = (
-            sample_hypersphere(
-                d=self.ref_point.shape[-1],
-                n=1,
-                qmc=True,
-                dtype=self.ref_point.dtype,
-                device=self.ref_point.device,
+        if hasattr(self, "discrete_hv_weights"):
+            # Optional paper experiment grid; the default upstream sampler is unchanged.
+            index = torch.randint(len(self.discrete_hv_weights), (1,), device=self.ref_point.device)
+            hv_weights = self.discrete_hv_weights[index].to(self.ref_point).unsqueeze(1)
+        else:
+            hv_weights = (
+                sample_hypersphere(
+                    d=self.ref_point.shape[-1],
+                    n=1,
+                    qmc=True,
+                    dtype=self.ref_point.dtype,
+                    device=self.ref_point.device,
+                )
+                .abs()
+                .unsqueeze(1)
             )
-            .abs()
-            .unsqueeze(1)
-        )
         bounds = torch.zeros(
             2, self.dim, dtype=self.ref_point.dtype, device=self.ref_point.device
         )

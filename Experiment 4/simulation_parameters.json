@@ -7,8 +7,8 @@
   "ap_placement_sigma": 5.0,
   "alpha_2": 4000.0,
   "alpha_3": 4000.0,
-  "alpha_4": 20.0,
-  "alpha_5": 2000.0,
+  "alpha_4": 5.0,
+  "alpha_5": 1000.0,
   "alpha_6": 0.05,
   "alpha_7": 10.0,
   "mobility_field_points": 25,
@@ -82,7 +82,7 @@
   "fixed_cca_dbm": -81.0,
   "experiment": {
     "low_threshold": 0.0,
-    "rapsova_high_multiplier": 15.0,
+    "rapsova_high_multiplier": 60.0,
     "sr_high_threshold": 10.0,
     "max_steps": null,
     "sr_options": {
@@ -111,7 +111,7 @@
       },
       "record_reward_history": false
     },
-    "n_sobol_points": 200,
+    "n_sobol_points": 50,
     "sobol_seed": 2026
   },
   "sr_ap_prop": 0.5

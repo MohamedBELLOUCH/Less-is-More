@@ -17,6 +17,7 @@ from experiment_analysis.single_class import scenario_through_class_horizon
 from experiment_analysis.transfer_learning import _seeded
 from . import diagnostic, results_registry, sr_diagnostic
 from experiment_pipeline import Predict
+from experiment_analysis.learning_performance import combine_learning_performance
 from scenario_duration import simulation_prefix, scenario_duration, resolve_simulation_duration
 
 
@@ -53,7 +54,7 @@ def integer_horizons(horizons):
 
 
 class SurrogateObjective:
-    """Return (total uploaded bytes, total learning performance sum f).
+    """Return (total uploaded bytes, pooled mean learning performance).
 
     A class stops at min(sequence length, available triggering events), without
     an H+1 event or a threshold fallback. Sequences are literal thresholds in
@@ -61,8 +62,8 @@ class SurrogateObjective:
 
     Xi models generate rewards; they do not predict STA-to-AP actions or CCA
     actions. SR's empty-BSS mask therefore retains the calibration diagnostic's
-    max-RSSI approximation over the complete original network. This is a sum of
-    class surrogate objectives, not a packet-level coupled-policy evaluation.
+    max-RSSI approximation over the complete original network. Class surrogate
+    predictions contribute summed upload bytes and pooled mean performance.
     Treat the input scenario as immutable for the lifetime of this object.
     """
 
@@ -210,7 +211,7 @@ class SurrogateObjective:
         sequences, matrices = self._inputs(threshold_sequences, Xi_matrices)
         if not self._prepared:
             self._prepare()
-        metrics = {}
+        metrics, performance_records = {}, []
         for key, native in self.classes.items():
             if not self.used_events[key]:
                 metrics[native] = (0, 0.)
@@ -219,14 +220,16 @@ class SurrogateObjective:
             if isinstance(native, tuple):
                 params = deepcopy(prefix['simulation_params'])
                 params['calibration'] = {'parameter_pairs': [[params['alpha_1'], params['alpha_7']]]}
-                metrics[native] = Predict(
+                predicted = Predict(
                     prefix, {'target_class': native, 'Xi': matrices[key], 'parameters': params},
-                    protocol='rapsova', threshold_sequence=sequences[key], seed=seed, progress=False)
+                    protocol='rapsova', threshold_sequence=sequences[key], seed=seed, progress=False, return_details=True)
             else:
                 with _seeded(seed):
-                    metrics[native] = Predict(
+                    predicted = Predict(
                         prefix, matrices[key], sequences[key], trace=self.traces[key],
-                        protocol='sr', seed=seed, progress=False)
+                        protocol='sr', seed=seed, progress=False, return_details=True)
+            metrics[native] = predicted['metrics']
+            performance_records.append(predicted['paper_metrics'])
         self.last_metrics_by_class = metrics
         return (sum(pair[0] for pair in metrics.values()),
-                float(sum(pair[1] for pair in metrics.values())))
+                combine_learning_performance(performance_records)['learning_performance'])

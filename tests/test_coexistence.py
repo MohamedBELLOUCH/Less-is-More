@@ -58,7 +58,7 @@ class CoexistenceTests(unittest.TestCase):
         self.assertEqual(params['sr_selected_channel'],38)
         self.assertEqual(params['sr_ap_prop'],.5)
         self.assertEqual(target,(5,3))
-        self.assertEqual(controls['rapsova_thresholds'],[0.,225.])
+        self.assertEqual(controls['rapsova_thresholds'],[0.,900.])
         self.assertEqual(controls['sr_thresholds'],[0.,10.])
         self.assertEqual(params['fixed_cca_dbm'],-81.)
         self.assertEqual(controls['evaluation_fixed_cca_dbm'],-62.)

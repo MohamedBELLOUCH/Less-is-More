@@ -46,7 +46,7 @@ class BanditTests(unittest.TestCase):
                 policy.select((5, 3), 0., None)
                 self.assertEqual(policy.agents[(5, 3)].n, 1)  # no cross-scenario credit
                 policy.observe_upload((5, 3), 0.)
-                self.assertEqual(policy.select((5, 3), 1., 1.), 225.)
+                self.assertEqual(policy.select((5, 3), 1., 1.), 900.)
                 policy.observe_upload((5, 3), 0.)
                 self.assertEqual(policy.counts[(5, 3)], 3)
                 self.assertEqual(policy.agents[(5, 3)].n, 1)  # no invented terminal feedback

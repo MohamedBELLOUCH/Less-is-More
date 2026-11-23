@@ -8,6 +8,7 @@ import json
 import pickle
 from pathlib import Path
 import numpy as np
+from scenario_cache import cache_directory, resolve_scenario_path, retain_scenario, save_scenario
 from .single_class import (scenario_duration_complete, single_class_fallback,
                            load_or_generate_experiment_scenario as _load_scenario)
 from response_timing import RESPONSE_TIME_MODEL
@@ -38,7 +39,7 @@ def reuse_sampled_sr_scenario(params, source_path, *, seed, target_class, folder
     channel = params['sr_selected_channel']
     if channel not in params['channel_freqs']:
         raise ValueError('The selected SR channel must exist in the physical deployment')
-    source_path, folder = Path(source_path), Path(folder)
+    source_path, folder = resolve_scenario_path(source_path), cache_directory(folder)
     with source_path.open('rb') as stream:
         source_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
     identity = {'protocol': 'sampled_sr_v1', 'source_sha256': source_hash,
@@ -54,7 +55,7 @@ def reuse_sampled_sr_scenario(params, source_path, *, seed, target_class, folder
         if scenario.get('source_scenario_identity') != identity:
             raise ValueError('The sampled scenario cache does not match its source or AP selection')
         scenario['simulation_params'] = copy.deepcopy(params)
-        return scenario, destination
+        return scenario, retain_scenario(destination)
     with source_path.open('rb') as stream:
         scenario = pickle.load(stream)
     if scenario.get('experiment_seed') != seed or not scenario_duration_complete(scenario, params):
@@ -86,16 +87,13 @@ def reuse_sampled_sr_scenario(params, source_path, *, seed, target_class, folder
     scenario.update(experiment_target_class=tuple(target_class),
                     experiment_generation_signature=generation_signature(params, seed),
                     source_scenario_path=str(source_path.resolve()), source_scenario_identity=identity)
-    temporary = destination.with_suffix('.pkl.tmp')
-    with temporary.open('wb') as stream:
-        pickle.dump(scenario, stream, protocol=pickle.HIGHEST_PROTOCOL)
-    temporary.replace(destination)
-    return scenario, destination
+    destination = save_scenario(scenario, destination)
+    return scenario, retain_scenario(destination)
 
 
 def reuse_single_channel_scenario(params, source_path, *, seed, target_class, folder):
     """Copy the saved deployment, changing only its channel and training settings."""
-    source_path, folder = Path(source_path), Path(folder)
+    source_path, folder = resolve_scenario_path(source_path), cache_directory(folder)
     if len(params['channel_freqs']) != 1:
         raise ValueError('Select exactly one channel for the retained deployment')
     with source_path.open('rb') as stream:
@@ -111,7 +109,7 @@ def reuse_single_channel_scenario(params, source_path, *, seed, target_class, fo
         if scenario.get('source_scenario_identity') != identity:
             raise ValueError('The derived scenario cache does not match its source')
         scenario['simulation_params'] = copy.deepcopy(params)
-        return scenario, destination
+        return scenario, retain_scenario(destination)
     with source_path.open('rb') as stream:
         scenario = pickle.load(stream)
     if scenario.get('experiment_seed') != seed or not scenario_duration_complete(scenario, params):
@@ -135,8 +133,5 @@ def reuse_single_channel_scenario(params, source_path, *, seed, target_class, fo
                     experiment_generation_signature=generation_signature(params, seed),
                     source_scenario_path=str(source_path.resolve()),
                     source_scenario_identity=identity)
-    temporary = destination.with_suffix('.pkl.tmp')
-    with temporary.open('wb') as stream:
-        pickle.dump(scenario, stream, protocol=pickle.HIGHEST_PROTOCOL)
-    temporary.replace(destination)
-    return scenario, destination
+    destination = save_scenario(scenario, destination)
+    return scenario, retain_scenario(destination)

@@ -1,21 +1,18 @@
 # Experiment 4: all frameworks, all MDP classes, all thresholds
 
-Run `objective_spaces.ipynb` from the top in a fresh kernel. Long runs are left for the user.
+Run `objective_spaces.ipynb` from the top. The notebook is prepared for user execution.
 
-- Same retained deployment as Experiment 3: 2000 s, seed 42, all 14 RAPSOVA classes and four generated channels.
-- `SIMULATION_DURATION=500.0`: train each tuple for the first 500 seconds; `None` uses the full retained scenario. Sequence lengths, progress bars, caches and figure data use this cutoff.
-- `AP_PROP=0.5`: sample `ceil(AP_PROP × eligible APs)` per channel, with the same clients for every run. Other APs use −81 dBm.
-- One scrambled Sobol design: first 200 of 256 points over all class sequences. Each class has `max(1, triggering-event count)` coordinates.
-- Upload bounds: `[0,15nm]` for RAPSOVA and `[0,10]` for SR. Every tuple runs real joint training with the same seed.
-- Four square scatter plots: `(4,2)` DQN, `(5,3)` DQA, `(8,3)` AQL and channel 38. Positive learning performance versus class uplink overhead; only SR overhead is divided by `AP_PROP`.
-- Dictionaries and PDFs: `figure_4_1` through `figure_4_4`. Each plotting cell contains its own style and exports with tight, zero-padded bounds.
+- `TEST=False` runs joint training. `TEST=True` uses `Predict` with `../Experiment 5/TEST_Xi_matrices.json`, without regression noise, training or frozen-network evaluation.
+- `TEST_BOUND_REWARDS=True` bounds TEST forecasts using the existing reward model. Per-class limit counts are displayed and saved in `prediction_reward_limits.csv`; detailed records remain in prediction caches and figure dictionaries.
+- `SIMULATION_DURATION` controls the cutoff; `None` uses the full retained scenario. `AP_PROP` samples training APs within each generated channel. Zero disables SR training; other APs retain the fixed CCA threshold.
+- Reuse the latest compatible scenario in `Scenario`. If needed, reuse Experiment 1's deployment when compatible; otherwise generate a new deployment using this experiment's settings, including its alpha values and duration. Only the latest scenario is retained, independently of Experiment 3's cache. All 14 RAPSOVA classes and four SR channel classes participate. Classes with no completed events report zero metrics.
+- Use the same 200 Sobol tuples in both modes: the first 200 of 256 points over every class's complete threshold sequence. Each class has `max(1, triggering-event count)` coordinates. Upload bounds are `[0,60nm]` for RAPSOVA and `[0,10]` for SR.
+- Plot class uplink overhead against learning performance for `(4,2)`, `(5,3)`, `(8,3)` and "Channel 38". The shared learning metric is the average positive exponential, with unit scale ([definition](../docs/learning_performance.md)). Only SR overhead is divided by `AP_PROP`; it is zero at `AP_PROP=0`.
 
-Completed runs resume from `Results/sequence_training_cache`. Caches retain per-event class metrics and applied thresholds; full model and slot histories are not needed for these figures. Stop between runs when possible; an interrupted run restarts. The retained physical scenario cache is shared with Experiment 3. Existing prediction results remain archived, but do not supply these figures.
+`figure_4_1` through `figure_4_4` contain the individual panels. `figure_4_5` combines them horizontally on a 20.8 by 5.3 inch canvas, with one centered legend above and labels (a)-(d) below. Each figure has a data dictionary saved as `.pkl` and a PDF export. All styling stays inside its plotting cell. Tight export includes the raised legend and panel labels.
 
-This section reports training metrics, so no separate frozen-network evaluation is required. Keep the agreed Python `ns3_matched` radio, cutoff 32, beta 10 and Q 10000. No calibrated Xi matrices are required.
+Completed training runs resume from `Results/sequence_training_cache`; TEST predictions resume independently from `Results/sequence_prediction_cache`. Prediction cache keys include the scenario, design, Xi matrices, settings, reward bounds and implementation. Both paths record the thresholds actually applied at each event. Figure bundles and settings are archived under `Results` with distinct training and prediction prefixes.
 
-`AP_PROP=0` disables SR training; training APs keep the configured fixed CCA thresholds. SR overhead and learning performance are zero, so total overhead is RAPSOVA overhead. Rerun from the scenario cell after changing participation.
+Changing `SIMULATION_DURATION` requires rerunning from the threshold-design cell. Changing `TEST`, `AP_PROP` or generation parameters requires rerunning from the settings cell. Compatible scenarios are reused; incompatible settings trigger generation when the scenario cell is executed. No experiment is executed by editing this notebook.
 
-Completed channel-38 SR training publishes compatible global models to `../cache/SR/channel_38`, shared by all notebooks. Experiment 2 and 3 network evaluations reuse the newest trained model when `AP_PROP=0`; the RAPSOVA-only baseline keeps fixed CCA. If none exists, evaluation requests SR training in any notebook first. The chosen file and digest are saved with evaluation and figure data.
-
-After changing `SIMULATION_DURATION`, rerun from the threshold-design cell. The physical deployment is reused. Classes with no completed triggering events in the selected interval report zero metrics; this also permits `AP_PROP=0`. Figures and saved settings retain the requested duration and actual training end time.
+Normal channel-38 SR training publishes compatible global models to `../cache/SR/channel_38`, shared by the other notebooks. TEST does not publish trained models.

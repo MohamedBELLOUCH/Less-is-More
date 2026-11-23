@@ -87,7 +87,7 @@
   "experiment": {
     "rapsova_thresholds": [
       0.0,
-      225.0
+      900.0
     ],
     "sr_thresholds": [
       0.0,

@@ -13,6 +13,7 @@ _PROTOCOLS = {
     'single_channel_scenario': ('experiment_analysis.coexistence_scenario', 'reuse_single_channel_scenario'),
     'sampled_sr_scenario': ('experiment_analysis.coexistence_scenario', 'reuse_sampled_sr_scenario'),
     'multiclass_scenario': ('experiment_analysis.multiclass_scenario', 'retained_multiclass_scenario'),
+    'cached_multiclass_scenario': ('experiment_analysis.multiclass_scenario', 'load_or_generate_multiclass_scenario'),
     'fixed_cluster': ('fixed_cluster', 'fixed_mobile_cluster'),
     'evaluation_cluster': (__name__, 'make_target_evaluation_network'),
     'evaluation_network': ('experiment_analysis.multiclass_evaluation', 'make_evaluation_network'),
@@ -31,12 +32,16 @@ def Generate(parameters, *args, protocol='scenario', **options):
     ``single_channel_scenario``: (parameters, source_path, ...) -> (scenario, path).
     ``sampled_sr_scenario``: (parameters, source_path, ...) -> retained channels, sampled SR clients.
     ``multiclass_scenario``: (parameters, source_path, ...) -> retained deployment, expanded capacity, sampled clients.
+    ``cached_multiclass_scenario``: (parameters, source_path=None, ...) -> compatible cached/source deployment or a new one.
     ``fixed_cluster``: (parameters, num_interactions, ...) -> (environment, times).
     ``evaluation_cluster``: (parameters, target_class, ...) -> environment.
     ``evaluation_network``: (parameters, duration=..., seed=...) -> network.
     ``calibration_geometry`` / ``calibration_cluster`` build calibration inputs.
     ``scenario_batch``: (parameters_path, ...) -> prepared training/evaluation sets.
     ``calibration_scenarios``: (setup, folder, ...) -> sampled scenarios for the calibration-error comparison.
+
+    Scenario caches retain only the latest complete object per cache directory,
+    replacing earlier setups and seeds. Multi-scenario batches remain in memory.
 
     Arguments after parameters retain the selected engine's signature. Select
     the protocol explicitly so changing an input's shape cannot switch models.

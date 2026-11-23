@@ -148,7 +148,7 @@ def uses_cached_sr_policy(result):
     params = result.get('simulation_parameters', {})
     prop = result.get('sr_participation', {}).get('ap_prop', params.get('sr_ap_prop', 1.))
     thresholds = result.get('thresholds')
-    requested = (bool(thresholds.get('sr')) if isinstance(thresholds, dict)
+    requested = (any(v is not None for v in thresholds.get('sr', {}).values()) if isinstance(thresholds, dict)
                  else thresholds[1] is not None if isinstance(thresholds, (tuple, list)) and len(thresholds) == 2
                  else result.get('sr_enabled', False))
     return prop == 0 and requested

@@ -9,6 +9,9 @@ _PROTOCOLS = {
     'rewards': ('model_calibration.prediction', 'simulate_rewards_from_xi'),
     'objective': (__name__, 'predict_objective'),
     'online_policy': (__name__, 'predict_online_policy'),
+    'coexistence': ('experiment_analysis.coexistence_prediction', 'predict_arm'),
+    'multiclass': ('experiment_analysis.coexistence_prediction', 'predict_configuration'),
+    'multiclass_sequences': ('experiment_analysis.sequence_prediction', 'predict_sequence_configuration'),
 }
 
 
@@ -20,9 +23,20 @@ def Predict(scenario, *args, simulation_duration=None, protocol='class', **optio
     ``rapsova`` and ``sr`` retain the full diagnostic interfaces and callbacks.
     ``rewards`` takes (Xi, features, episode_count). ``objective`` and
     ``online_policy`` consume a prepared predictor and reuse its class traces.
+    ``coexistence`` takes (prepared Experiment 2 inputs, RAPSOVA threshold,
+    SR threshold) and returns prediction metrics for the enabled frameworks,
+    without regression noise.
+    ``multiclass`` takes (prepared Experiment 3 inputs, per-class thresholds)
+    and predicts all RAPSOVA/SR class components without regression noise.
+    Setting every threshold of one framework to None disables that framework.
+    ``multiclass_sequences`` replays Experiment 4's complete per-event threshold
+    sequences and caches each TEST result independently from real training.
 
-    Diagnostic metrics retain positive learning performance; optimization
-    adapters remain responsible for the existing negation for minimization.
+    Diagnostic learning performance uses the shared metric with its lower
+    reference covering each client's latest two nonempty candidate visits;
+    the upper reference is the maximum current candidate response.
+    All protocols use mean exp(z), including TEST predictions.
+    Optimization adapters negate that score for minimization.
     Residual covariance is optional: class/diagnostic/reward protocols accept
     residual_covariance=Sigma for the paper's calibrated log-target noise.
     Existing calls without it retain their original random streams.
@@ -81,6 +95,6 @@ def predict_objective(predictor, threshold_sequences, Xi_matrices, *, simulation
     return predictor._predict(threshold_sequences, Xi_matrices, **options)
 
 
-def predict_online_policy(predictor, policy, matrices, **options):
-    """Use Xi rewards for the configured online bandit experiment."""
+def predict_online_policy(predictor, policy, matrices=None, **options):
+    """Use explicit Xi matrices or those already held by a prepared predictor."""
     return predictor._train_policy(policy, matrices, **options)

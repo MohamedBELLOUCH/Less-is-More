@@ -284,8 +284,8 @@ def _save_generated_scenario(scenario):
     scenarios_folder = Path.cwd() / "scenarios"
     scenarios_folder.mkdir(parents=True, exist_ok=True)
     filename = time.strftime("scenario_%Y-%m-%d_%H-%M-%S") + f"_{time.time_ns() % 1000000000:09d}.pkl"
-    with (scenarios_folder / filename).open("wb") as stream:
-        pickle.dump(scenario, stream)
+    from scenario_cache import save_scenario
+    save_scenario(scenario, scenarios_folder / filename)
     return scenario
 
 
@@ -293,7 +293,8 @@ def load_scenario(filename="scenario.pkl"):
     """
     Loads the stored scenario and returns the same elements as decision_times(...).
     """
-    with open(filename, "rb") as f:
+    from scenario_cache import resolve_scenario_path
+    with resolve_scenario_path(filename).open("rb") as f:
         scenario = pickle.load(f)
 
     return scenario
