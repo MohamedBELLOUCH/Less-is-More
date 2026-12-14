@@ -39,10 +39,7 @@ def load_parameters(path, training_backend='python', *, ap_prop=None):
     params['channel_freqs'] = {int(k):v for k,v in params['channel_freqs'].items()}
     params['controller_capacity'] = tuple(params['controller_capacity'])
     params['area_sides'] = tuple(params['area_sides'])
-    if ap_prop is not None:
-        params['sr_ap_prop'] = validate_ap_prop(ap_prop)
-    if 'sr_ap_prop' in params:
-        params['sr_ap_prop'] = validate_ap_prop(params['sr_ap_prop'])
+    params['sr_ap_prop'] = validate_ap_prop(1. if ap_prop is None else ap_prop)
     if training_backend not in ('python','ns3'):
         raise ValueError('TRAINING_BACKEND must be python or ns3')
     params['radio_backend'] = training_backend

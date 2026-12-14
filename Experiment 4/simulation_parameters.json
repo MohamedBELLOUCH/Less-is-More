@@ -2,26 +2,26 @@
   "architecture": "RAPSOVA",
   "zeta_small": 32,
   "zeta_high": 243,
-  "N_APs": 30,
-  "alpha_1": 30.0,
+  "N_APs": 200,
+  "alpha_1": 10.0,
   "ap_placement_sigma": 5.0,
-  "alpha_2": 4000.0,
-  "alpha_3": 4000.0,
-  "alpha_4": 5.0,
-  "alpha_5": 1000.0,
-  "alpha_6": 0.05,
+  "alpha_2": 2000.0,
+  "alpha_3": 1000.0,
+  "alpha_4": 10.0,
+  "alpha_5": 20.0,
+  "alpha_6": 0.1,
   "alpha_7": 10.0,
   "mobility_field_points": 25,
-  "sta_region_side_mean": 5.0,
+  "sta_region_side_mean": 10.0,
   "sta_region_side_variance": 1.0,
   "area_sides": [
-    50,
-    50
+    300,
+    300
   ],
   "time_step": 0.01,
   "sr_enabled": true,
   "sr_time_step": 0.01,
-  "sr_upload_frequency": 10000,
+  "sr_upload_frequency": 1000,
   "ap_base_params": {
     "bandwidth": 40,
     "tx_power": 20,
@@ -52,17 +52,7 @@
   "ns3": {
     "version": "3.45",
     "standard": "802.11be",
-    "command": [
-      "wsl.exe",
-      "--distribution",
-      "Ubuntu",
-      "--user",
-      "limns3",
-      "--",
-      "python3",
-      "/mnt/c/Users/Mohamed2/Documents/Less is More/Code/ns3_backend/launch.py",
-      "/home/limns3/ns-3.45"
-    ],
+    "command": [],
     "cca_sensitivity_dbm": -82.0,
     "cca_ed_dbm": -62.0,
     "noise_figure_db": 7.0,
@@ -79,19 +69,24 @@
   "training_device": "cpu",
   "reward_mode": "shannon_demand_load_v1",
   "coupled_radio": true,
-  "fixed_cca_dbm": -81.0,
+  "fixed_cca_dbm": -82.0,
   "experiment": {
     "low_threshold": 0.0,
-    "rapsova_high_multiplier": 60.0,
+    "rapsova_high_multiplier": 15.0,
     "sr_high_threshold": 10.0,
     "max_steps": null,
     "sr_options": {
       "cca_thresholds_dbm": [
-        -82.0,
-        -72.0,
-        -62.0,
-        -52.0,
-        -42.0
+        -10.0,
+        -20.0,
+        -30.0,
+        -40.0,
+        -50.0,
+        -60.0,
+        -70.0,
+        -80.0,
+        -90.0,
+        -100.0
       ],
       "initial_cca_dbm": -82.0,
       "history_length": 10,
@@ -111,8 +106,8 @@
       },
       "record_reward_history": false
     },
-    "n_sobol_points": 50,
-    "sobol_seed": 2026
-  },
-  "sr_ap_prop": 0.5
+    "n_sobol_points": 200,
+    "sobol_seed": 2026,
+    "n_scenarios": 20
+  }
 }

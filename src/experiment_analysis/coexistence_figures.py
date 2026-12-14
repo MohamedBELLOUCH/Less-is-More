@@ -99,7 +99,9 @@ def performance_figure_data(training_results, measurements, threshold_pairs, *,
             'training_seed': first['seed'], 'target_class': tuple(first['target_class']),
             'sr_participation': deepcopy(first.get('sr_participation')),
             'overhead_adjustment': {
-                'formula': 'RAPSOVA overhead + observed SR overhead / AP_PROP for AP_PROP > 0; RAPSOVA overhead at 0',
+                'formula': ('RAPSOVA overhead + SR overhead'
+                    if first.get('sr_participation', {}).get('ap_prop', 1.) == 1.
+                    else 'RAPSOVA overhead + extrapolated SR overhead'),
                 'ap_prop': first.get('sr_participation', {}).get('ap_prop', 1.),
                 'all_observed_total_bytes': np.array([training_results[key]['total_overhead_bytes'] for key in keys]),
                 'all_observed_sr_bytes': np.array([training_results[key]['sr_metrics']['total_overhead_bytes'] for key in keys]),

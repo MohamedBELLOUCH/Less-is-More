@@ -1,0 +1,215 @@
+{
+  "(4, 2)": {
+    "Sigma": [
+      [
+        0.10222735560392851,
+        0.0005752045910005234,
+        0.06609954040423632,
+        -2.959639710254159e-14
+      ],
+      [
+        0.0005752045910005234,
+        0.00716737014832022,
+        0.0009152765966047264,
+        -4.898156012720659e-16
+      ],
+      [
+        0.06609954040423632,
+        0.0009152765966047264,
+        0.05174244619248637,
+        -1.4059957464539232e-14
+      ],
+      [
+        -2.959639710254159e-14,
+        -4.898156012720659e-16,
+        -1.4059957464539232e-14,
+        1.9576607830421656e-23
+      ]
+    ],
+    "Xi": [
+      [
+        0.001522378093248281,
+        4.711585511009455e-05,
+        -0.0003845135407488332,
+        5.102339780175801
+      ],
+      [
+        -0.003482504511465942,
+        -2.8444037625762895e-05,
+        -0.0009867390798712758,
+        -5.017343824051005
+      ],
+      [
+        -0.012305333348973643,
+        0.15080141207773234,
+        0.11164415400611233,
+        115.09812301208144
+      ],
+      [
+        -0.012305333348973643,
+        0.15080141207773234,
+        0.11164415400611233,
+        115.09812301208144
+      ]
+    ],
+    "breadth": 15,
+    "calibration_directory": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\paper_calibration_error\\TEST\\Calibration\\rapsova\\462d95825e93b9fb5ca8d3388a79af88d1112a81",
+    "combined_rmspe_percent": 31.40660515148139,
+    "comparison": "Predict against Predict",
+    "comparison_count": 125,
+    "depth": 2,
+    "evaluation_duration_s": 1000.0,
+    "framework": "rapsova",
+    "learning_performance_rmspe_percent": 38.376421071826314,
+    "overhead_rmspe_percent": 22.360679774997898,
+    "prediction_only": true,
+    "selection_criterion": "Lowest sqrt((overhead_RMSPE^2 + learning_performance_RMSPE^2) / 2) in the completed sweep",
+    "setup_id": "43b4265a47a2482983b4f18e456a5ebc0e18204e",
+    "simulation_duration_s": 1000.0,
+    "source_matrix_path": "C:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\TEST_Xi_matrices.json",
+    "source_matrix_sha256": "20d092d41233dc84607af02e8cdadbfef06541229295d54d1a844d87ab91439a",
+    "tie_breaker": "Fewest breadth * depth visits, then smaller breadth and depth"
+  },
+  "(5, 3)": {
+    "Sigma": [
+      [
+        0.7717910968918078,
+        7.773049454008295e-05,
+        0.3842532629934652,
+        3.408847411768524e-14
+      ],
+      [
+        7.773049454008295e-05,
+        0.0017587129441268333,
+        -0.0006188632653972006,
+        4.6595838842868976e-17
+      ],
+      [
+        0.3842532629934652,
+        -0.0006188632653972006,
+        0.20949285985342614,
+        1.8265061889129733e-14
+      ],
+      [
+        3.408847411768524e-14,
+        4.6595838842868976e-17,
+        1.8265061889129733e-14,
+        6.812075632789639e-25
+      ]
+    ],
+    "Xi": [
+      [
+        0.0013262060336207996,
+        -2.0782662471498105e-05,
+        -0.0006001893442385407,
+        -0.1921146752588795
+      ],
+      [
+        0.00045330306291115416,
+        3.988628559981231e-05,
+        0.0027894134867152667,
+        0.2694616186381497
+      ],
+      [
+        -0.03320043416297564,
+        0.1786167917695852,
+        0.08317362120070469,
+        144.824988934679
+      ],
+      [
+        -0.03320043416297564,
+        0.1786167917695852,
+        0.08317362120070469,
+        144.824988934679
+      ]
+    ],
+    "breadth": 10,
+    "calibration_directory": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\paper_calibration_error\\TEST\\Calibration\\rapsova\\b48fe5f2cdca619168d9099cc6e7481e9602f40f",
+    "combined_rmspe_percent": 1.3179577343738844,
+    "comparison": "Predict against Predict",
+    "comparison_count": 125,
+    "depth": 2,
+    "evaluation_duration_s": 1000.0,
+    "framework": "rapsova",
+    "learning_performance_rmspe_percent": 1.8638737025860646,
+    "overhead_rmspe_percent": 0.0,
+    "prediction_only": true,
+    "selection_criterion": "Lowest sqrt((overhead_RMSPE^2 + learning_performance_RMSPE^2) / 2) in the completed sweep",
+    "setup_id": "43b4265a47a2482983b4f18e456a5ebc0e18204e",
+    "simulation_duration_s": 1000.0,
+    "source_matrix_path": "C:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\TEST_Xi_matrices.json",
+    "source_matrix_sha256": "20d092d41233dc84607af02e8cdadbfef06541229295d54d1a844d87ab91439a",
+    "tie_breaker": "Fewest breadth * depth visits, then smaller breadth and depth"
+  },
+  "38": {
+    "Sigma": [
+      [
+        1.9687484602353826,
+        -2.1601663257734798e-05,
+        0.9806106166316407,
+        3.6231407232163784e-14
+      ],
+      [
+        -2.1601663257734798e-05,
+        0.000204170791289158,
+        -2.8984571272601373e-05,
+        2.0388244546362725e-17
+      ],
+      [
+        0.9806106166316407,
+        -2.8984571272601373e-05,
+        0.49373200545357576,
+        1.922323806621864e-14
+      ],
+      [
+        3.6231407232163784e-14,
+        2.0388244546362725e-17,
+        1.922323806621864e-14,
+        1.0122078548346259e-24
+      ]
+    ],
+    "Xi": [
+      [
+        0.0016794962397131037,
+        -2.0299453264270887e-05,
+        -0.00028655865642517487,
+        -0.1921146752588797
+      ],
+      [
+        -0.008893112805810765,
+        2.4387951949240927e-05,
+        -0.0033183215059079626,
+        0.2694616186381643
+      ],
+      [
+        -0.0332319928642033,
+        0.1788023939750072,
+        0.08771212024354906,
+        144.824988934679
+      ],
+      [
+        -0.0332319928642033,
+        0.1788023939750072,
+        0.08771212024354906,
+        144.824988934679
+      ]
+    ],
+    "breadth": 5,
+    "calibration_directory": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\Results\\paper_calibration_error\\TEST\\Calibration\\sr\\80664c3af7082c9199799f8b20e5ba67b2a1f1d1",
+    "combined_rmspe_percent": 6.742600225611613,
+    "comparison": "Predict against Predict",
+    "comparison_count": 125,
+    "depth": 4,
+    "evaluation_duration_s": 1000.0,
+    "framework": "sr",
+    "learning_performance_rmspe_percent": 0.1273761977163105,
+    "overhead_rmspe_percent": 9.534625892455923,
+    "prediction_only": true,
+    "selection_criterion": "Lowest sqrt((overhead_RMSPE^2 + learning_performance_RMSPE^2) / 2) in the completed sweep",
+    "setup_id": "43b4265a47a2482983b4f18e456a5ebc0e18204e",
+    "simulation_duration_s": 1000.0,
+    "source_matrix_path": "C:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\TEST_Xi_matrices.json",
+    "source_matrix_sha256": "20d092d41233dc84607af02e8cdadbfef06541229295d54d1a844d87ab91439a",
+    "tie_breaker": "Fewest breadth * depth visits, then smaller breadth and depth"
+  }
+}

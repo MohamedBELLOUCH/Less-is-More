@@ -1,0 +1,9 @@
+Mode,RAPSOVA threshold,SR threshold,Training end (s),RAPSOVA uploads,SR uploads,Cache hit,RAPSOVA device,SR device,RAPSOVA overhead (bytes),SR observed overhead (bytes),SR corrected overhead (bytes),RAPSOVA learning performance,SR learning performance
+Predict,0.0,0.0,1900.0,7,0,False,Xi,,42644,0,0.0,24.856573596124313,0.0
+Predict,225.0,0.0,1900.0,4,0,False,Xi,,24368,0,0.0,25.047126675544973,0.0
+Predict,0.0,10.0,1900.0,7,0,False,Xi,,42644,0,0.0,24.856573596124313,0.0
+Predict,225.0,10.0,1900.0,4,0,False,Xi,,24368,0,0.0,25.047126675544973,0.0
+Predict,0.0,,1900.0,7,0,False,Xi,,42644,0,0.0,24.856573596124313,0.0
+Predict,225.0,,1900.0,4,0,False,Xi,,24368,0,0.0,25.047126675544973,0.0
+Predict,,0.0,1900.0,0,0,False,,,0,0,0.0,0.0,0.0
+Predict,,10.0,1900.0,0,0,False,,,0,0,0.0,0.0,0.0

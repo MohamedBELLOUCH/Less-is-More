@@ -5,6 +5,7 @@ from ._dispatch import dispatch
 _PROTOCOLS = {
     'single_class': (__name__, 'evaluate_threshold_experiment'),
     'coexistence': ('experiment_analysis.coexistence', 'evaluate_arm'),
+    'single_class_tail': ('experiment_analysis.coexistence_evaluation', 'evaluate_single_class_tail'),
     'coexistence_tail': ('experiment_analysis.coexistence_evaluation', 'evaluate_scenario_tail'),
     'multiclass': ('experiment_analysis.multiclass_evaluation', 'evaluate_network'),
     'multiclass_tail': ('experiment_analysis.coexistence_evaluation', 'evaluate_multiclass_tail'),

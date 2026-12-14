@@ -18,6 +18,7 @@ from experiment_pipeline import Generate, Predict
 from model_calibration.objective import SurrogateObjective
 from model_calibration.results_registry import class_key, read_results
 from model_calibration.threshold_space import ThresholdSpace
+from threshold_sequences import maximum_threshold
 from model_calibration.morbo_runner import run_morbo, _cpu_rng
 from model_calibration.qnparego_runner import run_qnparego
 from model_calibration.nsga2_runner import run_nsga2
@@ -50,7 +51,7 @@ def _integer(value, name, minimum=1):
 def _source_digest():
     # Freeze the relevant implementations once, without rereading them between cells.
     root = source_directory(PROJECT_ROOT)
-    names = ['scenario_generation.py', 'response_timing.py', 'architectures.py',
+    names = ['threshold_sequences.py', 'scenario_generation.py', 'response_timing.py', 'architectures.py',
              'experiment_analysis/model_based.py', 'experiment_analysis/paper_metrics.py',
              'experiment_analysis/learning_performance.py',
              'experiment_analysis/horizon_selection.py', 'experiment_analysis/multiclass_scenario.py']
@@ -67,7 +68,7 @@ def _source_digest():
 
 def load_setup(path, *, simulation_duration=2000., scenario_count=20,
                prediction_repetitions=20, optimization_runs=20, optimization_steps=20,
-               reference_tuples=200, ap_prop=.5, seed=42, test=False):
+               reference_tuples=200, ap_prop=1., seed=42, test=False):
     if type(test) is not bool:
         raise ValueError('TEST must be True or False')
     config = json.loads(Path(path).read_text(encoding='utf-8'))
@@ -102,11 +103,12 @@ def load_setup(path, *, simulation_duration=2000., scenario_count=20,
     return setup
 
 
-def load_models(setup, xi_path, sigma_path, *, test_xi_path=None):
+def load_models(setup, xi_path, sigma_path, *, calibration_id=None, test_xi_path=None):
     """Normal: fitted Xi and covariance. TEST: test Xi only, without regression noise."""
     if setup.get('test', False):
-        path = Path(test_xi_path if test_xi_path is not None
-                    else PROJECT_ROOT / 'Experiment 5' / 'TEST_Xi_matrices.json')
+        if test_xi_path is None:
+            raise ValueError('Specify an explicit matrix file for prediction diagnostics.')
+        path = Path(test_xi_path)
         if not path.is_file():
             raise FileNotFoundError(f'TEST requires the Xi matrix file: {path}')
         matrices = read_results(path)
@@ -133,6 +135,15 @@ def load_models(setup, xi_path, sigma_path, *, test_xi_path=None):
     missing = [key for key in required if key not in xi or key not in sigma]
     if missing:
         raise ValueError('Complete the all-class calibration for: ' + ', '.join(missing))
+    if calibration_id is not None:
+        from model_calibration.results_registry import read_selection_metadata
+        metadata = read_selection_metadata(xi_path)
+        for key in required:
+            row = metadata.get(key, {})
+            if (row.get('setup_id') != calibration_id or row.get('prediction_only') is not False
+                    or row.get('comparison') != 'Predict against Simulate'
+                    or row.get('Xi') != xi[key] or row.get('Sigma') != sigma[key]):
+                raise ValueError(f'No matching measured calibration for {key}. Export the current Experiment 5 matrices.')
     for key in required:
         xi[key], sigma[key] = np.asarray(xi[key], float), np.asarray(sigma[key], float)
         if any(a.shape != (4, 4) or not np.isfinite(a).all() for a in (xi[key], sigma[key])):
@@ -224,7 +235,7 @@ class ExpectedPredict:
         self.space = ThresholdSpace(ensemble['horizons'])
         self.engines = {}
         self.run_index, self.stage = run_index, stage
-        self.maxima = {key: float(60 * key[0] * key[1] if isinstance(key, tuple) else 10.)
+        self.maxima = {key: maximum_threshold(key)
                        for key in setup['classes']}
         self.identity = dict(protocol='paper_model_based_v1', setup=setup['id'],
             ensemble=ensemble['id'], models=models['id'], run_index=run_index, stage=stage)
@@ -347,6 +358,12 @@ def _previous_reference(setup, folder):
             continue
         if (previous.get('parameters') != setup['parameters']
                 or previous.get('controls', {}).get('sr_options') != setup['controls']['sr_options']):
+            continue
+        controls = previous.get('controls', {})
+        counts = (controls.get('scenario_count'), controls.get('tuple_count'), controls.get('repetitions'))
+        expected = (setup['controls']['scenario_count'], setup['controls']['reference_tuples'],
+                    setup['controls'].get('simulation_repetitions', setup['controls'].get('prediction_repetitions')))
+        if counts != expected or len(saved.get('references', {})) != np.prod(counts):
             continue
         rows = []
         for result in saved.get('references', {}).values():

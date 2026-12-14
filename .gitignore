@@ -13,6 +13,39 @@ __pycache__/
 tmp/
 *.tmp
 
+# Generated deployments and cached policies
+/scenarios/*.pkl
+**/Scenario/**/*.pkl
+**/Scenarios/**/*.pkl
+target_evaluation_network.pkl
+/cache/SR/**/*.pt
+scenario_cache_cleanup.json
+
+# Replayable runs and intermediate models. Keep plot dictionaries and measurements.
+[Tt]raining_cache/
+sequence_training_cache/
+sequence_prediction_cache/
+training_result.pt
+qdb.pt
+sr_global_models.pt
+/Experiment 1/results/learning_performance_metric/prediction_*/threshold_*.pkl
+/Experiment [23]/results/prediction_*/*/prediction.pkl
+/Experiment [23]/results/prediction_*/*/predicted_result.pkl
+/Experiment [23]/results/prediction_*/*/skipped_evaluation.pkl
+
+# Calibration and optimization working files
+/Experiment 5/Results/calibration_diagnostics/**/Real/*.pt
+/Experiment 5/Results/calibration_diagnostics/**/checkpoint.pkl
+/Experiment 5/Results/paper_calibration_error/**/Training/*.pt
+/Experiment 5/Results/paper_calibration_error/**/Prediction/*.pkl
+/Experiment 5/Results/paper_calibration_error/**/Reference_predictions/*.pkl
+/Experiment 5/Results/paper_calibration_error/**/checkpoint.pkl
+/Experiment 5/Calibration matrices/Checkpoints/**/checkpoint.pkl
+/Experiment 7/Results/Xi_rollouts/
+/Experiment [67]/Results/**/reference_realizations/
+/Experiment [67]/Results/**/evaluations/
+/Experiment 7/Results/model_free/**/case_*/*_training_*.pkl
+
 # Local credentials and machine configuration
 .env
 .env.*
@@ -30,3 +63,6 @@ Thumbs.db
 *.egg-info/
 build/
 dist/
+
+# Local copies of retired illustrative inputs
+/results/legacy_inputs/

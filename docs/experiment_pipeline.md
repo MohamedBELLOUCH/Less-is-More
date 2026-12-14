@@ -41,33 +41,30 @@ The refactor preserves the following existing distinctions:
 
 - Dynamic scenario duration is in seconds. Master-event prefixes, class triggers,
   SR rounds, and diagnostic `H+1` stopping rules keep their separate meanings.
-- Experiment 1 retains its separate evaluation network. Experiments 2 and 3
+- Experiments 1 through 3
   use native frozen evaluation on the final 10 seconds of the training timeline,
   retaining its activity, trajectories and demands, with fresh packet queues.
 - Class diagnostics report `(uploaded_bytes, learning_performance)`.
   Optimization adapters negate performance for minimization. The four
   stages do not add another sign conversion.
-- Experiment 4 trains 200 joint Sobol tuples, with class sequence lengths equal
-  to `max(1, triggering-event count)` and thresholds in `[0,60nm]` / `[0,10]`.
-  Its four plots use class total uplink overhead and shared learning performance;
-  only SR overhead is divided by `AP_PROP`. Experiment 6
-  retains literal `[0, 1]` thresholds; Experiment 7 retains its own scaling.
-- Experiment 7 continues to learn and compare thresholds with Xi feedback. Its
-  UCB/KG rollouts use `Predict`; this refactor does not replace them with physical
-  policy training.
+- Experiment 4 uses a common Sobol design across 20 deployments. Sequence lengths
+  use the ceiling of the mean event count, with a minimum of one. Physical
+  thresholds range from zero to `15*n*m` for RAPSOVA and zero to 10 for SR.
+  All optimizers convert normalized coordinates into these physical ranges.
+- Experiment 7 uses `Simulate` to train policies and measure recommended sequences.
 - The Xi engines accept `4 x 4` matrices. Experiment 5 supplies the fitted Sigma
   through optional `residual_covariance`; older calls retain Xi-only prediction.
   The predictors may allocate network-shaped
   tensors to count payload bytes, but perform no network training or inference.
 
-These are preserved experimental protocols, not new defaults from the paper.
+
 The [metric contracts](model_contracts.md) still define the scientific formulas.
 
 All protocols average eligible exponential contributions across episodes,
-candidate clients, events and classes. Both normal and TEST runs use `exp(z)`.
+candidate clients, events and classes. Simulation and prediction use `exp(z)`.
 The lower reference follows each client's latest two nonempty
 candidate visits; the upper is the current maximum candidate response.
-Both modes record `positive_exponent_episode_mean_unit_v1` as their metric definition.
+Both paths record `positive_exponent_episode_mean_unit_v1` as their metric definition.
 Plot display normalization remains separate from the raw metric.
 See [the metric definition](learning_performance.md) for aggregation and history.
 
@@ -78,27 +75,24 @@ See [the metric definition](learning_performance.md) for aggregation and history
 | `scenario` (default) | `parameters, AP_placement_function=None, *, save=True, ...` | Dynamic scenario dictionary |
 | `cached_scenario` | `parameters, seed, target_class, folder, *, signature_function=None` | `(scenario, saved_path)` |
 | `single_channel_scenario` | `parameters, source_path, *, seed, target_class, folder` | `(scenario, saved_path)` retaining Experiment 1's deployment on one channel |
-| `sampled_sr_scenario` | `parameters, source_path, *, seed, target_class, folder` | `(scenario, saved_path)` retaining generated channels and sampling SR training APs |
-| `multiclass_scenario` | `parameters, source_path, *, seed, folder` | Retained deployment with expanded controller capacity and SR clients sampled per channel |
+| `sampled_sr_scenario` | `parameters, source_path, *, seed, target_class, folder` | `(scenario, saved_path)` using all eligible APs on channel 38 in Experiment 2 |
+| `multiclass_scenario` | `parameters, source_path, *, seed, folder` | Use all eligible APs on their generated channels |
 | `fixed_cluster` | `parameters, num_interactions, num_stas=3, num_aps=3, *, beta=.1, evaluation_duration=0., scenario_duration=None` | `(environment, decision_times)` |
 | `evaluation_cluster` | `parameters, target_class, *, duration=10., seed=1042, fixed_cca_dbm=-82.` | Fixed-membership evaluation environment |
 | `evaluation_network` | `parameters, *, duration=10., seed=1042` | Joint evaluation network with one cluster per RAPSOVA class |
 | `calibration_geometry` | `parameters, n, m, alpha_1, *, rng=None` | Feasible AP/STA-region pairs |
 | `calibration_cluster` | `parameters, pair, cluster_pair, field, episodes` | `(environment, decision_times)` on the class response clock |
 | `scenario_batch` | `parameters_path, *, progress=True` | Experiment 7's prepared scenario groups, horizons, bounds, and provenance |
-| `calibration_scenarios` | `setup, folder, *, progress=True` | Experiment 5's independently seeded scenarios with sampled SR clients |
+| `calibration_scenarios`, `sequence_scenarios` | `setup, folder, *, progress=True` | Independent, seeded deployments for Experiments 4 and 5 |
 
 `scenario` preserves the raw generator's global RNG behavior. `cached_scenario`
 seeds Python, NumPy, and Torch when generating a new scenario, as before. Use
 `save=False` for an in-memory raw scenario. Cache calls still examine the latest
 saved scenario. A successful atomic save removes older objects, including
 incompatible setups and seed-specific entries, leaving one scenario per cache
-directory. Current multi-scenario batches remain in memory. Experiments 2 and 3 use retained
-deployments. Their caches record the source hash and SR sampling settings.
-`sr_ap_prop` selects a seeded sample from `sr_selected_channel` in Experiment 2
-and independently within every channel in Experiments 3 and 4. Physical channel
-assignments are retained. Frozen evaluation uses each trained channel's global
-policy on all its APs. Only SR overhead is divided by the requested proportion.
+directory. Multi-scenario batches remain in memory. Experiment 2 places every
+AP on channel 38. Experiments 3 through 7 preserve generated assignments.
+All eligible APs participate whenever SR is enabled.
 
 ## Simulate
 
@@ -123,11 +117,8 @@ applicable prefix is consumed.
 
 Training caches distinguish shortened runs from full runs. Prepared multiclass
 batches accept the same parameter in `prepare_training`, keeping progress totals
-aligned with training. Experiments 2 and 3 expose `SIMULATION_DURATION` in the
-first code cell. Their `TEST=False` default runs real simulation followed by
-frozen evaluation. `TEST=True` selects Xi predictions without regression noise,
-skips backend setup and evaluation, and uses zero throughput/fairness placeholders
-in the figure dictionaries.
+aligned with training. The standard runs use the complete scenario. Frozen
+evaluation supplies the throughput and fairness values in Experiments 1 to 3.
 
 | Protocol | Primary inputs | Output / engine |
 | --- | --- | --- |
@@ -154,6 +145,7 @@ batching, and fallback thresholds remain engine responsibilities.
 | Protocol | Primary inputs | Measurement |
 | --- | --- | --- |
 | `single_class` (default) | `training_result, environment, duration=..., seed=..., ...` | Frozen target-class policy with preserved backend provenance |
+| `single_class_tail` | `training_result, scenario, parameters, duration=10., max_rssi=False` | Frozen single-class or max-RSSI evaluation with fixed CCA |
 | `coexistence` | `training_result, environment, parameters, ...` | Frozen joint RAPSOVA/SR policy |
 | `coexistence_tail` | `training_result, scenario, parameters, *, duration=10., seed=1042, progress=True` | Frozen joint or standalone policies on the original deployment's final window |
 | `multiclass` | `training_result, network, parameters, ...` | Joint frozen multiclass policy |
@@ -168,10 +160,8 @@ not optimize agents, insert replay transitions, or upload updates. Shannon
 throughput, delivered throughput, and AP-demand fairness keep their existing
 definitions and output keys.
 
-The `coexistence_tail` and `multiclass_tail` protocols end their evaluation window
-at `training_end_time` in the original deployment. A 500-second training run uses
-490-500 seconds for a 10-second evaluation, with the original activity, positions
-and demands. The trained prefix must be at least as long as this evaluation window.
+The three final-window protocols end at `training_end_time`. The paper setup
+uses seconds 1,990 through 2,000 with the original activity, positions and demands.
 
 ## Predict
 
@@ -260,13 +250,13 @@ predicted = Predict(
 
 | Experiment | Execution through the shared stages |
 | --- | --- |
-| 1 | Cached generation, cached single-class simulation, fixed evaluation layout and frozen evaluation; transfer uses shared generation/training |
-| 2 | Retained channels, sampled channel-38 SR training, final-window native evaluation with global SR inference on all channel-38 APs |
-| 3 | Retained deployment with expanded capacity, five joint threshold configurations, per-channel SR sampling, final-window native evaluation |
-| 4 | Retained deployment shared with Experiment 3, per-channel SR sampling, 200 real joint sequence runs and four class plots; no separate frozen evaluation or prediction |
-| 5 | `Experiment_5.ipynb`: 16 calibration pairs, 5 scenarios, 5 Sobol tuples and 5 real/predicted repetitions, with 200-second comparisons and four RMSPE figures |
-| 6 | Cached generation and prepared multiclass prediction inside MORBO/qNParEGO |
-| 7 | Scenario-batch generation; Xi bandit and held-out replays delegate to `Predict` through `XiEnvironment` |
+| 1 | Single-class simulation, short controlled transfer runs and frozen evaluation on the original deployment |
+| 2 | Channel 38 on every AP, two thresholds per framework and frozen final-window evaluation |
+| 3 | All classes with generated channels, joint and single-framework comparisons |
+| 4 | 20 independent scenarios sharing 200 Sobol tuples, four measured objective plots |
+| 5 | 16 fits per class, 20 scenarios, 200 Sobol tuples and 20 paired repetitions over 2,000 seconds |
+| 6 | Calibrated multiclass prediction for MORBO, qNParEGO and NSGA-II |
+| 7 | Simulation feedback for bandits and held-out evaluation of recommended thresholds |
 
 The package is declared in `pyproject.toml`. Notebook source-path discovery and
 editable installation both support it. Imports start no experiment and do not
@@ -287,5 +277,3 @@ Tests cover the stages' real upload/reward paths, threshold scaling, independent
 evaluation, import behavior, notebook wiring, and cache fingerprints alongside
 the existing physical/learning/metric regression suite. Native ns-3 execution
 still has its separate backend checks in `ns3_backend/README.md`.
-
-`AP_PROP` accepts `[0, 1]`. Zero disables SR learners, uploads and surrogate events during the current run. SR-enabled network evaluations reuse the newest compatible trained channel-38 policy from `cache/SR/channel_38`; fixed-CCA baselines remain fixed. SR training overhead stays zero. If no suitable model exists, evaluation asks for SR training in any notebook first.

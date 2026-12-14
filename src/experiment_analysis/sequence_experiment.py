@@ -14,6 +14,7 @@ from .coexistence import _progress_stage
 from .horizon_selection import count_triggering_events
 from .multiclass import load_parameters as load_multiclass_parameters, prepare_training, limit_training_batch, _train
 from scenario_duration import simulation_prefix
+from threshold_sequences import RAPSOVA_PER_STA_AP, SR_MAX_THRESHOLD
 from .transfer_learning import _seeded
 from .paper_metrics import LEARNING_PERFORMANCE_DEFINITION
 from spatial_reuse_dqn.participation import sr_overhead_scale, sr_participation_enabled, validate_ap_prop
@@ -37,8 +38,52 @@ def load_parameters(path, training_backend='python', *, ap_prop=None):
     return params, seed, controls
 
 
+def ensemble_setup(path, simulation_duration=None):
+    """Use a single Sobol design across the independent Experiment 4 deployments."""
+    from scenario_duration import resolve_simulation_duration
+    params, seed, settings = load_parameters(path)
+    count = settings['n_scenarios']
+    if isinstance(count, bool) or not isinstance(count, Integral) or count < 2:
+        raise ValueError('The expected Pareto front needs at least two scenarios.')
+    duration = resolve_simulation_duration(simulation_duration, params['simulation_time_horizon'])
+    controls = dict(settings, seed=seed, scenario_count=count,
+                    tuple_count=settings['n_sobol_points'], simulation_duration=duration)
+    return dict(parameters=params, controls=controls)
+
+
+def ensemble_figure_data(measurements, design, records, setup):
+    """Pair measurements by tuple and scenario. Each class has its own reference."""
+    from .random_pareto_fronts import compute_fronts
+    n = design['n_points']
+    seeds = [record['seed'] for record in records]
+    if len(set(seeds)) != setup['controls']['scenario_count']:
+        raise ValueError('Supply one independent deployment per scenario seed.')
+    figures = {}
+    for i, (framework, target) in enumerate(FIGURE_TARGETS, 1):
+        raw = np.asarray(measurements[target], dtype=float)
+        if raw.shape != (n, len(seeds), 2) or not np.isfinite(raw).all() or np.any(raw < 0):
+            raise ValueError(f'Incomplete or invalid simulation measurements for {target}.')
+        # Preserve positive raw measurements in bytes. Both plotted objectives are minimized.
+        points = raw * np.array([1e-6, -1.])
+        reference = points.max(axis=(0, 1))
+        fronts = compute_fronts(points, n_points=1024, reference_point=reference,
+                                shared_scenarios=True, safety_epsilon=1e-6)
+        name = f'figure_4_{i}'
+        figures[name] = dict(
+            figure_name=name, schema_version=4, framework=framework, target_class=target,
+            learning_performance_definition=LEARNING_PERFORMANCE_DEFINITION,
+            prediction_only=False, scenario_seeds=seeds, design_digest=design['digest'],
+            simulation_parameters=deepcopy(setup['parameters']),
+            simulation_duration=setup['controls']['simulation_duration'],
+            triggering_events=[counts[target] for counts in design['counts_by_scenario']],
+            raw_values=raw, metric_names=('Uplink overhead (bytes)', 'Learning performance'),
+            objectives=('Uplink overhead (MB)', 'Negated learning performance'),
+            realizations=points, **fronts)
+    return figures
+
+
 def build_sequence_design(scenario, *, n_points=200, seed=2026,
-                          rapsova_high_multiplier=60., sr_high_threshold=10.):
+                          rapsova_high_multiplier=RAPSOVA_PER_STA_AP, sr_high_threshold=SR_MAX_THRESHOLD):
     """One joint Sobol point spans every class and every scheduled class event."""
     if isinstance(n_points, bool) or not isinstance(n_points, Integral) or n_points < 1:
         raise ValueError('n_points must be a positive integer')
@@ -130,7 +175,8 @@ def _validate_result(result, batch, sequences):
                 raise ValueError(f'Invalid metrics for class {key}')
 
 
-def run_sequence_configuration(batch, sequences, *, folder, sr_options, progress=True, simulation_duration=None):
+def run_sequence_configuration(batch, sequences, *, folder, sr_options, progress=True,
+                               simulation_duration=None, compact=False):
     """Cache completed runs as metrics and threshold audits, without huge model histories."""
     batch = limit_training_batch(batch, simulation_duration)
     design = batch['design']
@@ -156,7 +202,7 @@ def run_sequence_configuration(batch, sequences, *, folder, sr_options, progress
     devices = {'rapsova': str(resolve_device(batch['scenario']['simulation_params'].get('training_device', 'cpu'))),
                'sr': str(resolve_device(options.get('device', 'cpu'))) if sr_participation_enabled(batch['scenario']) else None}
     signature = deepcopy(batch['signature'])
-    signature.update(protocol='multiclass_sequences_v1', design_digest=design['digest'],
+    signature.update(protocol='multiclass_sequences_v1', compact=compact, design_digest=design['digest'],
                      threshold_sequences={f: [[str(k), list(v)] for k, v in values.items()]
                                           for f, values in canonical.items()},
                      sr_options=options, training_devices=devices)
@@ -181,6 +227,12 @@ def run_sequence_configuration(batch, sequences, *, folder, sr_options, progress
             'learning_performance_definition',
             'threshold_sequences', 'thresholds', 'simulation_duration', 'scenario_duration')
     result = {key: trained[key] for key in keep}
+    if compact:
+        # Keep the class totals and aggregation counts, without duplicating every client history.
+        for framework in ('rapsova', 'sr'):
+            field = f'{framework}_class_metrics'
+            result[field] = {key: {k: v for k, v in metrics.items() if k != 'events'}
+                             for key, metrics in result[field].items()}
     result.update(applied_thresholds=audit, training_devices=devices,
                   training_cache_signature=signature, design_digest=design['digest'], triggering_event_counts=actual_counts)
     _validate_result(result, batch, canonical)

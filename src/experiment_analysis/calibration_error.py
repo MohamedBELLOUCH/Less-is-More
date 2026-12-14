@@ -18,6 +18,7 @@ from model_calibration.objective import SurrogateObjective
 from model_free.settings import atomic_pickle
 from project_paths import PROJECT_ROOT, source_files
 from scenario_duration import resolve_simulation_duration, simulation_prefix
+from threshold_sequences import maximum_threshold
 from .coexistence_scenario import generation_signature, validate_ap_prop
 from spatial_reuse_dqn.participation import sr_overhead_scale
 from .horizon_selection import count_triggering_events
@@ -29,11 +30,34 @@ from .sequence_experiment import (decode_sequence, design_digest, prepare_sequen
 CALIBRATION_CLASSES = tuple(target for _, target in FIGURE_TARGETS)
 
 
-def load_setup(path, *, simulation_duration=200., evaluation_duration=200.,
-               scenario_count=5, tuple_count=5, repetitions=5, ap_prop=.5,
+def calibration_classes(setup):
+    """Use the complete configured grid for fitting, independently of plot selection."""
+    if setup.get('test', {}).get('enabled') or 'calibration' not in setup:
+        return CALIBRATION_CLASSES
+    config, params = setup['calibration'], setup['parameters']
+    classes = config['rapsova']['classes']
+    channels = config['sr']['channels']
+    rapsova_classes = class_architectures(params) if classes == 'all' else map(tuple, classes)
+    sr_channels = params['channel_freqs'] if channels == 'all' else map(int, channels)
+    return (*rapsova_classes, *sr_channels)
+
+
+def load_setup(path, *, simulation_duration=None, evaluation_duration=None,
+               scenario_count=None, tuple_count=None, repetitions=None, ap_prop=1.,
                test=False, test_xi_path=None, test_bound_rewards=True):
     """Load one explicit setup; duration controls affect validation, not OU fitting visits."""
     config = json.loads(Path(path).read_text(encoding='utf-8'))
+    controls = deepcopy(config['experiment'])
+    if simulation_duration is None:
+        simulation_duration = controls['simulation_duration']
+    if evaluation_duration is None:
+        evaluation_duration = controls['evaluation_duration']
+    if scenario_count is None:
+        scenario_count = controls['scenario_count']
+    if tuple_count is None:
+        tuple_count = controls['tuple_count']
+    if repetitions is None:
+        repetitions = controls['repetitions']
     if type(test) is not bool or type(test_bound_rewards) is not bool:
         raise ValueError('TEST and TEST_BOUND_REWARDS must be True or False')
     params = deepcopy(config['simulation_parameters'])
@@ -50,7 +74,6 @@ def load_setup(path, *, simulation_duration=200., evaluation_duration=200.,
     params.update(simulation_time_horizon=duration, sr_ap_prop=validate_ap_prop(ap_prop))
     if params['radio_backend'] != 'python' or params['training_device'] != 'cpu':
         raise ValueError('This calibration comparison uses the shared Python radio on CPU')
-    controls = deepcopy(config['experiment'])
     controls.update(simulation_duration=duration, evaluation_duration=evaluation_duration,
                     scenario_count=int(scenario_count), tuple_count=int(tuple_count), repetitions=int(repetitions))
     if not np.isclose(duration / params['sr_time_step'], round(duration / params['sr_time_step'])):
@@ -72,7 +95,9 @@ def load_setup(path, *, simulation_duration=200., evaluation_duration=200.,
     setup = dict(parameters=params, controls=controls, calibration=deepcopy(config['calibration']))
     setup['test'] = dict(enabled=test, bound_rewards=test_bound_rewards if test else False)
     if test:
-        matrix_path = Path(test_xi_path or PROJECT_ROOT / 'Experiment 5' / 'TEST_Xi_matrices.json').resolve()
+        if test_xi_path is None:
+            raise ValueError('Specify an explicit source matrix file for prediction diagnostics.')
+        matrix_path = Path(test_xi_path).resolve()
         if not matrix_path.is_file():
             raise FileNotFoundError(f'TEST requires source Xi matrices: {matrix_path}')
         matrices = results_registry.read_results(matrix_path)
@@ -89,13 +114,17 @@ def load_setup(path, *, simulation_duration=200., evaluation_duration=200.,
         digest.update(source.read_bytes())
     setup['source_digest'] = digest.hexdigest()
     available = set(class_architectures(params)) | set(params['channel_freqs'])
-    missing = [target for target in CALIBRATION_CLASSES if target not in available]
+    targets = calibration_classes(setup)
+    if len(set(targets)) != len(targets) or set(targets) - available:
+        raise ValueError('Calibration classes must be unique and supported by the deployment.')
+    missing = [target for target in CALIBRATION_CLASSES if target not in targets]
     if missing:
         raise ValueError(f'The paper calibration setup must include the displayed classes: {missing}')
     # Validate fitting at depth >= 2; an explicitly requested depth 1 remains N/A.
     validation_depth = next((depth for depth in controls['depths'] if depth >= 2),
                             max(2, 4 // controls['breadths'][0] + 1))
-    for framework, target in FIGURE_TARGETS:
+    for target in targets:
+        framework = 'rapsova' if isinstance(target, tuple) else 'sr'
         candidate = calibration_parameters(setup, framework, target, controls['breadths'][0], validation_depth)
         (rapsova if framework == 'rapsova' else sr).validate_parameters(candidate)
     return setup
@@ -149,7 +178,10 @@ def build_design(records, setup):
         raise ValueError('Prepare the complete scenario collection with the same class set')
     classes = tuple(counts[0])
     lengths = {k: max(1, int(np.ceil(np.mean([row[k] for row in counts])))) for k in classes}
-    maxima = {k: float(60*k[0]*k[1] if isinstance(k, tuple) else 10.) for k in classes}
+    maxima = {k: maximum_threshold(k) for k in classes}
+    if 'rapsova_high_multiplier' in c:
+        maxima = {k: c['rapsova_high_multiplier'] * k[0] * k[1] if isinstance(k, tuple)
+                  else c['sr_high_threshold'] for k in classes}
     slices, offset = {}, 0
     for key, length in lengths.items():
         slices[key], offset = (offset, offset+length), offset+length
@@ -166,7 +198,7 @@ def build_design(records, setup):
 
 def comparison_coverage(records, setup):
     """Inspect completed RAPSOVA episodes and repeat-client histories without training."""
-    targets = tuple(target for target in CALIBRATION_CLASSES if isinstance(target, tuple))
+    targets = tuple(target for target in calibration_classes(setup) if isinstance(target, tuple))
     rows = []
     for record in records:
         scenario = simulation_prefix(record['scenario'], setup['controls']['simulation_duration'])
@@ -222,14 +254,14 @@ def scenario_design(scenario, shared, duration):
 
 
 def calibrate_grid(setup, folder, *, progress=True, reference_scenario=None):
-    """Sweep only the four displayed classes, preserving completed jobs and failures."""
+    """Sweep all configured classes, preserving completed jobs and failures."""
     if setup.get('test', {}).get('enabled', False):
         from .calibration_prediction import calibrate_grid_from_predictions
         return calibrate_grid_from_predictions(
             setup, folder, reference_scenario=reference_scenario, progress=progress)
     folder = Path(folder)
     c = setup['controls']
-    jobs = [(b, d, key) for b in c['breadths'] for d in c['depths'] for key in CALIBRATION_CLASSES]
+    jobs = [(b, d, key) for b in c['breadths'] for d in c['depths'] for key in calibration_classes(setup)]
     calibrated = {(b, d): {} for b in c['breadths'] for d in c['depths']}
     for breadth, depth, key in tqdm(jobs, desc='Calibration models', unit='model', disable=not progress):
         framework = 'rapsova' if isinstance(key, tuple) else 'sr'
@@ -282,10 +314,18 @@ def simulate_references(records, design, setup, folder, *, progress=True):
                     seed = seed_for(setup, 2, *key)
                     batch = dict(base, seed=seed, signature=dict(base['signature'], seed=seed))
                     result = Simulate(batch, sequences, protocol='multiclass_sequences', folder=folder,
-                        sr_options=c['sr_options'], simulation_duration=c['simulation_duration'], progress=False)
-                    references[key] = {field: deepcopy(result[field]) for field in (
-                        'rapsova_class_metrics', 'sr_class_metrics', 'training_end_time',
-                        'simulation_duration', 'seed', 'training_cache_path', 'sr_participation')}
+                        sr_options=c['sr_options'], simulation_duration=c['simulation_duration'], progress=False,
+                        compact=True)
+                    references[key] = {field: result[field] for field in (
+                        'training_end_time', 'simulation_duration', 'seed', 'training_cache_path')}
+                    references[key]['sr_participation'] = scenario['sr_participation']
+                    for framework in ('rapsova', 'sr'):
+                        field = f'{framework}_class_metrics'
+                        references[key][field] = {
+                            target: {k: metric[k] for k in ('total_overhead_bytes', 'learning_performance',
+                                'learning_performance_count', 'learning_performance_sum',
+                                'learning_performance_definition')}
+                            for target, metric in result[field].items()}
                     bar.update(1)
     return references
 
@@ -304,17 +344,26 @@ def _cached(path, identity, calculate):
     return result
 
 
-def predict_comparisons(records, design, calibrations, setup, folder, *, progress=True, reference=False):
+def predict_comparisons(records, design, calibrations, setup, folder, *, progress=True,
+                        reference=False, compact=False):
     """Compare fitted Xi with training or independent source-Xi realizations."""
     c, predictions = setup['controls'], {}
+    targets, setup_id = calibration_classes(setup), setup_digest(setup)
     test = setup.get('test', {}).get('enabled', False)
+    if compact:
+        if test or reference:
+            raise ValueError('Compact storage requires a Simulate reference and fitted predictions.')
+        if [r['index'] for r in records] != list(range(c['scenario_count'])):
+            raise ValueError('Prepare all deployments in scenario order before predicting.')
+        predictions = dict(format='paired_metrics_v1', values={}, failures={}, targets=targets,
+                           setup_id=setup_id, design_digest=design['digest'])
     if reference and not test:
         raise ValueError('Predict references are only used in TEST mode')
     pairs = [(0, 0)] if reference else [(b, d) for b in c['breadths'] for d in c['depths']]
     if reference:
         calibrations = {(0, 0): {
             target: dict(status='complete', error='', Xi=setup['test']['matrices'][results_registry.class_key(target)])
-            for target in CALIBRATION_CLASSES}}
+            for target in targets}}
     preparation_depth = next((depth for depth in c['depths'] if depth >= 2),
                              max(2, 4 // c['breadths'][0] + 1))
     total = len(records)*design['n_points']*c['repetitions']*len(pairs)
@@ -325,7 +374,7 @@ def predict_comparisons(records, design, calibrations, setup, folder, *, progres
             local = scenario_design(scenario, design, c['evaluation_duration'])
             scenario_digest = joblib.hash(scenario, hash_name='sha1')
             sr_params = calibration_parameters(setup, 'sr', 38, c['breadths'][0], preparation_depth)
-            horizons = {key: count if key in CALIBRATION_CLASSES else 0
+            horizons = {key: count if key in targets else 0
                         for key, count in local['event_counts'].items()}
             prepared = SurrogateObjective(scenario, horizons, sr_params,
                                            simulation_duration=c['evaluation_duration'])
@@ -333,22 +382,41 @@ def predict_comparisons(records, design, calibrations, setup, folder, *, progres
             reward_bounds = {}
             if test and setup['test']['bound_rewards']:
                 from model_calibration.prediction_limits import test_reward_bounds
-                reward_bounds = test_reward_bounds(scenario, CALIBRATION_CLASSES, c['sr_options'])
+                reward_bounds = test_reward_bounds(scenario, targets, c['sr_options'])
             for pair in pairs:
+                calibration_id = joblib.hash(calibrations[pair], hash_name='sha1')
+                if compact:
+                    # Each block holds all tuples and repetitions for a single scenario and fit.
+                    signature = joblib.hash((setup_id, design['digest'], local['digest'], scenario_digest,
+                                             record['index'], pair, calibration_id), hash_name='sha1')
+                    path = Path(folder) / f'block_{signature}.pkl'
+                    block_key = (pair, record['index'])
+                    shape = (design['n_points'], c['repetitions'], len(targets), 2)
+                    if path.is_file():
+                        with path.open('rb') as stream:
+                            saved = pickle.load(stream)
+                        if saved['signature'] != signature or saved['values'].shape != shape:
+                            raise ValueError('Mismatched calibration prediction block.')
+                        predictions['values'][block_key] = saved['values']
+                        predictions['failures'][block_key] = saved['failures']
+                        bar.update(shape[0] * shape[1])
+                        continue
+                    block = np.empty(shape, dtype=float)
+                    failures = {}
                 for index in range(design['n_points']):
                     sequences = decode_sequence(local, index)
                     for repetition in range(c['repetitions']):
                         key = (record['index'], index, repetition)
                         # Calibration, reference and comparison phases use distinct streams.
                         seed = seed_for(setup, 2 if reference else 3, *key)
-                        identity = dict(setup=setup_digest(setup), design=design['digest'], scenario=record['seed'],
+                        identity = dict(setup=setup_id, design=design['digest'], scenario=record['seed'],
                                         scenario_digest=scenario_digest, reference=reference,
                                         local_design=local['digest'], key=key, seed=seed,
-                                        targets=CALIBRATION_CLASSES, reward_bounds=reward_bounds,
-                                        calibration={target: calibrations[pair][target] for target in CALIBRATION_CLASSES})
+                                        targets=targets, reward_bounds=reward_bounds,
+                                        calibration=calibration_id)
                         def calculate():
                             measured = {}
-                            for native in CALIBRATION_CLASSES:
+                            for native in targets:
                                 name = results_registry.class_key(native)
                                 fit = calibrations[pair][native]
                                 if not prepared.used_events[name] and fit['status'] != 'invalid':
@@ -378,8 +446,13 @@ def predict_comparisons(records, design, calibrations, setup, folder, *, progres
                                 except (ValueError, RuntimeError, FloatingPointError, OverflowError) as error:
                                     measured[native] = dict(metrics=(np.nan, np.nan), status='prediction failed', error=str(error))
                             return measured
-                        measured = _cached(folder, identity, calculate)
-                        if reference:
+                        measured = calculate() if compact else _cached(folder, identity, calculate)
+                        if compact:
+                            block[index, repetition] = [measured[t]['metrics'] for t in targets]
+                            for target, row in measured.items():
+                                if row['status'] == 'prediction failed':
+                                    failures[index, repetition, target] = row['error']
+                        elif reference:
                             run = dict(mode='xi_prediction', seed=seed,
                                 training_end_time=c['simulation_duration'], simulation_duration=c['simulation_duration'],
                                 sr_participation=deepcopy(scenario['sr_participation']),
@@ -399,11 +472,15 @@ def predict_comparisons(records, design, calibrations, setup, folder, *, progres
                         else:
                             predictions[pair, key] = measured
                         bar.update(1)
+                if compact:
+                    atomic_pickle(path, dict(signature=signature, values=block, failures=failures))
+                    predictions['values'][block_key] = block
+                    predictions['failures'][block_key] = failures
     return predictions
 
 
 def error_data(references, predictions, calibrations, design, setup):
-    """Component-wise errors for the displayed classes, with zero/missing counts."""
+    """Component-wise errors for every calibrated class, with zero/missing counts."""
     c = setup['controls']
     keys = [(s, t, r) for s in range(c['scenario_count']) for t in range(c['tuple_count'])
             for r in range(c['repetitions'])]
@@ -413,12 +490,19 @@ def error_data(references, predictions, calibrations, design, setup):
     if any((run.get('mode') == 'xi_prediction') != test for run in references.values()):
         raise ValueError('TEST changed; regenerate the reference and comparison runs')
     pairs = [(b, d) for b in c['breadths'] for d in c['depths']]
-    if set(predictions) != {(pair, key) for pair in pairs for key in keys}:
+    compact = predictions.get('format') == 'paired_metrics_v1'
+    if compact:
+        if (predictions['setup_id'] != setup_digest(setup) or predictions['design_digest'] != design['digest']
+                or predictions['targets'] != calibration_classes(setup)
+                or set(predictions['values']) != {(pair, i) for pair in pairs for i in range(c['scenario_count'])}):
+            raise ValueError('Incomplete prediction blocks or mismatched calibration setup.')
+    elif len(predictions) != len(pairs) * len(keys) or any(
+            (pair, key) not in predictions for pair in pairs for key in keys):
         raise ValueError('Complete all prediction jobs before preparing figures')
     if any(r['training_end_time'] != c['simulation_duration'] for r in references.values()):
         raise ValueError('Reference runs must cover the selected comparison duration')
     summaries = {}
-    for target in CALIBRATION_CLASSES:
+    for target in calibration_classes(setup):
         framework = 'rapsova' if isinstance(target, tuple) else 'sr'
         scale = sr_overhead_scale(setup['parameters']['sr_ap_prop']) if framework == 'sr' else 1.
         real = np.array([[references[key][f'{framework}_class_metrics'][target][field]
@@ -430,9 +514,15 @@ def error_data(references, predictions, calibrations, design, setup):
         records, predicted_arrays, observed_predictions = {}, {}, {}
         for b, d in pairs:
             fit = calibrations[b, d][target]
-            values = np.array([predictions[(b, d), key][target]['metrics'] for key in keys], dtype=float)
-            observed_predictions[b, d] = values.copy()
-            values[:, 0] *= scale
+            if compact:
+                column = predictions['targets'].index(target)
+                values = np.concatenate([predictions['values'][(b, d), i][:, :, column, :]
+                                         for i in range(c['scenario_count'])]).reshape(len(keys), 2)
+            else:
+                values = np.array([predictions[(b, d), key][target]['metrics'] for key in keys], dtype=float)
+            observed_predictions[b, d] = values if scale == 1. else values.copy()
+            if scale != 1.:
+                values[:, 0] *= scale
             predicted_arrays[b, d] = values
             row = dict(Breadth=b, Depth=d, Status='evaluated', Detail='')
             for component, label in enumerate(('Overhead', 'Learning performance')):
@@ -520,3 +610,34 @@ def export_best(figures, path):
     if selections:
         results_registry.save_selection_metadata(selections, path)
     return chosen
+
+
+def selected_models(setup, registry):
+    """Only accept independently selected, current Simulate-based calibration records."""
+    records = results_registry.read_selection_metadata(registry)
+    setup_id = setup_digest(setup)
+    selected = {}
+    for key in calibration_classes(setup):
+        name = results_registry.class_key(key)
+        row = records.get(name, {})
+        if (row.get('setup_id') == setup_id and row.get('prediction_only') is False
+                and row.get('comparison') == 'Predict against Simulate'
+                and np.isfinite(row['combined_rmspe_percent'])):
+            selected[name] = row
+    return selected
+
+
+def export_selected_models(setup, registry, folder):
+    """Write exactly the selected Xi and residual covariance for each MDP class."""
+    selected = selected_models(setup, registry)
+    missing = [results_registry.class_key(k) for k in calibration_classes(setup)
+               if results_registry.class_key(k) not in selected]
+    if missing:
+        raise ValueError('Missing current finite calibration results for ' + ', '.join(missing)
+                         + '. Check the Experiment 5 coverage and calibration status.')
+    folder = Path(folder)
+    for field in ('Xi', 'Sigma'):
+        results_registry.save_matrices({key: row[field] for key, row in selected.items()},
+                                       folder / f'{field}_by_class.json')
+    results_registry.save_selection_metadata(selected, folder / 'Xi_by_class.json')
+    return selected

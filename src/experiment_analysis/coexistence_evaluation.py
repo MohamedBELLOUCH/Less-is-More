@@ -242,7 +242,9 @@ def evaluate_scenario_tail(result, scenario, params, *, duration=10., seed=1042,
         'evaluation_ap_demand_loads_mbps': loads, 'cluster_jain_indices': cluster_fairness,
         'actual_association_ap_ids': associations, 'inference_history': inference_history,
         'sr_inference_history': deepcopy(sr.history) if sr is not None else [],
-        'packet_delivery': {'mean_delivered_throughput_per_sta_mbps': float(delivered_means.mean()),
+        'packet_delivery': {'evaluation_start_time': window['source_start_time'],
+                            'evaluation_end_time': window['source_end_time'],
+                            'mean_delivered_throughput_per_sta_mbps': float(delivered_means.mean()),
                             'sta_delivered_throughputs_mbps': delivered,
                             'evaluation_mean_delivered_throughputs_mbps': delivered_means,
                             'total_delivered_bits': float(delivered.sum() * dt * 1e6),
@@ -261,6 +263,14 @@ def evaluate_scenario_tail(result, scenario, params, *, duration=10., seed=1042,
         'radio_backend': 'ns3', 'evaluation_backend': 'ns3',
         'training_backend': result['simulation_parameters']['radio_backend'], 'ns3_runtime': runtime,
     }
+
+
+def evaluate_single_class_tail(result, scenario, params, *, max_rssi=False, **options):
+    """Replay the original deployment with SR disabled and one optional frozen RAPSOVA class."""
+    policy = dict(result, sr_enabled=False, rapsova_enabled=not max_rssi,
+                  configuration_name='Max-RSSI' if max_rssi else f"Frozen threshold {result['threshold']:g}")
+    return evaluate_scenario_tail(policy, scenario, dict(params, fixed_cca_dbm=result['fixed_cca_dbm']),
+                                  target_classes=[result['target_class']], **options)
 
 
 def evaluate_multiclass_tail(result, scenario, params, *, duration=10., seed=1042, progress=True, sr_cache_dir=None):

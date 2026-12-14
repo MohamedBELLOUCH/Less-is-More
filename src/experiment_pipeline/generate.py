@@ -20,6 +20,7 @@ _PROTOCOLS = {
     'calibration_geometry': ('model_calibration.geometry', 'generate_cluster_pairs'),
     'calibration_cluster': ('model_calibration.rapsova', 'make_cluster'),
     'scenario_batch': ('model_free.settings', 'prepare_scenarios'),
+    'sequence_scenarios': ('experiment_analysis.calibration_error', 'generate_scenarios'),
     'calibration_scenarios': ('experiment_analysis.calibration_error', 'generate_scenarios'),
 }
 
@@ -38,7 +39,7 @@ def Generate(parameters, *args, protocol='scenario', **options):
     ``evaluation_network``: (parameters, duration=..., seed=...) -> network.
     ``calibration_geometry`` / ``calibration_cluster`` build calibration inputs.
     ``scenario_batch``: (parameters_path, ...) -> prepared training/evaluation sets.
-    ``calibration_scenarios``: (setup, folder, ...) -> sampled scenarios for the calibration-error comparison.
+    ``sequence_scenarios`` / ``calibration_scenarios``: (setup, folder, ...) -> seeded deployments for a shared design.
 
     Scenario caches retain only the latest complete object per cache directory,
     replacing earlier setups and seeds. Multi-scenario batches remain in memory.

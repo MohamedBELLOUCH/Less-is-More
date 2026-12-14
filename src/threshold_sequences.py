@@ -6,6 +6,18 @@ from numbers import Integral, Real
 import numpy as np
 
 
+RAPSOVA_PER_STA_AP = 15.0
+SR_MAX_THRESHOLD = 10.0
+
+
+def maximum_threshold(mdp_class):
+    """Upper bound in reward units for a RAPSOVA pair or an SR channel."""
+    if isinstance(mdp_class, tuple):
+        n, m = mdp_class
+        return RAPSOVA_PER_STA_AP * n * m
+    return SR_MAX_THRESHOLD
+
+
 def validate_threshold_sequences(scenario, threshold_sequences):
     """Copy one finite numeric sequence per class, independent of scenario duration."""
     params = scenario["simulation_params"]

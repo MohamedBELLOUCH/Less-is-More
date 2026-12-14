@@ -33,19 +33,26 @@ def load_or_generate_experiment_scenario(params, seed, target_class, folder):
     return _load_scenario(params, seed, target_class, folder, signature_function=generation_signature)
 
 
-def reuse_sampled_sr_scenario(params, source_path, *, seed, target_class, folder):
-    """Retain generated channels and sample SR clients once, independently of training."""
+def reuse_sampled_sr_scenario(params, source_path, *, seed, target_class, folder,
+                              original_channels=None):
+    """Sample SR clients, rebuilding a missing deployment before any channel override."""
     prop = validate_ap_prop(params['sr_ap_prop'])
     channel = params['sr_selected_channel']
     if channel not in params['channel_freqs']:
         raise ValueError('The selected SR channel must exist in the physical deployment')
-    source_path, folder = resolve_scenario_path(source_path), cache_directory(folder)
-    with source_path.open('rb') as stream:
-        source_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
+    folder = cache_directory(folder)
+    physical = dict(params, channel_freqs=original_channels or params['channel_freqs'])
+    source_hash = None
+    if source_path is not None:
+        source_path = resolve_scenario_path(source_path)
+        with source_path.open('rb') as stream:
+            source_hash = hashlib.file_digest(stream, 'sha256').hexdigest()
     identity = {'protocol': 'sampled_sr_v1', 'source_sha256': source_hash,
                 'generation': generation_signature(params, seed), 'target_class': list(target_class),
                 'channel': channel, 'ap_prop': prop, 'selection_seed': int(seed),
                 'background_cca_dbm': float(params['fixed_cca_dbm'])}
+    if original_channels is not None:
+        identity['original_channels'] = original_channels
     key = hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest()
     folder.mkdir(parents=True, exist_ok=True)
     destination = folder / f'sampled_sr_{key}.pkl'
@@ -56,20 +63,36 @@ def reuse_sampled_sr_scenario(params, source_path, *, seed, target_class, folder
             raise ValueError('The sampled scenario cache does not match its source or AP selection')
         scenario['simulation_params'] = copy.deepcopy(params)
         return scenario, retain_scenario(destination)
-    with source_path.open('rb') as stream:
-        scenario = pickle.load(stream)
-    if scenario.get('experiment_seed') != seed or not scenario_duration_complete(scenario, params):
-        raise ValueError('Retain Experiment 1\'s seed and complete duration')
-    original = generation_signature(scenario['simulation_params'], seed)['parameters']
-    requested = generation_signature(params, seed)['parameters']
-    differences = [name for name in original.keys() | requested.keys() if original.get(name) != requested.get(name)]
-    if differences:
-        raise ValueError(f'Retain Experiment 1 physical settings, including channels; differing fields: {differences}')
+    if source_path is not None:
+        with source_path.open('rb') as stream:
+            scenario = pickle.load(stream)
+        compatible = (scenario_duration_complete(scenario, physical) and
+                      generation_signature(scenario['simulation_params'], scenario.get('experiment_seed'))
+                      == generation_signature(physical, seed))
+        if not compatible:
+            if original_channels is None:
+                raise ValueError('Retain Experiment 1 physical settings, seed and complete duration')
+            print('Incompatible Experiment 1 scenario. Using Experiment 2 settings.')
+            return reuse_sampled_sr_scenario(params, None, seed=seed, target_class=target_class,
+                                             folder=folder, original_channels=original_channels)
+    else:
+        from experiment_pipeline import Generate
+        from .transfer_learning import _seeded
+        with _seeded(seed):
+            scenario = Generate(copy.deepcopy(physical), save=False)
+        if not scenario_duration_complete(scenario, physical):
+            raise RuntimeError('Generated scenario did not cover the requested duration.')
+        scenario['experiment_seed'] = seed
+    if physical['channel_freqs'] != params['channel_freqs']:
+        if len(params['channel_freqs']) != 1:
+            raise ValueError('A channel override requires exactly one channel.')
+        for ap in scenario['APs']:
+            ap.central_freq = params['channel_freqs'][channel]
     eligible = sorted(ap.ap_id for ap in scenario['APs'] if ap_channel(ap, params) == channel)
     if not eligible and prop:
         raise ValueError(f'No generated AP operates on channel {channel}')
     count = int(np.ceil(prop * len(eligible)))
-    selected = tuple(sorted(map(int, np.random.default_rng(seed).permutation(eligible)[:count])))
+    selected = tuple(eligible) if prop == 1 else tuple(sorted(map(int, np.random.default_rng(seed).permutation(eligible)[:count])))
     chosen = set(selected)
     scenario['simulation_params'] = copy.deepcopy(params)
     scenario['sr_agents'] = {ap_id: {'ap_id': ap_id, 'mdp_class': channel} for ap_id in selected}
@@ -82,11 +105,11 @@ def reuse_sampled_sr_scenario(params, source_path, *, seed, target_class, folder
     scenario['sr_participation'] = {
         'channel': channel, 'ap_prop': prop, 'selection_seed': int(seed),
         'eligible_ap_ids': tuple(eligible), 'selected_ap_ids': selected,
-        'realized_ap_prop': count / len(eligible) if eligible else 0., 'count_rule': 'ceil(AP_PROP * eligible AP count)',
+        'realized_ap_prop': count / len(eligible) if eligible else 0., 'count_rule': 'all eligible APs' if prop == 1 else 'ceil(AP_PROP * eligible AP count)',
         'background_cca_dbm': float(params['fixed_cca_dbm'])}
     scenario.update(experiment_target_class=tuple(target_class),
                     experiment_generation_signature=generation_signature(params, seed),
-                    source_scenario_path=str(source_path.resolve()), source_scenario_identity=identity)
+                    source_scenario_path=str((source_path or destination).resolve()), source_scenario_identity=identity)
     destination = save_scenario(scenario, destination)
     return scenario, retain_scenario(destination)
 

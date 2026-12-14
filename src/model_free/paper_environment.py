@@ -7,6 +7,7 @@ from experiment_analysis.learning_performance import combine_learning_performanc
 from experiment_analysis.multiclass import _train, limit_training_batch
 from experiment_analysis.transfer_learning import _seeded
 from experiment_pipeline import Predict
+from threshold_sequences import maximum_threshold, SR_MAX_THRESHOLD
 from model_calibration.results_registry import class_key
 from spatial_reuse_dqn.participation import sr_overhead_scale
 from .event_metrics import EventMetrics
@@ -48,8 +49,8 @@ def simulate_policy(batch, policy, *, sr_options, seed=None, progress=False,
         batch['seed'] = int(seed)
     params = batch['scenario']['simulation_params']
     keys = policy.sequences if hasattr(policy, 'sequences') else policy.horizons
-    thresholds = dict(rapsova={key: 60. * key[0] * key[1] for key in keys if isinstance(key, tuple)},
-                      sr=dict.fromkeys(params['channel_freqs'], 10.))
+    thresholds = dict(rapsova={key: maximum_threshold(key) for key in keys if isinstance(key, tuple)},
+                      sr=dict.fromkeys(params['channel_freqs'], SR_MAX_THRESHOLD))
     online = callbacks(policy, params['sr_ap_prop'])
     with _seeded(batch['seed']):
         result = _train(batch, thresholds, sr_options, progress, online_callbacks=online,

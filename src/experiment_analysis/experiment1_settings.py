@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 from architectures import class_architectures
+from threshold_sequences import maximum_threshold
 from ap_activation import validate_ap_means
 from sta_arrivals import validate_sta_means
 from cluster_environment import _validate_beta
@@ -15,6 +16,7 @@ from spatial_reuse_dqn.scheduling import validate_sr_parameters
 def load_experiment1_settings(project_root):
     root = Path(project_root)
     notebook = root / 'Experiment 1' / 'Experiment_1.ipynb'
+    params = json.loads((root / 'Experiment 1' / 'simulation_parameters.json').read_text(encoding='utf-8'))
     required = {'TRAINING_BACKEND', 'THRESHOLD_1', 'THRESHOLD_2', 'OMEGA',
                 'MAX_STEPS', 'FIXED_CCA_DBM', 'TRAINING_SEED'}
     controls = {}
@@ -25,6 +27,10 @@ def load_experiment1_settings(project_root):
             if isinstance(node, ast.Assign):
                 for target in node.targets:
                     if isinstance(target, ast.Name) and target.id in required:
+                        if (target.id == 'THRESHOLD_2' and
+                                ast.unparse(node.value) == 'maximum_threshold(TARGET_MDP_CLASS)'):
+                            controls[target.id] = maximum_threshold(tuple(params['target_mdp_class']))
+                            continue
                         try:
                             controls[target.id] = ast.literal_eval(node.value)
                         except ValueError as error:
@@ -32,7 +38,6 @@ def load_experiment1_settings(project_root):
                                              'value to inherit it without executing the notebook') from error
     if controls.keys() != required:
         raise ValueError(f'Missing saved Experiment 1 controls: {required - controls.keys()}')
-    params = json.loads((root / 'Experiment 1' / 'simulation_parameters.json').read_text(encoding='utf-8'))
     params['radio_backend'] = controls['TRAINING_BACKEND']
     if params['radio_backend'] not in ('python', 'ns3'):
         raise ValueError('Experiment 1 TRAINING_BACKEND must be python or ns3')

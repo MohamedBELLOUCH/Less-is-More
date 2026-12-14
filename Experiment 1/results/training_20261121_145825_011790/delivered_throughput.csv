@@ -1,0 +1,4 @@
+,Mean delivered throughput per STA (Mbps),Delivered bits,Offered bits,Undelivered offered bits (includes drops/in-flight)
+THRESHOLD_1,9.09888,454944000.0,499872000.0,44928000.0
+THRESHOLD_2,9.98688,499344000.0,499872000.0,528000.0
+Max-RSSI,9.113856,455692800.0,499872000.0,44179200.0

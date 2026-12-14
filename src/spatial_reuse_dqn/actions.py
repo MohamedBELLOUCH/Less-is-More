@@ -11,9 +11,7 @@ Action = TypeVar("Action")
 class DiscreteActionSpace(Generic[Action]):
     """An explicitly supplied, ordered action table.
 
-    For CCA control pass thresholds in dBm. The paper supplies 36 actions and
-    bounds but not their exact enumeration, so no threshold grid is invented.
-    This table belongs to the adapter and must be persisted with its deployment.
+    For CCA control, persist the ordered thresholds in dBm with the policy.
     """
 
     def __init__(self, values: Iterable[Action]) -> None:
@@ -36,7 +34,7 @@ class DiscreteActionSpace(Generic[Action]):
         return self._values[index]
 
 
-DEFAULT_CCA_THRESHOLDS_DBM = (-82., -72., -62., -52., -42.)
+DEFAULT_CCA_THRESHOLDS_DBM = tuple(float(-value) for value in range(10, 101, 10))
 
 def cca_action_space(values):
     thresholds = np.asarray(values, dtype=float)

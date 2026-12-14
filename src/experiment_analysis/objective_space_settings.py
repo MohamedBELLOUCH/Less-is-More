@@ -14,10 +14,11 @@ from python_radio import radio_config_from_params
 from scenario_duration import validate_scenario_duration
 from spatial_reuse_dqn.scheduling import validate_sr_parameters
 from sta_arrivals import validate_sta_means
+from threshold_sequences import RAPSOVA_PER_STA_AP, SR_MAX_THRESHOLD
 from experiment_analysis.random_pareto_fronts import front_settings
 
 
-DEFAULT_THRESHOLD_SCALING = {'rapsova_per_sta_ap': 60., 'sr': 10.}
+DEFAULT_THRESHOLD_SCALING = {'rapsova_per_sta_ap': RAPSOVA_PER_STA_AP, 'sr': SR_MAX_THRESHOLD}
 
 
 def actual_threshold_sequence(sequence, mdp_class, scaling=None):

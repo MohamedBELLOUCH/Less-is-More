@@ -1,8 +1,8 @@
 # Learning performance
 
 The shared metric in `src/experiment_analysis/learning_performance.py` is the
-arithmetic mean of eligible positive-exponent episode contributions in both
-TEST and normal modes. The exponent multiplier remains 1, with no outer negation.
+arithmetic mean of eligible positive-exponent episode contributions.
+The exponent multiplier is 1.
 
 ```
 L_i = minimum reward over the client's latest two nonempty candidate visits
@@ -28,9 +28,9 @@ AP identities within a channel. Reward generation and upload gates are unchanged
 Simulation, Xi prediction, calibration comparisons, figures and optimization
 use the same metric. `paper_metrics.class_paper_metrics` supplies upload
 accounting; `cosmic_metrics` remains a compatibility alias. Overhead remains a
-sum, including the existing SR-only AP_PROP correction.
+sum of observed uplink bytes across the enabled frameworks.
 
-Result metadata records `positive_exponent_episode_mean_unit_v1` in both modes.
+Result metadata records `positive_exponent_episode_mean_unit_v1`.
 Definition checks and source fingerprints distinguish the current metric from
 historical negative-exponent results and cached sums.
 Saved results and PDFs remain historical until rerun. Restart the kernel and run
@@ -46,7 +46,3 @@ convention of excluding the final event for delayed feedback.
 Radar normalization divides each mean by the largest compared mean. An all-zero
 axis stays zero. Scatter and threshold-sweep plots use the raw mean. Statistical
 averages over independent repetitions are separate from this metric definition.
-The TEST switch selects simulation or Xi prediction; both use the same metric.
-Experiment 1's main notebook has no TEST mode and uses exp(z), including its
-transfer-learning figures. The separate threshold-sweep notebook respects TEST.
-Calibration and other predictions without TEST also default to exp(z).

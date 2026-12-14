@@ -1,0 +1,209 @@
+{
+  "test": true,
+  "learning_performance_scale": 0.5,
+  "prediction": {
+    "matrix_path": "C:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 5\\TEST_Xi_matrices.json",
+    "matrix_sha256": "20d092d41233dc84607af02e8cdadbfef06541229295d54d1a844d87ab91439a",
+    "Xi": {
+      "(5, 3)": [
+        [
+          0.0021831784989291,
+          -2.3575141573930216e-05,
+          -2.840733428361234e-05,
+          -0.19211467525887962
+        ],
+        [
+          -0.0019409815138735915,
+          2.4510235409598655e-05,
+          6.358710432820826e-05,
+          0.2694616186381536
+        ],
+        [
+          -0.04976520052633392,
+          0.2689136689877437,
+          0.13265861759715167,
+          217.23748340201846
+        ],
+        [
+          -0.01658840017544464,
+          0.08963788966258124,
+          0.044219539199050556,
+          72.41249446733949
+        ]
+      ],
+      "38": [
+        [
+          0.0021831784989291,
+          -2.3575141573930216e-05,
+          -2.840733428361234e-05,
+          -0.19211467525887962
+        ],
+        [
+          -0.0019409815138735915,
+          2.4510235409598655e-05,
+          6.358710432820826e-05,
+          0.2694616186381536
+        ],
+        [
+          -0.04976520052633392,
+          0.2689136689877437,
+          0.13265861759715167,
+          217.23748340201846
+        ],
+        [
+          -0.01658840017544464,
+          0.08963788966258124,
+          0.044219539199050556,
+          72.41249446733949
+        ]
+      ]
+    },
+    "regression_noise": false,
+    "learning_performance_scale": 0.5,
+    "reward_history_reference": "all completed class updates (paper Eqs. 33 and 41)",
+    "sr_activity_model": "full-network max-RSSI association"
+  },
+  "training_parameters": {
+    "architecture": "RAPSOVA",
+    "zeta_small": 32,
+    "zeta_high": 243,
+    "N_APs": 30,
+    "alpha_1": 30.0,
+    "ap_placement_sigma": 5.0,
+    "alpha_2": 4000.0,
+    "alpha_3": 4000.0,
+    "alpha_4": 20.0,
+    "alpha_5": 2000.0,
+    "alpha_6": 0.05,
+    "alpha_7": 10.0,
+    "mobility_field_points": 25,
+    "sta_region_side_mean": 5.0,
+    "sta_region_side_variance": 1.0,
+    "area_sides": [
+      50,
+      50
+    ],
+    "time_step": 0.01,
+    "sr_enabled": true,
+    "sr_time_step": 0.01,
+    "sr_upload_frequency": 10000,
+    "ap_base_params": {
+      "bandwidth": 40,
+      "tx_power": 20,
+      "psd_noise": -174,
+      "shadowing_loss": 0,
+      "breakpoint_dist": 40
+    },
+    "channel_freqs": {
+      "38": 5.19,
+      "46": 5.23,
+      "151": 5.755,
+      "159": 5.795
+    },
+    "sta_base_params": {
+      "data_rates": [
+        10
+      ],
+      "max_tx_power": 20
+    },
+    "controller_capacity": [
+      7,
+      3
+    ],
+    "beta": 10,
+    "simulation_time_horizon": 1000.0,
+    "radio_backend": "python",
+    "ns3": {
+      "version": "3.45",
+      "standard": "802.11be",
+      "command": [
+        "wsl.exe",
+        "--distribution",
+        "Ubuntu",
+        "--user",
+        "limns3",
+        "--",
+        "python3",
+        "/mnt/c/Users/Mohamed2/Documents/Less is More/Code/ns3_backend/launch.py",
+        "/home/limns3/ns-3.45"
+      ],
+      "cca_sensitivity_dbm": -82.0,
+      "cca_ed_dbm": -62.0,
+      "noise_figure_db": 7.0,
+      "packet_size_bytes": 1200,
+      "downlink_fraction": 0.5,
+      "path_loss_exponent": 2.0,
+      "reference_loss_db": 46.75,
+      "measurement_max_age_s": 0.1,
+      "mcs": 4,
+      "reward_mode": "shannon_demand_load_v1",
+      "timeout_s": 120
+    },
+    "python_radio_model": "ns3_matched",
+    "training_device": "cpu",
+    "reward_mode": "shannon_demand_load_v1",
+    "coupled_radio": true,
+    "fixed_cca_dbm": -81.0,
+    "sr_ap_prop": 0.0,
+    "sr_selected_channel": 38
+  },
+  "evaluation_parameters": null,
+  "controls": {
+    "rapsova_thresholds": [
+      0.0,
+      225.0
+    ],
+    "sr_thresholds": [
+      0.0,
+      10.0
+    ],
+    "max_steps": null,
+    "evaluation_duration_s": 10.0,
+    "evaluation_seed": 1042,
+    "sr_options": {
+      "cca_thresholds_dbm": [
+        -82.0,
+        -72.0,
+        -62.0,
+        -52.0,
+        -42.0
+      ],
+      "initial_cca_dbm": -82.0,
+      "history_length": 10,
+      "episode_length": 100,
+      "downlink_fraction": 0.5,
+      "device": "cpu",
+      "agent_config": {
+        "architecture": "DQA",
+        "hidden_sizes": [
+          20,
+          20
+        ],
+        "batch_size": 32,
+        "replay_capacity": 200,
+        "target_update_interval": 100,
+        "epsilon_decay": 0.004
+      }
+    },
+    "evaluation_fixed_cca_dbm": -62.0
+  },
+  "source_scenario": "c:\\Users\\Mohamed2\\Documents\\Less is More\\Code\\Experiment 1\\Scenario\\2026-11-18_21-53-08_456913.pkl",
+  "simulation_duration": 1000.0,
+  "training_end_time": 1000.0,
+  "sr_participation": {
+    "channel": 38,
+    "ap_prop": 0.0,
+    "selection_seed": 42,
+    "eligible_ap_ids": [
+      8,
+      12,
+      13,
+      15,
+      30
+    ],
+    "selected_ap_ids": [],
+    "realized_ap_prop": 0.0,
+    "count_rule": "ceil(AP_PROP * eligible AP count)",
+    "background_cca_dbm": -81.0
+  }
+}

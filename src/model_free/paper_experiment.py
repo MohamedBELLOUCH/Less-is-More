@@ -17,6 +17,7 @@ from experiment_analysis.multiclass import prepare_training
 from experiment_analysis.learning_performance import LEARNING_PERFORMANCE_DEFINITION
 from model_calibration.results_registry import read_results, class_key
 from model_calibration.threshold_space import ThresholdSpace
+from threshold_sequences import RAPSOVA_PER_STA_AP, SR_MAX_THRESHOLD
 from model_calibration.morbo_runner import _cpu_rng
 from project_paths import PROJECT_ROOT
 from scenario_duration import duration_parameters, resolve_simulation_duration
@@ -38,7 +39,7 @@ VARIANTS = ('sequences', 'constant')
 def load_setup(path, *, test=False, xi_path=None, simulation_duration=2000.,
                scenario_count=20, simulation_repetitions=20, evaluation_repetitions=20,
                optimization_runs=20, optimization_steps=20, candidate_count=20,
-               reference_tuples=200, ap_prop=.5, seed=42):
+               reference_tuples=200, ap_prop=1., seed=42):
     config = json.loads(Path(path).read_text(encoding='utf-8'))
     controls = config.pop('experiment')
     params = duration_parameters(config)
@@ -66,7 +67,9 @@ def load_setup(path, *, test=False, xi_path=None, simulation_duration=2000.,
     controls['cpu_threads'] = common._integer(controls['cpu_threads'], 'cpu_threads')
     controls['directions'] = 20
     controls['bandit']['directions'] = 20
-    controls['bandit']['threshold_scaling'] = dict(rapsova_per_sta_ap=60., sr=10.)
+    scaling = dict(rapsova_per_sta_ap=RAPSOVA_PER_STA_AP, sr=SR_MAX_THRESHOLD)
+    if controls['bandit'].setdefault('threshold_scaling', scaling) != scaling:
+        raise ValueError('Bandit arms must use the same threshold bounds as the other experiments.')
     classes = (*class_architectures(params), *params['channel_freqs'])
     models = None
     if test:
@@ -83,7 +86,7 @@ def load_setup(path, *, test=False, xi_path=None, simulation_duration=2000.,
                 raise ValueError(f'Invalid TEST Xi matrix for {key}')
         models = dict(path=str(path), sha256=hashlib.sha256(path.read_bytes()).hexdigest())
     paths = [PROJECT_ROOT / 'src' / name for name in
-        ('simulation.py', 'experiment_analysis/multiclass.py', 'experiment_analysis/coexistence_sr.py',
+        ('threshold_sequences.py', 'simulation.py', 'experiment_analysis/multiclass.py', 'experiment_analysis/coexistence_sr.py',
          'experiment_analysis/learning_performance.py', 'experiment_analysis/coexistence_prediction.py',
          'experiment_analysis/model_based.py', 'experiment_analysis/horizon_selection.py',
          'experiment_analysis/paper_metrics.py', 'experiment_analysis/coexistence_scenario.py',

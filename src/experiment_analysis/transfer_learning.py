@@ -128,7 +128,7 @@ def mean_confidence_interval(samples, confidence=.90):
             'sem': sem, 'n_runs': count, 'confidence': confidence}
 
 
-def run_layout_transfer_repetitions(params, target_class=(5, 3), *, n_runs=20,
+def run_layout_transfer_repetitions(params, target_class=(5, 3), *, n_runs=30,
                                     base_seed=42, progress=True, training_progress=False,
                                     keep_layouts=False, **experiment_options):
     """Repeat the paired experiment with disjoint seed blocks across runs.

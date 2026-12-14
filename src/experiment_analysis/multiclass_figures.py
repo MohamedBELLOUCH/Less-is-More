@@ -11,8 +11,7 @@ from .multiclass import configuration_frameworks
 
 
 def multiclass_figure_data(training_results, measurements, configurations, radar_design, *,
-                           source_scenario_path, evaluation_seed, prediction_only=False,
-                           test_plot_degradation=None):
+                           source_scenario_path, evaluation_seed, prediction_only=False):
     keys = list(configurations)
     framework_comparison = all(len(r['curves']) == 3 for r in radar_design)
     expected_count, curve_count = (10, 3) if framework_comparison else (5, 2)
@@ -90,28 +89,6 @@ def multiclass_figure_data(training_results, measurements, configurations, radar
     normalized = np.divide(raw, scale, out=np.zeros_like(raw), where=scale > 0)
     normalized[:, 2] = normalize_learning_performance(raw[:, 2])
     normalized[:, 4] = np.clip(normalized[:, 4], 0., 1.)
-    calculated_normalized = normalized.copy()
-    test_display = None
-    if test_plot_degradation is not None:
-        if not prediction_only:
-            raise ValueError('Illustrative plot values require TEST prediction mode')
-        if set(test_plot_degradation) != {'without_rapsova', 'without_sr'}:
-            raise ValueError('Specify the TEST degradation without each framework')
-        for value in test_plot_degradation.values():
-            if isinstance(value, (bool, np.bool_)) or not np.isfinite(value) or not 0 <= value <= 1:
-                raise ValueError('TEST degradation fractions must lie in [0, 1]')
-        for i, key in enumerate(keys):
-            enabled = configuration_frameworks(configurations[key])
-            association_score = 1. if enabled['rapsova'] else 1. - test_plot_degradation['without_rapsova']
-            delivery_score = 1. if enabled['sr'] else 1. - test_plot_degradation['without_sr']
-            normalized[i, [0, 4]] = association_score
-            normalized[i, 3] = delivery_score
-        test_display = {
-            'source': 'user-specified illustrative TEST values; no network evaluation',
-            'joint_normalized_reference': 1.,
-            'degradation_fractions': deepcopy(test_plot_degradation),
-            'metric_names': ['Mean throughput', 'Jain fairness', 'Delivered throughput'],
-        }
     figures = {}
     for order, radar in enumerate(radar_design, 1):
         selected = [curve['config'] for curve in radar['curves']]
@@ -130,11 +107,10 @@ def multiclass_figure_data(training_results, measurements, configurations, radar
             'metric_units': ['Mbps/STA', 'bytes', 'dimensionless', 'Mbps/STA', 'dimensionless'],
             'angles_rad': np.linspace(0., 2 * np.pi, 5, endpoint=False),
             'raw_values': raw[indices].copy(), 'normalized_values': normalized[indices].copy(),
-            'calculated_normalized_values': calculated_normalized[indices].copy(),
-            'test_plot_overrides': deepcopy(test_display),
+            'calculated_normalized_values': normalized[indices].copy(),
             'all_policy_keys': keys.copy(), 'all_raw_values': raw.copy(),
             'all_normalized_values': normalized.copy(),
-            'all_calculated_normalized_values': calculated_normalized.copy(),
+            'all_calculated_normalized_values': normalized.copy(),
             'normalization': {'reference_values': scale.copy(), 'scope': f'all {len(keys)} configurations',
                               'methods': ['value / maximum', 'value / maximum',
                                           'value / maximum', 'value / maximum',
@@ -147,7 +123,9 @@ def multiclass_figure_data(training_results, measurements, configurations, radar
             'simulation_duration': first.get('simulation_duration', first['training_end_time']),
             'source_scenario_path': str(source_scenario_path),
             'sr_participation': deepcopy(first['sr_participation']),
-            'overhead_adjustment': {'formula': 'RAPSOVA overhead + observed SR overhead / AP_PROP for AP_PROP > 0; RAPSOVA overhead at 0',
+            'overhead_adjustment': {'formula': ('RAPSOVA overhead + SR overhead'
+                    if first.get('sr_participation', {}).get('ap_prop', 1.) == 1.
+                    else 'RAPSOVA overhead + extrapolated SR overhead'),
                 'ap_prop': first['sr_participation']['ap_prop'],
                 'all_observed_total_bytes': np.array([training_results[key]['total_overhead_bytes'] for key in keys]),
                 'all_observed_sr_bytes': np.array([training_results[key]['sr_metrics']['total_overhead_bytes'] for key in keys]),
@@ -165,7 +143,4 @@ def multiclass_figure_data(training_results, measurements, configurations, radar
                 'sr_policy_scope': None if prediction_only else 'enabled SR policies: all APs in their channel',
                 'initial_packet_state': reference['initial_packet_state']},
         }
-        if test_display is not None:
-            for column in (0, 3, 4):
-                figures[name]['normalization']['methods'][column] = 'illustrative TEST value (joint = 1)'
     return figures

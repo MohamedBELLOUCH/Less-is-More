@@ -1,0 +1,4 @@
+Scenario,Class,Visits,Completed visits,Completed episodes,Clients with repeated visits,Coverage
+1,"(4, 2)",27,27,18,2,Reward histories available
+1,"(5, 3)",87,87,41,3,Reward histories available
+1,"(8, 3)",133,133,0,0,No completed episodes

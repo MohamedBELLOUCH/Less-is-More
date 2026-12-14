@@ -1,0 +1,5929 @@
+{
+  "target_class": [
+    5,
+    3
+  ],
+  "model_payload_bytes": 6084,
+  "quality_payload_bytes": 8,
+  "local_update_bytes": 6092,
+  "triggering_events": 176,
+  "uploaded_updates": 1,
+  "total_overhead_bytes": 6092,
+  "objective_overhead_bytes": 6092,
+  "truncated_visits_excluded": 0,
+  "events": [
+    {
+      "event": 1,
+      "time": 276.02492003519734,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              8,
+              17,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 2,
+      "time": 328.44341385176796,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              8,
+              27,
+              33
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 3,
+      "time": 356.34299705359723,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 2,
+      "uploads": 1,
+      "overhead_bytes": 6092,
+      "response_max_reward": 7168.116017014894,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 2,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 4,
+      "time": 358.7800197003316,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 5,
+      "time": 367.4678732917225,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 6,
+      "time": 369.18533946542107,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 7,
+      "time": 372.226080766846,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 8,
+      "time": 375.80566074877584,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 9,
+      "time": 388.19953445107024,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 7,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7515.9206599440795,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              11,
+              20
+            ]
+          ],
+          "received_episodes": 7,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 10,
+      "time": 388.24377497490946,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 2,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7173.180820900252,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              4,
+              5,
+              25
+            ]
+          ],
+          "received_episodes": 2,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 11,
+      "time": 421.78428168247285,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 4,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7586.212219484794,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              20,
+              26
+            ]
+          ],
+          "received_episodes": 4,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 12,
+      "time": 423.35893859046246,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              14,
+              22,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 13,
+      "time": 423.7875617652827,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              20,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 14,
+      "time": 423.79283713567753,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              14,
+              22,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 15,
+      "time": 425.5052895378418,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              20,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 16,
+      "time": 425.6460486947865,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              14,
+              22,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 17,
+      "time": 426.03207276055684,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              20,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 18,
+      "time": 426.2174419593384,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              20,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 19,
+      "time": 434.042349831503,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              6,
+              10,
+              25
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 20,
+      "time": 434.0463891108422,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              20,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 21,
+      "time": 435.1209699972415,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              6,
+              10,
+              25
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 22,
+      "time": 441.1463091730186,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              6,
+              10,
+              25
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 23,
+      "time": 442.2776919593384,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 2,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 6865.566111746024,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              14,
+              22,
+              32
+            ]
+          ],
+          "received_episodes": 2,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 24,
+      "time": 442.2875762126686,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              6,
+              10,
+              25
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 25,
+      "time": 473.18527259641064,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              4,
+              10,
+              13
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 26,
+      "time": 473.19689620524605,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7137.591239377828,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              22,
+              32
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 27,
+      "time": 495.67657654398744,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              6,
+              10,
+              20
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 28,
+      "time": 502.8981005062286,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 29,
+      "time": 508.41708438794404,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 30,
+      "time": 508.61197668578757,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 5,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7570.811009277684,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 5,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 31,
+      "time": 509.1569885570246,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 32,
+      "time": 510.1834798340948,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 33,
+      "time": 510.19718776062996,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 34,
+      "time": 510.33648123713044,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 35,
+      "time": 515.5598270692535,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 36,
+      "time": 516.8876774203549,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 37,
+      "time": 518.7248106397916,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 38,
+      "time": 520.1275790896624,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 39,
+      "time": 520.9180606397916,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 1,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 6872.140348516473,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 40,
+      "time": 526.0853870909552,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 41,
+      "time": 531.5239301567634,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 42,
+      "time": 532.3055199316896,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 43,
+      "time": 535.9256822516803,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 44,
+      "time": 539.5846612092599,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 45,
+      "time": 542.4800820589951,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 46,
+      "time": 542.7697908965486,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 47,
+      "time": 544.0600581893378,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 48,
+      "time": 547.7352957570438,
+      "completed_visits": 2,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 2,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        },
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 49,
+      "time": 548.2744462927207,
+      "completed_visits": 2,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 2,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        },
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 50,
+      "time": 554.6603632038102,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7538.455603153627,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": 7001.1867728675,
+          "learning_performance": 1.9282892152363011,
+          "learning_performance_sum": 5.784867645708903,
+          "learning_performance_count": 3,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.9282892152363011,
+      "learning_performance_sum": 5.784867645708903,
+      "learning_performance_count": 3,
+      "contributing_visits": 1
+    },
+    {
+      "event": 51,
+      "time": 560.2411657360852,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7404.555869863334,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": 6824.9513767075605,
+          "learning_performance": 1.7798367970543685,
+          "learning_performance_sum": 5.339510391163105,
+          "learning_performance_count": 3,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.7798367970543685,
+      "learning_performance_sum": 5.339510391163105,
+      "learning_performance_count": 3,
+      "contributing_visits": 1
+    },
+    {
+      "event": 52,
+      "time": 560.5692237448808,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 53,
+      "time": 574.6304565303682,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 1,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7116.673903873243,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": 6824.9513767075605,
+          "learning_performance": 2.718281828459045,
+          "learning_performance_sum": 2.718281828459045,
+          "learning_performance_count": 1,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.718281828459045,
+      "learning_performance_sum": 2.718281828459045,
+      "learning_performance_count": 1,
+      "contributing_visits": 1
+    },
+    {
+      "event": 54,
+      "time": 574.9475813827565,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 55,
+      "time": 575.1833554580695,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6824.9513767075605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 56,
+      "time": 575.5087533961616,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 57,
+      "time": 579.3578734742383,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6824.9513767075605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 58,
+      "time": 579.4855713173056,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 59,
+      "time": 579.5113500132938,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6824.9513767075605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 60,
+      "time": 583.9490812184432,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 61,
+      "time": 586.929338526856,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 4,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7614.611862603696,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 4,
+          "lower_reference_reward": 6872.140348516473,
+          "learning_performance": 1.999675673025389,
+          "learning_performance_sum": 7.998702692101556,
+          "learning_performance_count": 4,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.999675673025389,
+      "learning_performance_sum": 7.998702692101556,
+      "learning_performance_count": 4,
+      "contributing_visits": 1
+    },
+    {
+      "event": 62,
+      "time": 588.0840021369468,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 63,
+      "time": 589.7827031957759,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6824.9513767075605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 64,
+      "time": 595.0386178581631,
+      "completed_visits": 2,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 2,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6824.9513767075605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        },
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 65,
+      "time": 597.9477653023545,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6872.140348516473,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 66,
+      "time": 607.2185638059267,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 7,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7593.445420246567,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 7,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 2.144989566134256,
+          "learning_performance_sum": 15.014926962939795,
+          "learning_performance_count": 7,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.144989566134256,
+      "learning_performance_sum": 15.014926962939795,
+      "learning_performance_count": 7,
+      "contributing_visits": 1
+    },
+    {
+      "event": 67,
+      "time": 607.2475554013197,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6872.140348516473,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 68,
+      "time": 618.0102609444199,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7389.819152339373,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 69,
+      "time": 618.6454792058041,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 70,
+      "time": 618.6470109444199,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7338.289455978785,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": 6929.106331076673,
+          "learning_performance": 1.8712392969578584,
+          "learning_performance_sum": 5.613717890873575,
+          "learning_performance_count": 3,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.8712392969578584,
+      "learning_performance_sum": 5.613717890873575,
+      "learning_performance_count": 3,
+      "contributing_visits": 1
+    },
+    {
+      "event": 71,
+      "time": 622.9042564878383,
+      "completed_visits": 2,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 2,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6929.106331076673,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        },
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 72,
+      "time": 624.5085115580475,
+      "completed_visits": 2,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 2,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6929.106331076673,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        },
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 73,
+      "time": 632.8254414633442,
+      "completed_visits": 2,
+      "visits_with_episodes": 2,
+      "completed_episodes": 2,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 6981.553058163068,
+      "candidate_agents": 2,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              2,
+              17,
+              28
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": 6929.106331076673,
+          "learning_performance": 2.718281828459045,
+          "learning_performance_sum": 2.718281828459045,
+          "learning_performance_count": 1,
+          "contributes": true
+        },
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": 6861.913804177175,
+          "learning_performance": 1.0,
+          "learning_performance_sum": 1.0,
+          "learning_performance_count": 1,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.8591409142295225,
+      "learning_performance_sum": 3.718281828459045,
+      "learning_performance_count": 2,
+      "contributing_visits": 2
+    },
+    {
+      "event": 74,
+      "time": 638.3929841550998,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 1,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 6954.489750620605,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 75,
+      "time": 639.6877049631246,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 76,
+      "time": 644.7406062034977,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 77,
+      "time": 646.0921916997356,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 78,
+      "time": 650.4013436381499,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 79,
+      "time": 651.6252753318993,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 80,
+      "time": 652.7838856724261,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 81,
+      "time": 653.3527428467498,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 82,
+      "time": 655.4275256675186,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 83,
+      "time": 657.2939628390941,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 84,
+      "time": 658.6591584023134,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 85,
+      "time": 690.3929046101788,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 4,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7443.656981478303,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 4,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 1.8281726253964,
+          "learning_performance_sum": 7.3126905015856,
+          "learning_performance_count": 4,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.8281726253964,
+      "learning_performance_sum": 7.3126905015856,
+      "learning_performance_count": 4,
+      "contributing_visits": 1
+    },
+    {
+      "event": 86,
+      "time": 691.9828291111838,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 87,
+      "time": 696.0463988428402,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 88,
+      "time": 696.1617121771152,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 89,
+      "time": 700.3195533573388,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 7035.467718371802,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 90,
+      "time": 709.1867291255039,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 5,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7405.551823357111,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 5,
+          "lower_reference_reward": 6861.913804177175,
+          "learning_performance": 2.0015042032054065,
+          "learning_performance_sum": 10.007521016027033,
+          "learning_performance_count": 5,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.0015042032054065,
+      "learning_performance_sum": 10.007521016027033,
+      "learning_performance_count": 5,
+      "contributing_visits": 1
+    },
+    {
+      "event": 91,
+      "time": 711.1177220811454,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6861.913804177175,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 92,
+      "time": 722.7375174325039,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6861.913804177175,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 93,
+      "time": 735.8188037587205,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7391.790349956319,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": 6931.4144680760855,
+          "learning_performance": 2.046956370881832,
+          "learning_performance_sum": 6.140869112645497,
+          "learning_performance_count": 3,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.046956370881832,
+      "learning_performance_sum": 6.140869112645497,
+      "learning_performance_count": 3,
+      "contributing_visits": 1
+    },
+    {
+      "event": 94,
+      "time": 763.0518599986079,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 8,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7602.499609805348,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 8,
+          "lower_reference_reward": 6954.489750620605,
+          "learning_performance": 2.212834021829703,
+          "learning_performance_sum": 17.702672174637623,
+          "learning_performance_count": 8,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.212834021829703,
+      "learning_performance_sum": 17.702672174637623,
+      "learning_performance_count": 8,
+      "contributing_visits": 1
+    },
+    {
+      "event": 95,
+      "time": 765.9798112667233,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 5,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7411.62991812535,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 5,
+          "lower_reference_reward": 6968.9620164117505,
+          "learning_performance": 2.137190911667731,
+          "learning_performance_sum": 10.685954558338654,
+          "learning_performance_count": 5,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.137190911667731,
+      "learning_performance_sum": 10.685954558338654,
+      "learning_performance_count": 5,
+      "contributing_visits": 1
+    },
+    {
+      "event": 96,
+      "time": 797.6305518194489,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7415.306671546658,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": 6823.5989121460025,
+          "learning_performance": 1.8548641695173405,
+          "learning_performance_sum": 5.564592508552021,
+          "learning_performance_count": 3,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.8548641695173405,
+      "learning_performance_sum": 5.564592508552021,
+      "learning_performance_count": 3,
+      "contributing_visits": 1
+    },
+    {
+      "event": 97,
+      "time": 802.0101735448899,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 9,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7741.825028264583,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 9,
+          "lower_reference_reward": 6931.4144680760855,
+          "learning_performance": 2.0772594196962837,
+          "learning_performance_sum": 18.695334777266552,
+          "learning_performance_count": 9,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.0772594196962837,
+      "learning_performance_sum": 18.695334777266552,
+      "learning_performance_count": 9,
+      "contributing_visits": 1
+    },
+    {
+      "event": 98,
+      "time": 805.277932006736,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6931.4144680760855,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 99,
+      "time": 805.8266803368823,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6931.4144680760855,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 100,
+      "time": 816.520189370089,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 1,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 6978.1876094277395,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              7,
+              19,
+              22
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": 6978.1876094277395,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 101,
+      "time": 859.484352998838,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 5,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7414.055753647778,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              14,
+              32
+            ]
+          ],
+          "received_episodes": 5,
+          "lower_reference_reward": 7059.650222590278,
+          "learning_performance": 1.9635591798739582,
+          "learning_performance_sum": 9.817795899369791,
+          "learning_performance_count": 5,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.9635591798739582,
+      "learning_performance_sum": 9.817795899369791,
+      "learning_performance_count": 5,
+      "contributing_visits": 1
+    },
+    {
+      "event": 102,
+      "time": 873.7821759198441,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 42,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7808.249625470922,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              24,
+              29
+            ]
+          ],
+          "received_episodes": 42,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 103,
+      "time": 873.8319565159816,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 7,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7650.085746745969,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              16,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 7,
+          "lower_reference_reward": 6823.5989121460025,
+          "learning_performance": 1.9765152097442686,
+          "learning_performance_sum": 13.83560646820988,
+          "learning_performance_count": 7,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.9765152097442686,
+      "learning_performance_sum": 13.83560646820988,
+      "learning_performance_count": 7,
+      "contributing_visits": 1
+    },
+    {
+      "event": 104,
+      "time": 884.600697230177,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 1,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7109.447473913713,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 105,
+      "time": 888.6832899072652,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 106,
+      "time": 889.856430884257,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 107,
+      "time": 895.4033174091459,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 108,
+      "time": 896.9611264670768,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 109,
+      "time": 903.1566723824541,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 110,
+      "time": 931.7805265979048,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7425.966856868347,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 1.954471023678033,
+          "learning_performance_sum": 5.863413071034099,
+          "learning_performance_count": 3,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.954471023678033,
+      "learning_performance_sum": 5.863413071034099,
+      "learning_performance_count": 3,
+      "contributing_visits": 1
+    },
+    {
+      "event": 111,
+      "time": 939.8931391757292,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 112,
+      "time": 942.2602873257102,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 113,
+      "time": 956.4706691489483,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 2,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7194.3574071568055,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 2,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 114,
+      "time": 957.5633306619725,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 115,
+      "time": 957.9798229972861,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 116,
+      "time": 962.9814859949919,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 117,
+      "time": 964.1423451081646,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 118,
+      "time": 966.465867812011,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 119,
+      "time": 968.731620716164,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 120,
+      "time": 972.2826506868045,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 121,
+      "time": 984.7715092575982,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 122,
+      "time": 992.9585234384368,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 123,
+      "time": 993.6102658873532,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 124,
+      "time": 998.169157753716,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 125,
+      "time": 1001.9009777680161,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 126,
+      "time": 1009.4620798592717,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 127,
+      "time": 1009.6714802732401,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 128,
+      "time": 1010.3787966301136,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 129,
+      "time": 1015.1016433493539,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 130,
+      "time": 1019.4973754340879,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 131,
+      "time": 1026.268833103301,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 132,
+      "time": 1028.2031301451932,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 133,
+      "time": 1078.2033489666087,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 134,
+      "time": 1079.5906909321802,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 135,
+      "time": 1081.4011897257672,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6952.1823345100975,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 136,
+      "time": 1097.0598339778667,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 2,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7352.007826196967,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 2,
+          "lower_reference_reward": 6895.5738725708425,
+          "learning_performance": 1.8591409142295225,
+          "learning_performance_sum": 3.718281828459045,
+          "learning_performance_count": 2,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.8591409142295225,
+      "learning_performance_sum": 3.718281828459045,
+      "learning_performance_count": 2,
+      "contributing_visits": 1
+    },
+    {
+      "event": 137,
+      "time": 1109.9180462687782,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 11,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7674.126240893284,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 11,
+          "lower_reference_reward": 6885.052647637985,
+          "learning_performance": 2.1573769564048018,
+          "learning_performance_sum": 23.731146520452818,
+          "learning_performance_count": 11,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.1573769564048018,
+      "learning_performance_sum": 23.731146520452818,
+      "learning_performance_count": 11,
+      "contributing_visits": 1
+    },
+    {
+      "event": 138,
+      "time": 1115.0270091195337,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6885.052647637985,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 139,
+      "time": 1121.0021392658782,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6885.052647637985,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 140,
+      "time": 1122.86802823154,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6885.052647637985,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 141,
+      "time": 1129.750288221753,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6885.052647637985,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 142,
+      "time": 1159.801497537814,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 2,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7411.93767506447,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 2,
+          "lower_reference_reward": 6895.5738725708425,
+          "learning_performance": 1.967975208568166,
+          "learning_performance_sum": 3.935950417136332,
+          "learning_performance_count": 2,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.967975208568166,
+      "learning_performance_sum": 3.935950417136332,
+      "learning_performance_count": 2,
+      "contributing_visits": 1
+    },
+    {
+      "event": 143,
+      "time": 1162.2121273884277,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6895.5738725708425,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 144,
+      "time": 1167.6159652834474,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6895.5738725708425,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 145,
+      "time": 1169.664710433059,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              9,
+              21,
+              26
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6895.5738725708425,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 146,
+      "time": 1176.1693971073569,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 4,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7447.723609849405,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 4,
+          "lower_reference_reward": 6904.887177820948,
+          "learning_performance": 1.864922751195592,
+          "learning_performance_sum": 7.459691004782368,
+          "learning_performance_count": 4,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.864922751195592,
+      "learning_performance_sum": 7.459691004782368,
+      "learning_performance_count": 4,
+      "contributing_visits": 1
+    },
+    {
+      "event": 147,
+      "time": 1176.4276920314228,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              1,
+              28,
+              29
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6904.887177820948,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 148,
+      "time": 1201.9967672086568,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 2,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7144.864033270976,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 2,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 149,
+      "time": 1204.2030669378887,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 150,
+      "time": 1204.7937631899833,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 151,
+      "time": 1206.4288376137833,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 152,
+      "time": 1253.5562821913097,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 153,
+      "time": 1254.2976707940823,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 154,
+      "time": 1255.270535987319,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 155,
+      "time": 1256.322827507107,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 156,
+      "time": 1257.3678896744807,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 157,
+      "time": 1259.4175029457906,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 158,
+      "time": 1326.5883102257428,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7334.268991765965,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              5,
+              27,
+              31
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 159,
+      "time": 1372.140067015804,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 160,
+      "time": 1383.836833233933,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 161,
+      "time": 1427.357504160387,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 162,
+      "time": 1438.7559259410673,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 1,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 6783.93429162901,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": 6783.93429162901,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 163,
+      "time": 1439.9550887223152,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6783.93429162901,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 164,
+      "time": 1440.1341490960913,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6783.93429162901,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 165,
+      "time": 1463.678272641922,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 1,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7058.777190508302,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              3,
+              5,
+              27
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 166,
+      "time": 1465.1821134303752,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              3,
+              5,
+              27
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 167,
+      "time": 1468.5510287422758,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              3,
+              5,
+              27
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": null,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 168,
+      "time": 1469.3841282440421,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 1,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 6969.675637922225,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 1,
+          "lower_reference_reward": 6783.93429162901,
+          "learning_performance": 2.718281828459045,
+          "learning_performance_sum": 2.718281828459045,
+          "learning_performance_count": 1,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 2.718281828459045,
+      "learning_performance_sum": 2.718281828459045,
+      "learning_performance_count": 1,
+      "contributing_visits": 1
+    },
+    {
+      "event": 169,
+      "time": 1476.034741177969,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6783.93429162901,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 170,
+      "time": 1481.9490705981164,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6783.93429162901,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 171,
+      "time": 1487.890115751423,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6783.93429162901,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 172,
+      "time": 1543.4181781536229,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 4,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7392.896774836342,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 4,
+          "lower_reference_reward": 6923.480510792384,
+          "learning_performance": 1.9514739192887083,
+          "learning_performance_sum": 7.805895677154833,
+          "learning_performance_count": 4,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.9514739192887083,
+      "learning_performance_sum": 7.805895677154833,
+      "learning_performance_count": 4,
+      "contributing_visits": 1
+    },
+    {
+      "event": 173,
+      "time": 1544.9990434720319,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6923.480510792384,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 174,
+      "time": 1546.9596385785023,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6923.480510792384,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 175,
+      "time": 1551.137999428266,
+      "completed_visits": 1,
+      "visits_with_episodes": 0,
+      "completed_episodes": 0,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": null,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 0,
+          "lower_reference_reward": 6923.480510792384,
+          "learning_performance": 0.0,
+          "learning_performance_sum": 0.0,
+          "learning_performance_count": 0,
+          "contributes": false
+        }
+      ],
+      "learning_performance": 0.0,
+      "learning_performance_sum": 0.0,
+      "learning_performance_count": 0,
+      "contributing_visits": 0
+    },
+    {
+      "event": 176,
+      "time": 1583.6587978868527,
+      "completed_visits": 1,
+      "visits_with_episodes": 1,
+      "completed_episodes": 3,
+      "uploads": 0,
+      "overhead_bytes": 0,
+      "response_max_reward": 7425.246090459482,
+      "candidate_agents": 1,
+      "client_metrics": [
+        {
+          "client_id": [
+            "rapsova",
+            [
+              0,
+              2,
+              23
+            ]
+          ],
+          "received_episodes": 3,
+          "lower_reference_reward": 6923.480510792384,
+          "learning_performance": 1.8468262284564634,
+          "learning_performance_sum": 5.54047868536939,
+          "learning_performance_count": 3,
+          "contributes": true
+        }
+      ],
+      "learning_performance": 1.8468262284564634,
+      "learning_performance_sum": 5.54047868536939,
+      "learning_performance_count": 3,
+      "contributing_visits": 1
+    }
+  ],
+  "learning_performance": 2.0267104440116235,
+  "learning_performance_sum": 206.72446528918562,
+  "learning_performance_count": 102,
+  "objective_negative_learning_performance": -2.0267104440116235,
+  "learning_performance_definition": "positive_exponent_episode_mean_unit_v1",
+  "learning_performance_test": false,
+  "learning_performance_aggregation": "arithmetic mean over eligible episode contributions across clients and events",
+  "contributing_visits": 25,
+  "client_identity": "AP group for RAPSOVA; physical AP for SR; histories separated by class"
+}

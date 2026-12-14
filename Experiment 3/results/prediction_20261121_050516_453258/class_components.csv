@@ -1,0 +1,181 @@
+Configuration,Framework,Class,Uploads,Observed overhead (bytes),Learning performance
+joint_4_2,RAPSOVA,"(2, 2)",2,39984,0.0
+joint_4_2,RAPSOVA,"(2, 3)",2,44120,1.6710985974987849
+joint_4_2,RAPSOVA,"(3, 2)",2,43600,2.3524362412396607
+joint_4_2,RAPSOVA,"(3, 3)",7,194348,1.7521256097994353
+joint_4_2,RAPSOVA,"(4, 2)",3,73944,1.8466426432294984
+joint_4_2,RAPSOVA,"(4, 3)",5,20520,1.9716594963635166
+joint_4_2,RAPSOVA,"(5, 2)",5,147880,2.592921009948886
+joint_4_2,RAPSOVA,"(5, 3)",6,36552,1.8591562407924431
+joint_4_2,RAPSOVA,"(6, 2)",5,21820,1.859140916997304
+joint_4_2,RAPSOVA,"(6, 3)",14,807968,2.318752402160501
+joint_4_2,RAPSOVA,"(7, 2)",2,11568,0.0
+joint_4_2,RAPSOVA,"(7, 3)",4,246096,0.0
+joint_4_2,RAPSOVA,"(8, 2)",0,0,0.0
+joint_4_2,RAPSOVA,"(8, 3)",0,0,0.0
+joint_4_2,SR,38,168,458976,2.1007196213555215
+joint_4_2,SR,46,118,322376,2.0989403425744553
+joint_4_2,SR,151,95,259540,1.2280125324776943
+joint_4_2,SR,159,188,513616,1.116737901264318
+sr_only_low,RAPSOVA,"(2, 2)",0,0,0.0
+sr_only_low,RAPSOVA,"(2, 3)",0,0,0.0
+sr_only_low,RAPSOVA,"(3, 2)",0,0,0.0
+sr_only_low,RAPSOVA,"(3, 3)",0,0,0.0
+sr_only_low,RAPSOVA,"(4, 2)",0,0,0.0
+sr_only_low,RAPSOVA,"(4, 3)",0,0,0.0
+sr_only_low,RAPSOVA,"(5, 2)",0,0,0.0
+sr_only_low,RAPSOVA,"(5, 3)",0,0,0.0
+sr_only_low,RAPSOVA,"(6, 2)",0,0,0.0
+sr_only_low,RAPSOVA,"(6, 3)",0,0,0.0
+sr_only_low,RAPSOVA,"(7, 2)",0,0,0.0
+sr_only_low,RAPSOVA,"(7, 3)",0,0,0.0
+sr_only_low,RAPSOVA,"(8, 2)",0,0,0.0
+sr_only_low,RAPSOVA,"(8, 3)",0,0,0.0
+sr_only_low,SR,38,168,458976,2.1007196213555215
+sr_only_low,SR,46,118,322376,2.0989403425744553
+sr_only_low,SR,151,95,259540,1.2280125324776943
+sr_only_low,SR,159,188,513616,1.116737901264318
+rapsova_only_4_2,RAPSOVA,"(2, 2)",2,39984,0.0
+rapsova_only_4_2,RAPSOVA,"(2, 3)",2,44120,1.6710985974987849
+rapsova_only_4_2,RAPSOVA,"(3, 2)",2,43600,2.3524362412396607
+rapsova_only_4_2,RAPSOVA,"(3, 3)",7,194348,1.7521256097994353
+rapsova_only_4_2,RAPSOVA,"(4, 2)",3,73944,1.8466426432294984
+rapsova_only_4_2,RAPSOVA,"(4, 3)",5,20520,1.9716594963635166
+rapsova_only_4_2,RAPSOVA,"(5, 2)",5,147880,2.592921009948886
+rapsova_only_4_2,RAPSOVA,"(5, 3)",6,36552,1.8591562407924431
+rapsova_only_4_2,RAPSOVA,"(6, 2)",5,21820,1.859140916997304
+rapsova_only_4_2,RAPSOVA,"(6, 3)",14,807968,2.318752402160501
+rapsova_only_4_2,RAPSOVA,"(7, 2)",2,11568,0.0
+rapsova_only_4_2,RAPSOVA,"(7, 3)",4,246096,0.0
+rapsova_only_4_2,RAPSOVA,"(8, 2)",0,0,0.0
+rapsova_only_4_2,RAPSOVA,"(8, 3)",0,0,0.0
+rapsova_only_4_2,SR,38,0,0,0.0
+rapsova_only_4_2,SR,46,0,0,0.0
+rapsova_only_4_2,SR,151,0,0,0.0
+rapsova_only_4_2,SR,159,0,0,0.0
+joint_5_3,RAPSOVA,"(2, 2)",2,39984,0.0
+joint_5_3,RAPSOVA,"(2, 3)",2,44120,1.6710985974987849
+joint_5_3,RAPSOVA,"(3, 2)",2,43600,2.3524362412396607
+joint_5_3,RAPSOVA,"(3, 3)",7,194348,1.7521256097994353
+joint_5_3,RAPSOVA,"(4, 2)",3,73944,1.8466426432294984
+joint_5_3,RAPSOVA,"(4, 3)",5,20520,1.9716594963635166
+joint_5_3,RAPSOVA,"(5, 2)",5,147880,2.592921009948886
+joint_5_3,RAPSOVA,"(5, 3)",1,6092,1.8015669003428125
+joint_5_3,RAPSOVA,"(6, 2)",5,21820,1.859140916997304
+joint_5_3,RAPSOVA,"(6, 3)",14,807968,2.318752402160501
+joint_5_3,RAPSOVA,"(7, 2)",2,11568,0.0
+joint_5_3,RAPSOVA,"(7, 3)",4,246096,0.0
+joint_5_3,RAPSOVA,"(8, 2)",0,0,0.0
+joint_5_3,RAPSOVA,"(8, 3)",0,0,0.0
+joint_5_3,SR,38,168,458976,2.1007196213555215
+joint_5_3,SR,46,118,322376,2.0989403425744553
+joint_5_3,SR,151,95,259540,1.2280125324776943
+joint_5_3,SR,159,188,513616,1.116737901264318
+rapsova_only_5_3,RAPSOVA,"(2, 2)",2,39984,0.0
+rapsova_only_5_3,RAPSOVA,"(2, 3)",2,44120,1.6710985974987849
+rapsova_only_5_3,RAPSOVA,"(3, 2)",2,43600,2.3524362412396607
+rapsova_only_5_3,RAPSOVA,"(3, 3)",7,194348,1.7521256097994353
+rapsova_only_5_3,RAPSOVA,"(4, 2)",3,73944,1.8466426432294984
+rapsova_only_5_3,RAPSOVA,"(4, 3)",5,20520,1.9716594963635166
+rapsova_only_5_3,RAPSOVA,"(5, 2)",5,147880,2.592921009948886
+rapsova_only_5_3,RAPSOVA,"(5, 3)",1,6092,1.8015669003428125
+rapsova_only_5_3,RAPSOVA,"(6, 2)",5,21820,1.859140916997304
+rapsova_only_5_3,RAPSOVA,"(6, 3)",14,807968,2.318752402160501
+rapsova_only_5_3,RAPSOVA,"(7, 2)",2,11568,0.0
+rapsova_only_5_3,RAPSOVA,"(7, 3)",4,246096,0.0
+rapsova_only_5_3,RAPSOVA,"(8, 2)",0,0,0.0
+rapsova_only_5_3,RAPSOVA,"(8, 3)",0,0,0.0
+rapsova_only_5_3,SR,38,0,0,0.0
+rapsova_only_5_3,SR,46,0,0,0.0
+rapsova_only_5_3,SR,151,0,0,0.0
+rapsova_only_5_3,SR,159,0,0,0.0
+joint_8_3,RAPSOVA,"(2, 2)",2,39984,0.0
+joint_8_3,RAPSOVA,"(2, 3)",2,44120,1.6710985974987849
+joint_8_3,RAPSOVA,"(3, 2)",2,43600,2.3524362412396607
+joint_8_3,RAPSOVA,"(3, 3)",7,194348,1.7521256097994353
+joint_8_3,RAPSOVA,"(4, 2)",3,73944,1.8466426432294984
+joint_8_3,RAPSOVA,"(4, 3)",5,20520,1.9716594963635166
+joint_8_3,RAPSOVA,"(5, 2)",5,147880,2.592921009948886
+joint_8_3,RAPSOVA,"(5, 3)",6,36552,1.8591562407924431
+joint_8_3,RAPSOVA,"(6, 2)",5,21820,1.859140916997304
+joint_8_3,RAPSOVA,"(6, 3)",14,807968,2.318752402160501
+joint_8_3,RAPSOVA,"(7, 2)",2,11568,0.0
+joint_8_3,RAPSOVA,"(7, 3)",4,246096,0.0
+joint_8_3,RAPSOVA,"(8, 2)",0,0,0.0
+joint_8_3,RAPSOVA,"(8, 3)",0,0,0.0
+joint_8_3,SR,38,168,458976,2.1007196213555215
+joint_8_3,SR,46,118,322376,2.0989403425744553
+joint_8_3,SR,151,95,259540,1.2280125324776943
+joint_8_3,SR,159,188,513616,1.116737901264318
+rapsova_only_8_3,RAPSOVA,"(2, 2)",2,39984,0.0
+rapsova_only_8_3,RAPSOVA,"(2, 3)",2,44120,1.6710985974987849
+rapsova_only_8_3,RAPSOVA,"(3, 2)",2,43600,2.3524362412396607
+rapsova_only_8_3,RAPSOVA,"(3, 3)",7,194348,1.7521256097994353
+rapsova_only_8_3,RAPSOVA,"(4, 2)",3,73944,1.8466426432294984
+rapsova_only_8_3,RAPSOVA,"(4, 3)",5,20520,1.9716594963635166
+rapsova_only_8_3,RAPSOVA,"(5, 2)",5,147880,2.592921009948886
+rapsova_only_8_3,RAPSOVA,"(5, 3)",6,36552,1.8591562407924431
+rapsova_only_8_3,RAPSOVA,"(6, 2)",5,21820,1.859140916997304
+rapsova_only_8_3,RAPSOVA,"(6, 3)",14,807968,2.318752402160501
+rapsova_only_8_3,RAPSOVA,"(7, 2)",2,11568,0.0
+rapsova_only_8_3,RAPSOVA,"(7, 3)",4,246096,0.0
+rapsova_only_8_3,RAPSOVA,"(8, 2)",0,0,0.0
+rapsova_only_8_3,RAPSOVA,"(8, 3)",0,0,0.0
+rapsova_only_8_3,SR,38,0,0,0.0
+rapsova_only_8_3,SR,46,0,0,0.0
+rapsova_only_8_3,SR,151,0,0,0.0
+rapsova_only_8_3,SR,159,0,0,0.0
+joint_channel_38,RAPSOVA,"(2, 2)",2,39984,0.0
+joint_channel_38,RAPSOVA,"(2, 3)",2,44120,1.6710985974987849
+joint_channel_38,RAPSOVA,"(3, 2)",2,43600,2.3524362412396607
+joint_channel_38,RAPSOVA,"(3, 3)",7,194348,1.7521256097994353
+joint_channel_38,RAPSOVA,"(4, 2)",3,73944,1.8466426432294984
+joint_channel_38,RAPSOVA,"(4, 3)",5,20520,1.9716594963635166
+joint_channel_38,RAPSOVA,"(5, 2)",5,147880,2.592921009948886
+joint_channel_38,RAPSOVA,"(5, 3)",6,36552,1.8591562407924431
+joint_channel_38,RAPSOVA,"(6, 2)",5,21820,1.859140916997304
+joint_channel_38,RAPSOVA,"(6, 3)",14,807968,2.318752402160501
+joint_channel_38,RAPSOVA,"(7, 2)",2,11568,0.0
+joint_channel_38,RAPSOVA,"(7, 3)",4,246096,0.0
+joint_channel_38,RAPSOVA,"(8, 2)",0,0,0.0
+joint_channel_38,RAPSOVA,"(8, 3)",0,0,0.0
+joint_channel_38,SR,38,10,27320,1.6432052208584838
+joint_channel_38,SR,46,118,322376,2.0989403425744553
+joint_channel_38,SR,151,95,259540,1.2280125324776943
+joint_channel_38,SR,159,188,513616,1.116737901264318
+sr_only_channel_38,RAPSOVA,"(2, 2)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(2, 3)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(3, 2)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(3, 3)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(4, 2)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(4, 3)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(5, 2)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(5, 3)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(6, 2)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(6, 3)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(7, 2)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(7, 3)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(8, 2)",0,0,0.0
+sr_only_channel_38,RAPSOVA,"(8, 3)",0,0,0.0
+sr_only_channel_38,SR,38,10,27320,1.6432052208584838
+sr_only_channel_38,SR,46,118,322376,2.0989403425744553
+sr_only_channel_38,SR,151,95,259540,1.2280125324776943
+sr_only_channel_38,SR,159,188,513616,1.116737901264318
+rapsova_only_low,RAPSOVA,"(2, 2)",2,39984,0.0
+rapsova_only_low,RAPSOVA,"(2, 3)",2,44120,1.6710985974987849
+rapsova_only_low,RAPSOVA,"(3, 2)",2,43600,2.3524362412396607
+rapsova_only_low,RAPSOVA,"(3, 3)",7,194348,1.7521256097994353
+rapsova_only_low,RAPSOVA,"(4, 2)",3,73944,1.8466426432294984
+rapsova_only_low,RAPSOVA,"(4, 3)",5,20520,1.9716594963635166
+rapsova_only_low,RAPSOVA,"(5, 2)",5,147880,2.592921009948886
+rapsova_only_low,RAPSOVA,"(5, 3)",6,36552,1.8591562407924431
+rapsova_only_low,RAPSOVA,"(6, 2)",5,21820,1.859140916997304
+rapsova_only_low,RAPSOVA,"(6, 3)",14,807968,2.318752402160501
+rapsova_only_low,RAPSOVA,"(7, 2)",2,11568,0.0
+rapsova_only_low,RAPSOVA,"(7, 3)",4,246096,0.0
+rapsova_only_low,RAPSOVA,"(8, 2)",0,0,0.0
+rapsova_only_low,RAPSOVA,"(8, 3)",0,0,0.0
+rapsova_only_low,SR,38,0,0,0.0
+rapsova_only_low,SR,46,0,0,0.0
+rapsova_only_low,SR,151,0,0,0.0
+rapsova_only_low,SR,159,0,0,0.0

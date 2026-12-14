@@ -30,7 +30,7 @@ def sample_sr_clients(scenario, prop, seed, background_cca_dbm, *, require_all_c
         if not eligible and prop and require_all_channels:
             raise ValueError(f'No generated AP operates on SR channel {channel}')
         count = int(np.ceil(prop * len(eligible)))
-        selected = tuple(sorted(map(int, np.random.default_rng(seed).permutation(eligible)[:count])))
+        selected = tuple(eligible) if prop == 1 else tuple(sorted(map(int, np.random.default_rng(seed).permutation(eligible)[:count])))
         by_channel[channel] = {'eligible_ap_ids': eligible, 'selected_ap_ids': selected,
                                'realized_ap_prop': count / len(eligible) if eligible else 0.}
         metadata.update({i: {'ap_id': i, 'mdp_class': channel} for i in selected})
@@ -45,7 +45,7 @@ def sample_sr_clients(scenario, prop, seed, background_cca_dbm, *, require_all_c
     sampled['sr_participation'] = {
         'channels': channels, 'ap_prop': prop, 'selection_seed': int(seed), 'by_channel': by_channel,
         'eligible_ap_ids': tuple(sorted(i for row in by_channel.values() for i in row['eligible_ap_ids'])),
-        'selected_ap_ids': tuple(sorted(metadata)), 'count_rule': 'ceil(AP_PROP * eligible AP count) per channel',
+        'selected_ap_ids': tuple(sorted(metadata)), 'count_rule': 'all eligible APs' if prop == 1 else 'ceil(AP_PROP * eligible AP count) per channel',
         'background_cca_dbm': float(background_cca_dbm)}
     return sampled
 

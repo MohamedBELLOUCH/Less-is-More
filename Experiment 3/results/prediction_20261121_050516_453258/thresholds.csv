@@ -1,0 +1,181 @@
+Configuration,Framework,Class,Threshold
+joint_4_2,rapsova,"(2, 2)",0.0
+joint_4_2,rapsova,"(2, 3)",0.0
+joint_4_2,rapsova,"(3, 2)",0.0
+joint_4_2,rapsova,"(3, 3)",0.0
+joint_4_2,rapsova,"(4, 2)",480.0
+joint_4_2,rapsova,"(4, 3)",0.0
+joint_4_2,rapsova,"(5, 2)",0.0
+joint_4_2,rapsova,"(5, 3)",0.0
+joint_4_2,rapsova,"(6, 2)",0.0
+joint_4_2,rapsova,"(6, 3)",0.0
+joint_4_2,rapsova,"(7, 2)",0.0
+joint_4_2,rapsova,"(7, 3)",0.0
+joint_4_2,rapsova,"(8, 2)",0.0
+joint_4_2,rapsova,"(8, 3)",0.0
+joint_4_2,sr,38,0.0
+joint_4_2,sr,46,0.0
+joint_4_2,sr,151,0.0
+joint_4_2,sr,159,0.0
+sr_only_low,rapsova,"(2, 2)",
+sr_only_low,rapsova,"(2, 3)",
+sr_only_low,rapsova,"(3, 2)",
+sr_only_low,rapsova,"(3, 3)",
+sr_only_low,rapsova,"(4, 2)",
+sr_only_low,rapsova,"(4, 3)",
+sr_only_low,rapsova,"(5, 2)",
+sr_only_low,rapsova,"(5, 3)",
+sr_only_low,rapsova,"(6, 2)",
+sr_only_low,rapsova,"(6, 3)",
+sr_only_low,rapsova,"(7, 2)",
+sr_only_low,rapsova,"(7, 3)",
+sr_only_low,rapsova,"(8, 2)",
+sr_only_low,rapsova,"(8, 3)",
+sr_only_low,sr,38,0.0
+sr_only_low,sr,46,0.0
+sr_only_low,sr,151,0.0
+sr_only_low,sr,159,0.0
+rapsova_only_4_2,rapsova,"(2, 2)",0.0
+rapsova_only_4_2,rapsova,"(2, 3)",0.0
+rapsova_only_4_2,rapsova,"(3, 2)",0.0
+rapsova_only_4_2,rapsova,"(3, 3)",0.0
+rapsova_only_4_2,rapsova,"(4, 2)",480.0
+rapsova_only_4_2,rapsova,"(4, 3)",0.0
+rapsova_only_4_2,rapsova,"(5, 2)",0.0
+rapsova_only_4_2,rapsova,"(5, 3)",0.0
+rapsova_only_4_2,rapsova,"(6, 2)",0.0
+rapsova_only_4_2,rapsova,"(6, 3)",0.0
+rapsova_only_4_2,rapsova,"(7, 2)",0.0
+rapsova_only_4_2,rapsova,"(7, 3)",0.0
+rapsova_only_4_2,rapsova,"(8, 2)",0.0
+rapsova_only_4_2,rapsova,"(8, 3)",0.0
+rapsova_only_4_2,sr,38,
+rapsova_only_4_2,sr,46,
+rapsova_only_4_2,sr,151,
+rapsova_only_4_2,sr,159,
+joint_5_3,rapsova,"(2, 2)",0.0
+joint_5_3,rapsova,"(2, 3)",0.0
+joint_5_3,rapsova,"(3, 2)",0.0
+joint_5_3,rapsova,"(3, 3)",0.0
+joint_5_3,rapsova,"(4, 2)",0.0
+joint_5_3,rapsova,"(4, 3)",0.0
+joint_5_3,rapsova,"(5, 2)",0.0
+joint_5_3,rapsova,"(5, 3)",900.0
+joint_5_3,rapsova,"(6, 2)",0.0
+joint_5_3,rapsova,"(6, 3)",0.0
+joint_5_3,rapsova,"(7, 2)",0.0
+joint_5_3,rapsova,"(7, 3)",0.0
+joint_5_3,rapsova,"(8, 2)",0.0
+joint_5_3,rapsova,"(8, 3)",0.0
+joint_5_3,sr,38,0.0
+joint_5_3,sr,46,0.0
+joint_5_3,sr,151,0.0
+joint_5_3,sr,159,0.0
+rapsova_only_5_3,rapsova,"(2, 2)",0.0
+rapsova_only_5_3,rapsova,"(2, 3)",0.0
+rapsova_only_5_3,rapsova,"(3, 2)",0.0
+rapsova_only_5_3,rapsova,"(3, 3)",0.0
+rapsova_only_5_3,rapsova,"(4, 2)",0.0
+rapsova_only_5_3,rapsova,"(4, 3)",0.0
+rapsova_only_5_3,rapsova,"(5, 2)",0.0
+rapsova_only_5_3,rapsova,"(5, 3)",900.0
+rapsova_only_5_3,rapsova,"(6, 2)",0.0
+rapsova_only_5_3,rapsova,"(6, 3)",0.0
+rapsova_only_5_3,rapsova,"(7, 2)",0.0
+rapsova_only_5_3,rapsova,"(7, 3)",0.0
+rapsova_only_5_3,rapsova,"(8, 2)",0.0
+rapsova_only_5_3,rapsova,"(8, 3)",0.0
+rapsova_only_5_3,sr,38,
+rapsova_only_5_3,sr,46,
+rapsova_only_5_3,sr,151,
+rapsova_only_5_3,sr,159,
+joint_8_3,rapsova,"(2, 2)",0.0
+joint_8_3,rapsova,"(2, 3)",0.0
+joint_8_3,rapsova,"(3, 2)",0.0
+joint_8_3,rapsova,"(3, 3)",0.0
+joint_8_3,rapsova,"(4, 2)",0.0
+joint_8_3,rapsova,"(4, 3)",0.0
+joint_8_3,rapsova,"(5, 2)",0.0
+joint_8_3,rapsova,"(5, 3)",0.0
+joint_8_3,rapsova,"(6, 2)",0.0
+joint_8_3,rapsova,"(6, 3)",0.0
+joint_8_3,rapsova,"(7, 2)",0.0
+joint_8_3,rapsova,"(7, 3)",0.0
+joint_8_3,rapsova,"(8, 2)",0.0
+joint_8_3,rapsova,"(8, 3)",1440.0
+joint_8_3,sr,38,0.0
+joint_8_3,sr,46,0.0
+joint_8_3,sr,151,0.0
+joint_8_3,sr,159,0.0
+rapsova_only_8_3,rapsova,"(2, 2)",0.0
+rapsova_only_8_3,rapsova,"(2, 3)",0.0
+rapsova_only_8_3,rapsova,"(3, 2)",0.0
+rapsova_only_8_3,rapsova,"(3, 3)",0.0
+rapsova_only_8_3,rapsova,"(4, 2)",0.0
+rapsova_only_8_3,rapsova,"(4, 3)",0.0
+rapsova_only_8_3,rapsova,"(5, 2)",0.0
+rapsova_only_8_3,rapsova,"(5, 3)",0.0
+rapsova_only_8_3,rapsova,"(6, 2)",0.0
+rapsova_only_8_3,rapsova,"(6, 3)",0.0
+rapsova_only_8_3,rapsova,"(7, 2)",0.0
+rapsova_only_8_3,rapsova,"(7, 3)",0.0
+rapsova_only_8_3,rapsova,"(8, 2)",0.0
+rapsova_only_8_3,rapsova,"(8, 3)",1440.0
+rapsova_only_8_3,sr,38,
+rapsova_only_8_3,sr,46,
+rapsova_only_8_3,sr,151,
+rapsova_only_8_3,sr,159,
+joint_channel_38,rapsova,"(2, 2)",0.0
+joint_channel_38,rapsova,"(2, 3)",0.0
+joint_channel_38,rapsova,"(3, 2)",0.0
+joint_channel_38,rapsova,"(3, 3)",0.0
+joint_channel_38,rapsova,"(4, 2)",0.0
+joint_channel_38,rapsova,"(4, 3)",0.0
+joint_channel_38,rapsova,"(5, 2)",0.0
+joint_channel_38,rapsova,"(5, 3)",0.0
+joint_channel_38,rapsova,"(6, 2)",0.0
+joint_channel_38,rapsova,"(6, 3)",0.0
+joint_channel_38,rapsova,"(7, 2)",0.0
+joint_channel_38,rapsova,"(7, 3)",0.0
+joint_channel_38,rapsova,"(8, 2)",0.0
+joint_channel_38,rapsova,"(8, 3)",0.0
+joint_channel_38,sr,38,10.0
+joint_channel_38,sr,46,0.0
+joint_channel_38,sr,151,0.0
+joint_channel_38,sr,159,0.0
+sr_only_channel_38,rapsova,"(2, 2)",
+sr_only_channel_38,rapsova,"(2, 3)",
+sr_only_channel_38,rapsova,"(3, 2)",
+sr_only_channel_38,rapsova,"(3, 3)",
+sr_only_channel_38,rapsova,"(4, 2)",
+sr_only_channel_38,rapsova,"(4, 3)",
+sr_only_channel_38,rapsova,"(5, 2)",
+sr_only_channel_38,rapsova,"(5, 3)",
+sr_only_channel_38,rapsova,"(6, 2)",
+sr_only_channel_38,rapsova,"(6, 3)",
+sr_only_channel_38,rapsova,"(7, 2)",
+sr_only_channel_38,rapsova,"(7, 3)",
+sr_only_channel_38,rapsova,"(8, 2)",
+sr_only_channel_38,rapsova,"(8, 3)",
+sr_only_channel_38,sr,38,10.0
+sr_only_channel_38,sr,46,0.0
+sr_only_channel_38,sr,151,0.0
+sr_only_channel_38,sr,159,0.0
+rapsova_only_low,rapsova,"(2, 2)",0.0
+rapsova_only_low,rapsova,"(2, 3)",0.0
+rapsova_only_low,rapsova,"(3, 2)",0.0
+rapsova_only_low,rapsova,"(3, 3)",0.0
+rapsova_only_low,rapsova,"(4, 2)",0.0
+rapsova_only_low,rapsova,"(4, 3)",0.0
+rapsova_only_low,rapsova,"(5, 2)",0.0
+rapsova_only_low,rapsova,"(5, 3)",0.0
+rapsova_only_low,rapsova,"(6, 2)",0.0
+rapsova_only_low,rapsova,"(6, 3)",0.0
+rapsova_only_low,rapsova,"(7, 2)",0.0
+rapsova_only_low,rapsova,"(7, 3)",0.0
+rapsova_only_low,rapsova,"(8, 2)",0.0
+rapsova_only_low,rapsova,"(8, 3)",0.0
+rapsova_only_low,sr,38,
+rapsova_only_low,sr,46,
+rapsova_only_low,sr,151,
+rapsova_only_low,sr,159,

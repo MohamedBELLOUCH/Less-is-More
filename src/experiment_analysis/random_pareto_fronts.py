@@ -147,14 +147,15 @@ def collect_realizations(evaluate, sequences, *, repetitions=10, seed=2042,
 
 
 def compute_fronts(objectives, *, n_points=200, reference_padding_fraction=.05,
-                   safety_epsilon=.001, reference_point=None):
+                   safety_epsilon=.001, reference_point=None, shared_scenarios=False):
     """Compute the reference repository's two fronts for minimization.
 
     objectives[i, r] is realization r of sequence i. After shared min/max axis
     normalization, length(y, lambda) = min_j(max(ref_j-y_j, 0)/lambda_j).
     RTS uses max_i length(mean_r objectives[i,r], lambda).
-    Expected uses mean_i max_r length(objectives[i,r], lambda), exactly matching
-    the reference's grouping (not a transposed realization-wise aggregation).
+    When all tuples share the same scenarios, the expected front takes the
+    best tuple in each scenario and averages these lengths over scenarios.
+    Independent samples retain the original sequence-major convention.
     Only complete sequences are used, preserving the same number of draws per
     sequence. Exclusions are reported; fronts then describe the retained subset.
     """
@@ -196,7 +197,7 @@ def compute_fronts(objectives, *, n_points=200, reference_padding_fraction=.05,
                 direction = active.astype(float)
             lengths = np.min(np.maximum(ref_norm[active] - normalized[..., active], 0.)
                              / direction[active], axis=-1)
-            expected_length = lengths.max(axis=1).mean()
+            expected_length = lengths.max(axis=0 if shared_scenarios else 1).mean()
             mean_lengths = np.min(np.maximum(ref_norm[active] - means[:, active], 0.)
                                   / direction[active], axis=-1)
             expected_point = reference - expected_length * direction * spans

@@ -1,3 +1,0 @@
-Policy,Shannon throughput (Mbps/STA),Overhead (bytes),Learning performance,Delivered throughput (Mbps/STA),AP-demand Jain fairness
-THRESHOLD_1 = 0,1.0,1.0,1.0,0.9323601164712364,0.748939393939394
-THRESHOLD_2 = 225,0.9607800964619505,0.3076923076923077,0.9776037367435043,1.0,0.7500606060606062
